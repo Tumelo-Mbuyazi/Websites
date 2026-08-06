@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - Hustle Fix</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
+</head>
+<body class="font-sans bg-gray-100">
+
+  <div class="flex h-screen">
+
+    <!-- Sidebar -->
+    <div class="w-72 bg-white shadow-xl flex flex-col">
+      <div class="p-6 border-b">
+        <div class="flex items-center gap-3">
+          <span class="text-4xl">🛠️</span>
+          <h1 class="text-2xl font-bold">HUSTLE <span class="text-orange-500">FIX</span></h1>
+        </div>
+      </div>
+
+      <div class="flex-1 p-6 space-y-2">
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-2xl bg-orange-50 text-orange-600 font-medium">
+          <i class="fas fa-home"></i> Dashboard
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-gray-100 transition">
+          <i class="fas fa-briefcase"></i> My Jobs
+        </a>
+        <a href="post-job.html" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-gray-100 transition">
+          <i class="fas fa-plus-circle"></i> Post a Job
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-gray-100 transition">
+          <i class="fas fa-search"></i> Browse Jobs
+        </a>
+        <a href="#" class="flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-gray-100 transition">
+          <i class="fas fa-user"></i> Profile
+        </a>
+      </div>
+
+      <div class="p-6 border-t">
+        <button onclick="logout()" 
+                class="w-full py-3 text-red-600 hover:bg-red-50 rounded-2xl font-medium flex items-center justify-center gap-2">
+          <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="flex-1 overflow-auto">
+      <!-- Top Bar -->
+      <div class="bg-white shadow-sm px-8 py-5 flex justify-between items-center">
+        <h1 class="text-2xl font-semibold text-gray-800">Dashboard</h1>
+        <div class="flex items-center gap-4">
+          <span id="userGreeting" class="font-medium text-gray-700"></span>
+          <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-xl">👤</div>
+        </div>
+      </div>
+
+      <div class="p-8">
+        <!-- Welcome -->
+        <div class="mb-10">
+          <h2 id="welcomeMessage" class="text-4xl font-bold text-gray-800"></h2>
+          <p class="text-gray-600 mt-2">Here's what's happening with your gigs today.</p>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-12">
+          <div class="bg-white p-6 rounded-3xl shadow">
+            <p class="text-gray-500">Active Jobs</p>
+            <p id="activeJobs" class="text-4xl font-bold text-orange-500 mt-2">0</p>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow">
+            <p class="text-gray-500">Completed</p>
+            <p id="completedJobs" class="text-4xl font-bold text-green-500 mt-2">0</p>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow">
+            <p class="text-gray-500">Pending Offers</p>
+            <p id="pendingOffers" class="text-4xl font-bold text-blue-500 mt-2">0</p>
+          </div>
+          <div class="bg-white p-6 rounded-3xl shadow">
+            <p class="text-gray-500">Earnings</p>
+            <p id="earnings" class="text-4xl font-bold text-emerald-500 mt-2">R0</p>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex gap-4 mb-12">
+          <a href="post-job.html" 
+             class="flex-1 bg-orange-500 text-white py-6 rounded-3xl text-center font-semibold text-lg hover:bg-orange-600 transition">
+            ➕ Post a New Job
+          </a>
+          <a href="#" 
+             class="flex-1 bg-white border-2 border-orange-500 text-orange-500 py-6 rounded-3xl text-center font-semibold text-lg hover:bg-orange-50 transition">
+            🔍 Browse Available Jobs
+          </a>
+        </div>
+
+        <!-- Recent Activity -->
+        <div>
+          <h3 class="text-xl font-semibold mb-6">Recent Activity</h3>
+          <div id="recentActivity" class="space-y-4">
+            <!-- Dynamic content will be loaded here -->
+            <p class="text-gray-500 text-center py-8">No recent activity yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+</body>
+</html>
