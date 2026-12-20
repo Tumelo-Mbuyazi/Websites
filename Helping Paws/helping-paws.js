@@ -23,7 +23,7 @@ cards.addEventListener('error', e => {
   }
 }, true);
 function enquire(subject) {
-  show(subject,`<p>Prepare a draft for a shelter. This demo does not send or store your details.</p>
+  show(subject,`<p>Prepare a draft for a shelter. Use fictional details. Nothing is sent to a shelter.</p>
     <form><label>When are you available?<select name="when"><option>Weekdays</option><option>Weekends</option><option>Flexible</option></select></label>
     <label>Your questions<textarea name="questions" maxlength="400" placeholder="What should I bring?"></textarea></label>
     <button>Preview enquiry</button></form>`);
@@ -33,6 +33,7 @@ function enquire(subject) {
     const draft = 'Hello, I’m interested in '+subject.toLowerCase()+'. My availability is '+data.get('when').toLowerCase()+'. '+data.get('questions');
     show('Your draft','<p>Review or edit this message. Nothing has been sent.</p><label>Message<textarea rows="5"></textarea></label><button>Download draft</button>');
     $('textarea').value = draft;
+    addSaveDraft();
     $('#details button').onclick = () => {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([$('textarea').value],{type:'text/plain'}));
@@ -43,7 +44,7 @@ function enquire(subject) {
   };
 }
 cards.onclick = e => {
-  if (e.target.dataset.like) toggle('liked',e.target.dataset.like);
+  if (e.target.dataset.like) bookmark(e.target.dataset.like,e.target);
   const dog = dogs.find(d => d.name === e.target.dataset.meet);
   if (!dog) return;
   show('Meet '+dog.name,`<p>${dog.bio}</p><p>Ask about daily care, the home check and a supervised introduction before adopting.</p><button>Adopt ${dog.name}</button>`);
@@ -55,3 +56,26 @@ $('#primary').onclick = () => {
 };
 $('#saved').onclick = () => savedView('Shortlist');
 render();
+
+if(session) {
+  $('nav').insertAdjacentHTML('beforeend','<button id="drafts" class="secondary">My drafts</button>');
+  $('#drafts').onclick=()=>run(async()=>{
+    const drafts=await db('enquiries?select=id,body&order=created_at.desc');
+    show('Private drafts',drafts.map(d=>'<p>'+escapeText(d.body)+'</p><button data-remove="'+escapeText(d.id)+'">Delete draft</button><hr>').join('')||'<p>No drafts yet.</p>');
+    details.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>run(async()=>{
+      await db('enquiries?id=eq.'+b.dataset.remove,'DELETE');
+      $('#drafts').click();
+    },b));
+  });
+}
+function addSaveDraft(){
+  if(!session)return;
+  details.insertAdjacentHTML('beforeend',' <button id="store">Save privately</button>');
+  $('#store').onclick=()=>run(async()=>{
+    const body=$('textarea').value.trim();
+    if(!body||body.length>650)throw Error('Write a draft of 1–650 characters.');
+    await db('enquiries','POST',{body});
+    modal.close();
+    $('#drafts').click();
+  },$('#store'));
+}

@@ -26,7 +26,7 @@ function render() {
     <small>${r.type} · ${r.time} min</small><h3>${r.title}</h3>
     <div class="row"><button data-open="${r.id}">View recipe</button>
     <button class="secondary" data-like="${r.id}" aria-pressed="${!!liked(r)}">${liked(r)?'♥ Saved':'♡ Save'}</button></div></div></article>`,
-    list.length+' recipes · Saved favourites stay on this device.');
+    list.length+' recipes · '+(session?'Favourites linked to your account':'Guest favourites stay on this device'));
   if (savedOnly && !state.liked?.length) $('#status').textContent='No favourites yet. Show all recipes to save one.';
 }
 function openRecipe(r) {
@@ -38,7 +38,7 @@ function openRecipe(r) {
 }
 modal.onclose = () => history.replaceState(null,'',location.pathname);
 cards.onclick = e => {
-  if (e.target.dataset.like) toggle('liked',e.target.dataset.like);
+  if (e.target.dataset.like) bookmark(e.target.dataset.like,e.target);
   const r = recipes.find(item=>item.id === e.target.dataset.open);
   if (r) openRecipe(r);
 };

@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Delicious Discoveries | Tumelo Mbuyazi</title><link rel="stylesheet" href="../ui.css">
-<script defer src="../common.js"></script><script defer src="recipes.js"></script></head>
+<script defer src="../backend.js"></script><script defer src="../common.js"></script><script defer src="recipes.js"></script></head>
 <body class="food">
 <header><a class="brand" href="./"><i>DD</i>Delicious Discoveries</a>
-<nav><a href="../">All projects</a><button class="secondary" id="saved">Favourites</button></nav></header>
+<nav><a href="../">All projects</a><button class="secondary" id="saved">Favourites</button><button id="account">Sign in</button></nav></header>
 <main><section class="hero"><small>The recipe box</small><h1>What’s for dinner?</h1><p>From a quick side dish to a Sunday bake, find a recipe for the time you have.</p><button id="primary">Surprise me</button></section>
 <div class="filters"><input type="search" aria-label="Search" placeholder="Search recipes or ingredients…" id="search">
 <select id="filter" aria-label="Filter"><option>All recipes</option><option>Main</option><option>Side</option><option>Baking</option></select>
@@ -12,4 +12,4 @@
 <p id="status" role="status"></p><section class="grid" id="cards" aria-label="Results"></section>
 <noscript>Enable JavaScript to browse Delicious Discoveries.</noscript></main>
 <dialog aria-labelledby="heading"><button class="close secondary" aria-label="Close">✕</button><h2 id="heading"></h2><div id="details"></div></dialog>
-<footer>Favourites are saved in this browser.<a href="../">← Tumelo’s portfolio</a></footer></body></html>
+<footer>Sign in to sync favourite recipes across devices.<a href="../">← Tumelo’s portfolio</a></footer></body></html>

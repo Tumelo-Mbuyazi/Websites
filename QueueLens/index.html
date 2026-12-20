@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QueueLens | IT support analytics</title>
+<link rel="stylesheet" href="../ui.css"><link rel="stylesheet" href="metrics.css">
+<script defer src="../backend.js"></script><script defer src="report.js"></script></head>
+<body><header><a class="brand" href="./"><i>QL</i>QueueLens</a><nav><a href="../">All projects</a><button id="export" disabled>Export CSV ↓</button></nav></header>
+<main><small>IT service desk / synthetic data</small><h1>Response performance</h1>
+<p>Which support queues miss their first response targets most often?</p>
+<div class="filters"><label>Period<select id="period"><option value="12">All 12 weeks</option><option value="6">Last 6 weeks</option><option value="3">Last 3 weeks</option></select></label>
+<label>Queue<select id="category"><option value="">All queues</option><option>Access</option><option>Hardware</option><option>Network</option><option>Software</option></select></label></div>
+<p role="status" id="state">Loading PostgreSQL report…</p>
+<div id="output"></div>
+<details><summary>How these figures are calculated</summary>
+<p>The sample contains 30 tickets per week. The first response target is 60 minutes for access, 90 for network and software, and 120 for hardware. A response on the deadline counts as on time. The average uses total minutes divided by tickets across the selected period.</p>
+<a href="https://github.com/Tumelo-Mbuyazi/Websites/blob/main/database/portfolio.sql">Inspect the SQL view ↗</a></details></main>
+<footer>QueueLens · Portfolio project developed with AI assistance<a href="../">Tumelo Mbuyazi ↗</a></footer></body></html>

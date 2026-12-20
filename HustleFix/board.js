@@ -9,16 +9,17 @@ const examples = [
 ].map(([title,type,area,budget,description],i) => ({id:String(i),title,type,area,budget,description}));
 const allJobs = () => [...(state.posts || []), ...examples];
 const applied = id => state.applications?.includes(id);
-const own = job => job.id.startsWith('own');
+const own = job => session ? job.owner===session.id : job.id.startsWith('own');
 function render() {
   const list = selectItems(allJobs());
-  display(list, job => `<article><div class="pad"><small>${escapeText(job.type)} · ${own(job)?'Your post':'Sample'}</small>
+  display(list, job => `<article><div class="pad"><small>${escapeText(job.type)} · ${own(job)?'Your post':job.owner?'Member post':'Sample'}</small>
     <h3>${escapeText(job.title)}</h3><p>${escapeText(job.area)}</p>
     <div class="row"><strong>R${Number(job.budget).toLocaleString('en-ZA')}</strong>
     <button data-job="${escapeText(job.id)}">${applied(job.id)?'Applied ✓':'View job'}</button></div></div></article>`,
-    list.length+' results · Demo only. Posts and applications stay in this browser.');
+    list.length+' results · '+(session?'Member board · Samples are practice only':'Guest mode · Sign in for shared posts'));
 }
 function view(job) {
+  if(session && job.owner)return memberJob(job);
   const id = job.id;
   show(job.title,`<strong>R${Number(job.budget)} · ${escapeText(job.area)}</strong>
     <p>${escapeText(job.description)}</p><p>Demo only. No information is sent.</p>
@@ -38,6 +39,7 @@ function openJob(event) {
 }
 cards.onclick = details.onclick = openJob;
 function dashboard() {
+  if(session)return memberDashboard();
   const list = allJobs().filter(job => own(job) || applied(job.id));
   show('My dashboard',`<p>${escapeText(state.nickname || 'Guest')} · Local demo</p>
     <button class="secondary" id="profile">Edit demo name</button><hr>
@@ -54,17 +56,20 @@ function profile() {
   };
 }
 function post() {
-  show('Post a job',`<p>Local demo. Please use fictional details.</p><form>
+  show('Post a job',`<p>${session?'Shared with all signed-in members. Use fictional details only.':'Guest mode. Sign in to share posts.'}</p><form>
     <label>Job title<input required maxlength="70" name="title" pattern=".*\\S.*"></label>
     <label>Category<select name="type">${categories.map(c => '<option>'+c+'</option>').join('')}</select></label>
     <label>Suburb<input required maxlength="45" name="area" pattern=".*\\S.*"></label>
     <label>Budget (R)<input type="number" name="budget" min="1" max="1000000" required></label>
     <label>Description<textarea name="description" maxlength="500" required></textarea></label>
-    <button>Save job locally</button></form>`);
+    <button>${session?'Publish to members':'Save job locally'}</button></form>`);
   $('form').onsubmit = e => {
     e.preventDefault();
     const job = Object.fromEntries(new FormData(e.target));
     if (!job.description.trim()) { $('textarea').value=''; $('textarea').reportValidity(); return; }
+    if(session) return run(async()=>{
+      await db('jobs','POST',job);modal.close();await syncData();$('#clear').click();
+    },e.target.querySelector('button'));
     job.id = 'own'+Date.now();
     state.posts = [job,...(state.posts || [])];
     persist();
@@ -78,3 +83,43 @@ render();
 if (location.hash === '#post') post();
 if (location.hash === '#dashboard') dashboard();
 if (location.hash === '#profile') profile();
+
+async function loadBoard(){
+  const [posts,applications]=await Promise.all([
+    db('jobs?select=*&order=created_at.desc'),
+    db('applications?select=job,applicant,message')
+  ]);
+  state.posts=posts;
+  state.responses=applications;
+  state.applications=applications.filter(a=>a.applicant===session.id).map(a=>a.job);
+}
+function memberDashboard(){
+  run(async()=>{
+    await syncData();
+    const list=allJobs().filter(j=>own(j)||applied(j.id));
+    show('My dashboard','<p>Open a post to review messages or withdraw an application.</p>'+(
+      list.map(j=>'<p><button data-job="'+escapeText(j.id)+'">'+escapeText(j.title)+'</button> · '+
+        (own(j)?state.responses.filter(a=>a.job===j.id).length+' applications':'Applied')+'</p>').join('')||
+        '<p>No posts or applications yet.</p>'));
+  });
+}
+function memberJob(job){
+  const mine=own(job),sent=applied(job.id);
+  const messages=state.responses.filter(a=>a.job===job.id);
+  show(job.title,`<strong>R${Number(job.budget)} · ${escapeText(job.area)}</strong>
+    <p>${escapeText(job.description)}</p>
+    ${mine?'<h3>Applications</h3>'+(messages.map(a=>'<p>'+escapeText(a.message)+'</p>').join('')||'<p>No applications yet.</p>')+'<p>Closing the post removes all applications.</p>':''}
+    <form>${mine||sent?'':'<label>Message to the poster<textarea required maxlength="300" name="message" placeholder="Use a fictional introduction. No contact details."></textarea></label>'}
+    <button>${mine?'Close post':sent?'Withdraw application':'Send application'}</button></form>`);
+  $('form').onsubmit=e=>{
+    e.preventDefault();
+    const form=e.target;
+    run(async()=>{
+      if(mine) await db('jobs?id=eq.'+job.id,'DELETE');
+      else if(sent) await db('applications?job=eq.'+job.id,'DELETE');
+      else await db('applications','POST',{job:job.id,message:form.elements.message.value.trim()});
+      modal.close();
+      await syncData();
+    },form.querySelector('button'));
+  };
+}

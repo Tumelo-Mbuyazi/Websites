@@ -69,6 +69,13 @@ with sync_playwright() as pw:
   assert 'Grilled' in p.inner_text('dialog')
   go('HustleFix/post-job.html')
   p.wait_for_selector('form')
+  go("QueueLens/")
+  p.wait_for_selector("#output table",timeout=20000)
+  assert "360" in p.inner_text("#output")
+  p.select_option("#period","3")
+  assert "90" in p.inner_text("#output")
+  with p.expect_download() as csv:p.click("#export")
+  assert len(csv.value.path().read_text().splitlines())==13
   assert not errors,errors
   print(width,'OK')
   p.close()
