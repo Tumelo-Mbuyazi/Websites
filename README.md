@@ -1,25 +1,35 @@
-# Web projects
+# Tumelo Mbuyazi · Web portfolio
 
-Three front-end projects built with HTML, CSS and JavaScript. Each folder contains a separate site.
+Three responsive front-end projects built with HTML, CSS and JavaScript. Start at [index.html](./index.html) and choose a project.
 
-| Project | Browse the files |
-| --- | --- |
-| HustleFix | [Service marketplace and job posting](./HustleFix/) |
-| Helping Paws | [Helping Paws website](./Helping%20Paws/) |
-| Delicious Discoveries | [Recipe collection](./Delicious-Discoveries/) |
+| Project | Try this | Implementation |
+| --- | --- | --- |
+| [HustleFix](./HustleFix/) | Search for a plumber, apply to a sample job, then check the dashboard. Post your own task with a budget in rand. | Form validation, job filtering and local state |
+| [Helping Paws](./Helping%20Paws/) | Shortlist a dog and download a draft adoption enquiry. | Search, size filters, accessible dialogs and text export |
+| [Delicious Discoveries](./Delicious-Discoveries/) | Find recipes by ingredient, save a favourite and print a shopping checklist with the method. | Recipe links, ingredient lists and print styles |
 
-## Preview locally
+These are portfolio demos. Data stays in the current browser. There are no live user accounts, real job submissions or shelter applications. Helping Paws uses external Unsplash images and falls back to names if images are unavailable.
 
-With Git and Python 3 installed, run these commands in a terminal.
+## Run locally
+
+From a terminal with Git and Python 3 installed, run the following commands.
 
 ```sh
 git clone https://github.com/Tumelo-Mbuyazi/Websites.git
 cd Websites
-python3 -m http.server 8000 --bind 127.0.0.1
+python3 -m http.server 8310 --bind 127.0.0.1
 ```
 
-Open [the local project list](http://127.0.0.1:8000/). Each project has an `index.html` entry point. Start with [HustleFix](http://127.0.0.1:8000/HustleFix/), [Helping Paws](http://127.0.0.1:8000/Helping%20Paws/) or [Delicious Discoveries](http://127.0.0.1:8000/Delicious-Discoveries/). Press Ctrl+C in the terminal to stop the server.
+Open [the portfolio](http://127.0.0.1:8310/). Use Ctrl+C to stop the server.
 
-## Review a page
+## Browser tests
 
-Check the HTML for page structure, follow the linked stylesheets for layout and inspect the scripts for interactions. Resize the browser to compare desktop and mobile layouts.
+With the server running, use a second terminal in the repository. In a Python virtual environment, run the following commands.
+
+```sh
+python3 -m pip install playwright==1.51.0
+python3 -m playwright install chromium --only-shell
+python3 tests/browser.py
+```
+
+Tests use 375px and 1366px browser widths and simulate unavailable dog images. Shared UI rules live in [ui.css](./ui.css) and browser storage helpers in [common.js](./common.js).

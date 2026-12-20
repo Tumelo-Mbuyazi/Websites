@@ -1,0 +1,72 @@
+from playwright.sync_api import sync_playwright
+import os
+base=os.environ.get("BASE_URL","http://127.0.0.1:8310/")
+with sync_playwright() as pw:
+ b=pw.chromium.launch()
+ for width in [375,1366]:
+  p=b.new_page(viewport={'width':width,'height':860},accept_downloads=True)
+  p.set_default_timeout(3000)
+  errors=[]
+  p.on('pageerror',lambda e: errors.append(str(e)))
+  p.route('https://images.unsplash.com/**',lambda r:r.abort())
+  def go(path=''):
+   p.goto(base+path)
+   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.url
+  go()
+  assert p.locator('article').count()==3
+  p.screenshot(path=f'home{width}.png')
+  go('HustleFix/')
+  p.fill('#search','tap')
+  assert p.locator('article').count()==1
+  p.click('[data-job="0"]')
+  p.click('#action')
+  p.reload()
+  p.click('#saved')
+  assert 'Applied' in p.inner_text('dialog')
+  p.click('#profile')
+  p.fill('[name=nickname]','Tester')
+  p.click('form button')
+  assert 'Tester' in p.inner_text('dialog')
+  p.click('.close')
+  p.click('#primary')
+  for field,val in [('title','<b>Task</b>'),('area','Town'),('budget','300'),('description','Sample task')]:p.fill('[name='+field+']',val)
+  p.click('form button')
+  p.reload()
+  assert p.locator('article').count()==7 and p.locator('article b').count()==0
+  p.locator('article button').first.click()
+  p.click('#action')
+  assert p.locator('article').count()==6
+  go('Helping%20Paws/')
+  p.select_option('#filter','Medium')
+  p.click('[data-like=Buddy]')
+  p.reload()
+  p.click('#saved')
+  assert p.locator('article').count()==1
+  p.click('[data-meet=Buddy]')
+  p.click('#details button')
+  p.click('form button')
+  with p.expect_download() as dl:p.click('#details button')
+  assert 'buddy' in dl.value.path().read_text().lower()
+  p.click('.close')
+  p.click('#primary')
+  p.get_by_text('Volunteering',exact=True).click()
+  assert p.is_visible('form')
+  go('Delicious-Discoveries/')
+  assert p.evaluate('[...document.images].every(i=>i.naturalWidth>0)')
+  for link in p.locator('[data-open]').all():
+   link.click()
+   p.locator('dialog input').first.check()
+   p.keyboard.press('Escape')
+  p.click('[data-like=muffins]')
+  p.reload()
+  p.click('#saved')
+  assert p.locator('article').count()==1
+  go('Delicious-Discoveries/grilled.html')
+  p.wait_for_selector('dialog[open]')
+  assert 'Grilled' in p.inner_text('dialog')
+  go('HustleFix/post-job.html')
+  p.wait_for_selector('form')
+  assert not errors,errors
+  print(width,'OK')
+  p.close()
+ b.close()

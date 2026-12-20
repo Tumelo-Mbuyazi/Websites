@@ -1,0 +1,23 @@
+name: Portfolio browser tests
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install browser test dependencies
+        run: |
+          python3 -m pip install playwright==1.51.0
+          python3 -m playwright install --with-deps chromium --only-shell
+      - name: Exercise mobile and desktop layouts
+        run: |
+          python3 -m http.server 8310 --bind 127.0.0.1 &
+          python3 tests/browser.py
