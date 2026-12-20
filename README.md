@@ -1,12 +1,12 @@
 # Tumelo Mbuyazi · Web portfolio
 
-Three responsive front-end projects built with HTML, CSS and JavaScript. Start at [index.html](./index.html) and choose a project.
+Three responsive front-end projects built with HTML, CSS and JavaScript. [Open the live portfolio](https://tumelo-mbuyazi.github.io/Websites/) and choose a project.
 
 | Project | Try this | Implementation |
 | --- | --- | --- |
-| [HustleFix](./HustleFix/) | Search for a plumber, apply to a sample job, then check the dashboard. Post your own task with a budget in rand. | Form validation, job filtering and local state |
-| [Helping Paws](./Helping%20Paws/) | Shortlist a dog and download a draft adoption enquiry. | Search, size filters, accessible dialogs and text export |
-| [Delicious Discoveries](./Delicious-Discoveries/) | Find recipes by ingredient, save a favourite and print a shopping checklist with the method. | Recipe links, ingredient lists and print styles |
+| [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Search for a tap repair, apply to a sample job, then check the dashboard. Post your own task with a budget in rand. | Form validation, job filtering and local state |
+| [Helping Paws](https://tumelo-mbuyazi.github.io/Websites/Helping%20Paws/) | Shortlist a dog and download a draft adoption enquiry. | Search, size filters, accessible dialogs and text export |
+| [Delicious Discoveries](https://tumelo-mbuyazi.github.io/Websites/Delicious-Discoveries/) | Find recipes by ingredient, save a favourite and print a shopping checklist with the method. | Recipe links, ingredient lists and print styles |
 
 These are portfolio demos. Data stays in the current browser. There are no live user accounts, real job submissions or shelter applications. Helping Paws uses external Unsplash images and falls back to names if images are unavailable.
 

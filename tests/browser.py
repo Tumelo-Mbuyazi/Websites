@@ -11,6 +11,9 @@ with sync_playwright() as pw:
   p.route('https://images.unsplash.com/**',lambda r:r.abort())
   def go(path=''):
    p.goto(base+path)
+   if path.endswith('.html'):
+    p.wait_for_url('**/index.html#*',wait_until='load')
+   p.wait_for_selector('main')
    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.url
   go()
   assert p.locator('article').count()==3

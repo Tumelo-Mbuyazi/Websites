@@ -1,5 +1,5 @@
 const dogs = [
-  {name:'Buddy',type:'Medium',age:2,photo:'1561037404-61cd46caa615',bio:'A playful mixed breed who likes long walks and games of fetch.'},
+  {name:'Buddy',type:'Medium',age:2,photo:'1552053831-71594a27632d',bio:'A playful mixed breed who likes long walks and games of fetch.'},
   {name:'Luna',type:'Small',age:4,photo:'1583511655857-d19b40a7a54e',bio:'A quiet companion who enjoys sunny corners and gentle strolls.'},
   {name:'Max',type:'Large',age:3,photo:'1587300003388-59208cc962cb',bio:'An energetic explorer who loves open spaces and learning new tricks.'}
 ];
