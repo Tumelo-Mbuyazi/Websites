@@ -24,3 +24,7 @@ jobs:
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             python3 tests/account.py
           fi
+      - name: Check the live GitHub Pages portfolio on phone and desktop
+        env:
+          BASE_URL: https://tumelo-mbuyazi.github.io/Websites/
+        run: python3 tests/browser.py
