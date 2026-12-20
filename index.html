@@ -1,11 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tumelo Mbuyazi | Web projects</title><link rel="stylesheet" href="ui.css"></head>
-<body><header><a class="brand" href="./"><i>TM</i>Tumelo Mbuyazi</a><nav><a href="https://github.com/Tumelo-Mbuyazi">GitHub profile ↗</a></nav></header>
-<main><section class="hero"><small>Web portfolio &nbsp; / &nbsp; South Africa</small><h1>Three projects.<br>Try them out.</h1>
-<p>I'm Tumelo, an ICT Applications Development student at the University of Mpumalanga. I built these web projects in HTML, CSS and JavaScript.</p></section>
-<section class="grid" aria-label="Web projects">
-<article><div class="tile" style="background:#ffdbbc;color:#8e300c">HF<span>01</span></div><div class="pad"><small>Local services</small><h2>HustleFix</h2><p>Find a nearby job, post a task with a budget in rand and track your applications.</p><div class="row"><a class="btn" href="HustleFix/">Try demo →</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/HustleFix">Code ↗</a></div></div></article>
-<article><div class="tile" style="background:#dee6ff;color:#2445ad">HP<span>02</span></div><div class="pad"><small>Animal adoption</small><h2>Helping Paws</h2><p>Meet three dogs, shortlist a match and prepare an adoption or foster enquiry.</p><div class="row"><a class="btn" href="Helping%20Paws/">Try demo →</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/Helping%20Paws">Code ↗</a></div></div></article>
-<article><div class="tile" style="background:#daf1da;color:#235b36">DD<span>03</span></div><div class="pad"><small>Food & cooking</small><h2>Delicious Discoveries</h2><p>Search six recipes, save favourites and tick off ingredients as you cook.</p><div class="row"><a class="btn" href="Delicious-Discoveries/">Browse recipes →</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/Delicious-Discoveries">Code ↗</a></div></div></article>
-</section></main><footer>Demo data stays in this browser. No real applications are sent.<a href="https://github.com/Tumelo-Mbuyazi/Websites">View repository ↗</a></footer></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tumelo Mbuyazi — Software developer</title>
+<meta name="description" content="Explore Tumelo Mbuyazi’s Java, Android, SQL and web projects. Try interactive apps and inspect the code.">
+<link rel="stylesheet" href="portfolio.css">
+<script src="portfolio.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="./"><b>tm<span>.</span></b> Tumelo Mbuyazi</a>
+<nav><a href="#work">Work</a><a href="#about">About</a><a href="https://github.com/Tumelo-Mbuyazi">GitHub ↗</a></nav></header>
+<main><section class="intro">
+<div><small><i></i> Open to graduate & junior roles</small>
+<h1>Tumelo<br>Mbuyazi<span>.</span></h1>
+<h2>Software developer based in South Africa.</h2>
+<p>I build Java and Android apps, design PostgreSQL databases and turn everyday problems into tools you can try in a browser.</p>
+<div class="links"><a class="solid" href="#work">Explore projects ↓</a><a href="https://github.com/Tumelo-Mbuyazi">GitHub profile ↗</a></div></div>
+<aside aria-label="Interactive QueueLens preview">
+<div class="top"><b>QueueLens</b><small>SQL / 01</small></div>
+<div class="number" id="rate">77.5%</div><p>Replies within target</p>
+<small>Late replies per week</small><div class="chart" id="bars" aria-label="Late replies by week"></div>
+<div class="top"><span id="period">12 weeks</span><span id="count">360 tickets</span></div>
+<div class="top switch"><button aria-pressed="true" data-weeks="12">12 weeks</button><button aria-pressed="false" data-weeks="6">6 weeks</button><button aria-pressed="false" data-weeks="3">3 weeks</button></div>
+<a href="QueueLens/">Open analytics dashboard ↗</a><small>Sample data</small>
+</aside></section>
+<section id="work"><small>01 / Selected work</small><h2>Try the projects.</h2>
+<div class="filters" role="group" aria-label="Filter projects"><button aria-pressed="true" data-kind="all">All work</button><button aria-pressed="false" data-kind="web">Web apps</button><button aria-pressed="false" data-kind="java">Java & Android</button></div>
+<div class="work">
+<article data-type="web"><div class="visual analytics"><div><b>QueueLens</b><div class="spark"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div>
+<small>Analytics / PostgreSQL · JavaScript</small><h3>QueueLens</h3><p>Which support queues miss their targets? Compare first response times across 360 synthetic tickets, filter by week and export the results.</p>
+<div class="links"><a href="QueueLens/">Open dashboard ↗</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/QueueLens">Source code</a></div></article>
+<article data-type="web"><div class="visual hustle"><div><b>Hustle<span>Fix</span></b><em>Garden tidy-up <strong>R480</strong></em><em>Repair a wardrobe <strong>R280</strong></em></div></div>
+<small>Marketplace / JavaScript · Supabase Auth</small><h3>HustleFix</h3><p>Explore local work as a guest, or sign in to post jobs and review private applications. PostgreSQL policies control who sees each message.</p>
+<div class="links"><a href="HustleFix/">Try HustleFix ↗</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/HustleFix">Source code</a></div></article>
+<article data-type="web"><div class="visual paws"><b>Helping<br>Paws</b><img src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&amp;fit=crop&amp;w=700&amp;q=80" alt="Golden retriever"></div>
+<small>Adoption demo / JavaScript · PostgreSQL</small><h3>Helping Paws</h3><p>Shortlist dogs, prepare a foster enquiry and save it privately or download a copy. The shelter and dog profiles are fictional.</p>
+<div class="links"><a href="Helping%20Paws/">Meet the dogs ↗</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/Helping%20Paws">Source code</a></div></article>
+<article data-type="web"><div class="visual food"><b>Delicious<br>Discoveries</b></div>
+<small>Recipe app / CSS · JavaScript · Supabase</small><h3>Delicious Discoveries</h3><p>Find recipes by ingredient, tick off a shopping list, print a recipe or sign in to sync your favourites across devices.</p>
+<div class="links"><a href="Delicious-Discoveries/">Explore recipes ↗</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/Delicious-Discoveries">Source code</a></div></article>
+<article data-type="java"><small>Android / Java · Firebase</small><h3>FarmLink</h3><p>A marketplace for farmers and agriculture students. Follow produce listings, orders and course certificates through two user roles.</p><a href="https://github.com/Tumelo-Mbuyazi/FarmLink">Review Android project ↗</a></article>
+<article data-type="java"><small>Desktop / JavaFX · FXML</small><h3>Fuel Management</h3><p>A desktop simulation that calculates a fuel quote and shows the effect of a rand discount before payment.</p><a href="https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application">Review desktop project ↗</a></article>
+</div></section>
+<section id="about"><small>02 / About me</small><h2>From Mbombela, South Africa.</h2><p>I study ICT Applications Development at the University of Mpumalanga. Helping first-year students debug their programs has taught me to explain my decisions clearly. I’m looking for a team where I can grow as a developer and contribute to real products.</p>
+<div class="stack">Java · Android Studio · JavaFX · JavaScript · Python · SQL · Firebase · Supabase · Git</div>
+<div class="links"><a class="solid" href="mailto:tumelombuyazi96@gmail.com">Get in touch ↗</a><a href="https://github.com/Tumelo-Mbuyazi/Websites/actions">Browser tests ↗</a></div></section></main>
+<footer>© Tumelo Mbuyazi <a href="#">Back to top ↑</a></footer></body></html>

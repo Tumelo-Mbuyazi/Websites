@@ -16,7 +16,12 @@ with sync_playwright() as pw:
    p.wait_for_selector('main')
    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.url
   go()
-  assert p.locator('article').count()==3
+  assert p.locator('article').count()==6
+  p.click('[data-kind=java]')
+  assert p.locator('article:visible').count()==2
+  p.click('[data-kind=all]')
+  p.click('[data-weeks="3"]')
+  assert '90 tickets' in p.inner_text('#count')
   p.screenshot(path=f'home{width}.png')
   go('HustleFix/')
   p.fill('#search','tap')

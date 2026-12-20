@@ -55,7 +55,6 @@ $('#clear').onclick = () => {
 
 const app=document.body.className;
 const account=$('#account');
-const guestState=state;
 let ready=!session;
 if(session) state={};
 function notice(message) {

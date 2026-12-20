@@ -44,6 +44,6 @@ with sync_playwright() as pw:
     p.click('form button')
     p.click('#store')
     p.click('[data-remove]')
-    p.wait_for_selector('#details:text("No drafts yet.")')
+    p.wait_for_selector('#details:has-text("No drafts yet.")')
     print('Integration passed')
     browser.close()
