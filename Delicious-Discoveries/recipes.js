@@ -77,6 +77,7 @@ function addToList(r){
   if(storeBasket(data))showBasket();
 }
 function showBasket(){
+  history.replaceState(null,"",location.pathname);
   const data=readBasket();
   const selected=recipes.filter(r=>Array.isArray(data[r.id]));
   if(!selected.length)return show('Shopping list','<p>Open a recipe and choose Add to shopping list. Your list stays on this device.</p>');

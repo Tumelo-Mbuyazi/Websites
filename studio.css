@@ -131,3 +131,25 @@ body.metrics .bar{background:var(--accent);cursor:pointer;padding:0;border:none}
 .studio .paws{background:#933e21}
 .studio .analytics{background:#dbe8ff;color:#15387d}
 .studio .spark i{background:#365ab1}
+.jobs #filter,.food #filter{display:none}
+.dogs #quick{display:none}
+.dogs .feature{border-radius:32px 32px 90px 32px}
+.dogs .slides{overflow:hidden;border-radius:50% 0 0 50%}
+.dogs .slide-controls{right:48px}
+.dogs .picture img{object-position:center 42%}
+.dogs .cover{aspect-ratio:1.18;object-position:center 42%}
+.food .feature-text small{border-bottom:1px solid currentColor;display:inline-block;padding-bottom:5px}
+.food #cards .pad{padding-left:0;padding-right:0}
+.food #cards article{border:none;box-shadow:none;background:transparent;border-radius:0}
+.food #cards .cover{border-radius:18px}
+.food .feature h1{font-weight:500}
+@media(max-width:760px){
+ .dogs .slides{border-radius:40% 40% 0 0 / 25% 25% 0 0}
+ .dogs .feature{border-radius:26px}
+ .dogs .slide-controls{right:10px}
+ .mast nav{gap:5px 11px}
+ .mast nav #account{margin-left:auto}
+ .jobs .mast nav button,.jobs .mast nav a{font-size:13px}
+ .jobs .mast nav #account{padding:9px 12px}
+ .studio .filters button{font-size:13px;padding:10px 12px}
+}

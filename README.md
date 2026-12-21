@@ -2,14 +2,18 @@
 
 [Explore the portfolio](https://tumelo-mbuyazi.github.io/Websites/) · [Browser tests](https://github.com/Tumelo-Mbuyazi/Websites/actions/workflows/browser.yml)
 
-Four web apps built with HTML, CSS, JavaScript and Supabase. The portfolio also links to my JavaFX and Android repositories. AI assistance was used for the redesign, backend integration, tests and QueueLens.
+Four web apps built with HTML, CSS, JavaScript and Supabase. The portfolio includes a browser fuel calculator and an order walkthrough alongside the JavaFX and Android source links. AI assistance was used for the redesign, backend integration, tests and QueueLens.
 
 | Live app | Try it | Code |
 | --- | --- | --- |
-| [QueueLens](https://tumelo-mbuyazi.github.io/Websites/QueueLens/) | Filter 360 synthetic IT tickets by queue and period. Compare response targets and export a CSV. | [SQL](database/portfolio.sql) · [Dashboard](QueueLens/report.js) |
-| [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Post a task from a demo account. In a different browser session, apply as another user. The poster can review messages in My dashboard. | [Job board](HustleFix/board.js) |
-| [Helping Paws](https://tumelo-mbuyazi.github.io/Websites/Helping%20Paws/) | Shortlist a dog, prepare a private enquiry draft and download it. No real shelter receives messages. | [Enquiries](Helping%20Paws/helping-paws.js) |
+| [QueueLens](https://tumelo-mbuyazi.github.io/Websites/QueueLens/) | Filter 360 synthetic IT tickets by queue and period. Select a week, share the filtered report and export a CSV. | [SQL](database/portfolio.sql) · [Dashboard](QueueLens/report.js) |
+| [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Sort by budget, save a job or post a task from a demo account. In a different browser session, apply as another user. The poster can review messages in My dashboard. | [Job board](HustleFix/board.js) |
+| [Helping Paws](https://tumelo-mbuyazi.github.io/Websites/Helping%20Paws/) | Try the match quiz, shortlist a dog, prepare a private enquiry draft and download it. No real shelter receives messages. | [Enquiries](Helping%20Paws/helping-paws.js) |
 | [Delicious Discoveries](https://tumelo-mbuyazi.github.io/Websites/Delicious-Discoveries/) | Search by ingredient, print a recipe and save favourites across sessions. | [Recipe browser](Delicious-Discoveries/recipes.js) |
+
+## Navigation and accessibility
+
+The three browsing apps rotate featured photos every five seconds. Use the arrow controls to move manually or pause the slideshow. Reduced motion preferences turn autoplay off. The footers link to each project and its main actions. Saved job shortcuts and recipe shopping lists stay in the browser. The cooking guide and fuel calculator are local interactions.
 
 ## How it works
 
