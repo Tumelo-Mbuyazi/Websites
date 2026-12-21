@@ -7,16 +7,24 @@ const examples = [
   ['Repair a wardrobe door','Repairs','Riverside',280,'Realign the door and replace two loose hinges.'],
   ['Fit a new light fixture','Electrical','Stonehenge',700,'Looking for a qualified electrician to replace a ceiling fixture.']
 ].map(([title,type,area,budget,description],i) => ({id:String(i),title,type,area,budget,description}));
+const pinKey='hf-pins-'+(session?.id||'guest');
+let pins=[];
+try{pins=JSON.parse(localStorage.getItem(pinKey))||[];}catch{}
+function savePins(){
+  try{localStorage.setItem(pinKey,JSON.stringify(pins));}catch{notice('Storage unavailable');}
+}
 const allJobs = () => [...(state.posts || []), ...examples];
 const applied = id => state.applications?.includes(id);
 const own = job => session ? job.owner===session.id : job.id.startsWith('own');
 function render() {
-  const list = selectItems(allJobs());
+  const list = selectItems(allJobs()).filter(j=>!savedOnly||pins.includes(j.id));
   display(list, job => `<article><div class="pad"><small>${escapeText(job.type)} · ${own(job)?'Your post':job.owner?'Member post':'Sample'}</small>
     <h3>${escapeText(job.title)}</h3><p>${escapeText(job.area)}</p>
     <div class="row"><strong>R${Number(job.budget).toLocaleString('en-ZA')}</strong>
-    <button data-job="${escapeText(job.id)}">${applied(job.id)?'Applied ✓':'View job'}</button></div></div></article>`,
+    <button data-job="${escapeText(job.id)}">${applied(job.id)?'Applied ✓':'View job'}</button>
+    <button class="secondary" data-pin="${escapeText(job.id)}" aria-pressed="${pins.includes(job.id)}">${pins.includes(job.id)?'Saved ✓':'Save'}</button></div></div></article>`,
     list.length+' results · '+(session?'Member board · Samples are practice only':'Guest mode · Sign in for shared posts'));
+  if(savedOnly&&!list.length)$('#status').textContent='No saved jobs match. Select All jobs to browse again.';
 }
 function view(job) {
   if(session && job.owner)return memberJob(job);
@@ -33,7 +41,19 @@ function view(job) {
     modal.close();
   };
 }
+$('#pins').onclick=()=>{
+  savedOnly=!savedOnly;
+  $('#pins').textContent=savedOnly?'All jobs':'Saved jobs';
+  $('#pins').setAttribute('aria-pressed',String(savedOnly));
+  render();
+  $('#browse').scrollIntoView();
+};
 function openJob(event) {
+  const id=event.target.dataset.pin;
+  if(id){
+    pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];
+    savePins();render();return;
+  }
   const job = allJobs().find(item => item.id === event.target.dataset.job);
   if (job) view(job);
 }

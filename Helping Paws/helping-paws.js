@@ -79,3 +79,22 @@ function addSaveDraft(){
     $('#drafts').click();
   },$('#store'));
 }
+
+$('#match').onclick=()=>{
+  show('Find a companion',`<form>
+    <label>What pace suits your day?<select name="pace"><option value="Luna">Quiet walks and time at home</option><option value="Buddy">Walks and games in the park</option><option value="Max">Long outings and training</option></select></label>
+    <label>Which size do you prefer?<select name="size"><option value="">Any size</option><option>Small</option><option>Medium</option><option>Large</option></select></label>
+    <label>What would you enjoy most?<select name="activity"><option value="Luna">Relaxing together</option><option value="Max">Teaching tricks</option><option value="Buddy">Playing fetch</option></select></label>
+    <button>See my match</button></form>`);
+  $('form').onsubmit=e=>{
+    e.preventDefault();
+    const choice=Object.fromEntries(new FormData(e.target));
+    const score=d=>3*(choice.size===d.type)+2*(choice.pace===d.name)+(choice.activity===d.name);
+    const best=[...dogs].sort((a,b)=>score(b)-score(a))[0];
+    show('Your match · '+best.name,`<p>${best.type} · ${best.age} years</p><p>${best.bio}</p>
+      <p>This demo weighs size first, then pace and preferred activity. A real match needs a shelter visit.</p>
+      <button id="meetMatch">Meet ${best.name}</button> <button class="secondary" id="again">Try again</button>`);
+    $('#meetMatch').onclick=()=>{$('#clear').click();$('[data-meet="'+best.name+'"]').click();};
+    $('#again').onclick=()=>$('#match').click();
+  };
+};

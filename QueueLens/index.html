@@ -2,15 +2,20 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>QueueLens | IT support analytics</title>
 <link rel="stylesheet" href="../ui.css"><link rel="stylesheet" href="metrics.css">
-<script defer src="../backend.js"></script><script defer src="report.js"></script></head>
-<body><header><a class="brand" href="./"><i>QL</i>QueueLens</a><nav><a href="../">All projects</a><button id="export" disabled>Export CSV ↓</button></nav></header>
+<script defer src="../backend.js"></script><script defer src="report.js"></script><link rel="icon" href="../assets/metrics.svg"><link rel="stylesheet" href="../studio.css"><script defer src="../navigation.js"></script></head>
+<body id="top" class="metrics"><header class="mast"><a class="signature" href="./"><img width="42" height="42" src="../assets/metrics.svg" alt="">QueueLens</a><nav><a href="#output">Overview</a><a href="#breakdown">Queues</a><button id="method">Method</button><button id="export" disabled>Export CSV ↓</button></nav></header>
 <main><small>IT service desk / synthetic data</small><h1>Response performance</h1>
 <p>Which support queues miss their first response targets most often?</p>
 <div class="filters"><label>Period<select id="period"><option value="12">All 12 weeks</option><option value="6">Last 6 weeks</option><option value="3">Last 3 weeks</option></select></label>
-<label>Queue<select id="category"><option value="">All queues</option><option>Access</option><option>Hardware</option><option>Network</option><option>Software</option></select></label></div>
+<label>Queue<select id="category"><option value="">All queues</option><option>Access</option><option>Hardware</option><option>Network</option><option>Software</option></select></label><button id="resetQ">Reset</button><button id="shareQ" class="secondary">Copy report link</button></div>
 <p role="status" id="state">Loading PostgreSQL report…</p>
 <div id="output"></div>
-<details><summary>How these figures are calculated</summary>
+<details id="methodology"><summary>How these figures are calculated</summary>
 <p>The sample contains 30 tickets per week. The first response target is 60 minutes for access, 90 for network and software, and 120 for hardware. A response on the deadline counts as on time. The average uses total minutes divided by tickets across the selected period.</p>
 <a href="https://github.com/Tumelo-Mbuyazi/Websites/blob/main/database/portfolio.sql">Inspect the SQL view ↗</a></details></main>
-<footer>QueueLens · Portfolio project developed with AI assistance<a href="../">Tumelo Mbuyazi ↗</a></footer></body></html>
+<footer class="end" id="contact"><div class="columns">
+ <div><a class="signature" href="./"><img width="42" height="42" src="../assets/metrics.svg" alt="">QueueLens</a><p>An interactive service desk report using 360 synthetic tickets. Built with AI assistance.</p></div>
+ <div><h3>Explore</h3><a href="#output">Overview</a><a href="#breakdown">Queue breakdown</a><button data-call="export">Download CSV</button><button data-call="method">Methodology</button></div>
+ <div><h3>Projects</h3><a href="../HustleFix/">HustleFix</a><a href="../Helping%20Paws/">Helping Paws</a><a href="../Delicious-Discoveries/">Delicious Discoveries</a><a href="../">Portfolio home</a></div>
+ <div><h3>Get in touch</h3><a href="mailto:tumelombuyazi96@gmail.com">Email Tumelo ↗</a><button data-copy>Copy email address</button><a href="https://github.com/Tumelo-Mbuyazi/Websites/issues/new">Report a problem ↗</a><button data-info>Privacy &amp; data</button></div></div>
+ <div class="credit"><span>© 2026 Tumelo Mbuyazi</span><a href="#top">Back to top ↑</a></div></footer></body></html>

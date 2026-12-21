@@ -34,6 +34,9 @@ function openRecipe(r) {
     <h3>Ingredients</h3>${r.ingredients.map(i=>'<label><input type="checkbox"> '+i+'</label>').join('')}
     <h3>Method</h3><ol>${r.steps.map(s=>'<li>'+s+'</li>').join('')}</ol><button>Print recipe</button>`);
   $('#details button').onclick = () => window.print();
+  details.insertAdjacentHTML('beforeend',' <button id="addList" class="secondary">Add to shopping list</button> <button id="cook">Cook step by step</button>');
+  $('#addList').onclick=()=>addToList(r);
+  $('#cook').onclick=()=>cook(r,0);
   history.replaceState(null,'','#'+r.id);
 }
 modal.onclose = () => history.replaceState(null,'',location.pathname);
@@ -44,10 +47,48 @@ cards.onclick = e => {
 };
 $('#primary').onclick = () => openRecipe(recipes[Math.floor(Math.random()*recipes.length)]);
 $('#saved').onclick = () => savedView('Favourites');
-$('footer').insertAdjacentHTML('afterbegin','<button class="secondary" id="about">About & feedback</button>');
+$('#guide').insertAdjacentHTML('beforeend','<button class="secondary" id="about">About & feedback</button>');
 $('#about').onclick = () => show('Delicious Discoveries','<p>A collection of six recipes by Tumelo Mbuyazi for practising web development. Save favourites on this device without signing up.</p><a href="https://github.com/Tumelo-Mbuyazi/Websites/issues/new">Send project feedback via GitHub ↗</a>');
 const initial = recipes.find(item=>item.id === location.hash.slice(1));
 if (initial) openRecipe(initial);
 else if (location.hash === '#profile') show('Your recipe box','<p>No account needed. Select Save on a recipe to keep it in Favourites on this browser.</p>');
-else if (location.hash) $('#about').click();
+else if (['#contact','#feedback','#about'].includes(location.hash)) $('#about').click();
 render();
+
+function cook(recipe,index){
+  const last=index===recipe.steps.length-1;
+  show(recipe.title,`<small>Step ${index+1} of ${recipe.steps.length}</small>
+    <progress value="${index+1}" max="${recipe.steps.length}"></progress>
+    <p>${recipe.steps[index]}</p><div class="row"><button id="backStep" class="secondary">${index?'Previous':'Ingredients'}</button><button id="nextStep">${last?'Finish':'Next step'}</button></div>`);
+  $('#backStep').onclick=()=>index?cook(recipe,index-1):openRecipe(recipe);
+  $('#nextStep').onclick=()=>last?modal.close():cook(recipe,index+1);
+}
+function listKey(){return 'dd-list-'+(session?.id||'guest');}
+function readBasket(){
+  try{return JSON.parse(localStorage.getItem(listKey()))||{};}catch{return {};}
+}
+function storeBasket(data){
+  try{localStorage.setItem(listKey(),JSON.stringify(data));return true;}
+  catch{notice('This browser cannot save your list.');return false;}
+}
+function addToList(r){
+  const data=readBasket();
+  data[r.id]??=[];
+  if(storeBasket(data))showBasket();
+}
+function showBasket(){
+  const data=readBasket();
+  const selected=recipes.filter(r=>Array.isArray(data[r.id]));
+  if(!selected.length)return show('Shopping list','<p>Open a recipe and choose Add to shopping list. Your list stays on this device.</p>');
+  show('Shopping list',selected.map(r=>`<h3>${r.title}</h3>
+    ${r.ingredients.map((i,n)=>`<label><input type="checkbox" data-recipe="${r.id}" value="${n}" ${data[r.id].includes(n)?'checked':''}> ${i}</label>`).join('')}
+    <button class="secondary" data-drop="${r.id}">Remove recipe</button><hr>`).join('')+'<button id="printList">Print list</button>');
+  details.querySelectorAll('[data-recipe]').forEach(box=>box.onchange=()=>{
+    const key=box.dataset.recipe,n=Number(box.value);
+    data[key]=box.checked?[...data[key],n]:data[key].filter(i=>i!==n);
+    storeBasket(data);
+  });
+  details.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{delete data[b.dataset.drop];if(storeBasket(data))showBasket();});
+  $('#printList').onclick=()=>window.print();
+}
+$('#basket').onclick=showBasket;

@@ -25,8 +25,13 @@ function show(title, html) {
 $('.close').onclick = () => modal.close();
 function selectItems(list) {
   const query = search.value.toLowerCase().trim();
-  return list.filter(item => (!filter.selectedIndex || item.type === filter.value)
-    && JSON.stringify(item).toLowerCase().includes(query));
+  document.querySelectorAll('#quick button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===filter.selectedIndex)));
+  const sort=$('#sort').selectedIndex;
+  const field={jobs:'budget',food:'time',dogs:'age'}[document.body.className];
+  const direction=(sort===1?1:-1)*(field==='budget'?-1:1);
+  const result=list.filter(item => (!filter.selectedIndex || item.type === filter.value)
+    && [item.title,item.name,item.area,item.type,item.description,item.bio,...(item.ingredients||[])].join(' ').toLowerCase().includes(query));
+  return sort?result.sort((a,b)=>direction*(a[field]-b[field])):result;
 }
 function display(list, template, label) {
   $('#status').textContent = list.length ? label : 'No matches. Reset filters to see everything.';
@@ -50,7 +55,8 @@ search.oninput = filter.onchange = () => render();
 $('#clear').onclick = () => {
   search.value = '';
   filter.selectedIndex = 0;
-  if (savedOnly) $('#saved').click(); else render();
+  $('#sort').selectedIndex=0;
+  if(savedOnly) $(document.body.className==='jobs'?'#pins':'#saved').click(); else render();
 };
 
 const app=document.body.className;

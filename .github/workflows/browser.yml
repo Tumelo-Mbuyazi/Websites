@@ -21,6 +21,7 @@ jobs:
         run: |
           python3 -m http.server 8310 --bind 127.0.0.1 &
           python3 tests/browser.py
+          python3 tests/design.py
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             python3 tests/account.py
           fi
@@ -28,3 +29,10 @@ jobs:
         env:
           BASE_URL: https://tumelo-mbuyazi.github.io/Websites/
         run: python3 tests/browser.py
+      - name: Save public layout previews
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-previews
+          path: preview-*.jpg
+          retention-days: 1
