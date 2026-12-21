@@ -11,12 +11,13 @@ with sync_playwright() as pw:
         def visit(path):
             page.goto(url+path,wait_until='domcontentloaded')
             page.wait_for_selector('footer.end')
+            if path=="QueueLens/": page.wait_for_selector("#output table",timeout=20000)
             page.wait_for_function("document.querySelector('.signature img').naturalWidth>0")
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),page.url
             assert page.locator('footer a').count()>=6
             page.click('footer [data-info]')
             page.click('dialog[open] button:has-text("Close")')
-            if width in (375,1366):
+            if not os.environ.get('BASE_URL'):
                 page.evaluate('scrollTo(0,0)')
                 page.screenshot(path='preview-'+str(width)+'-'+(path.strip('/') or 'home')+'.jpg',type='jpeg',quality=75)
         visit('')

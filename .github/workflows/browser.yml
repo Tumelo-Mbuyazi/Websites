@@ -28,7 +28,9 @@ jobs:
       - name: Check the live GitHub Pages portfolio on phone and desktop
         env:
           BASE_URL: https://tumelo-mbuyazi.github.io/Websites/
-        run: python3 tests/browser.py
+        run: |
+          python3 tests/browser.py
+          python3 tests/design.py
       - name: Save public layout previews
         if: always()
         uses: actions/upload-artifact@v4
