@@ -20,7 +20,7 @@ function report(){
     <p>${late} of ${count} replies missed their target.</p>
     <div class="bars">${weeks.map(w=>{
       const n=sum(rows.filter(r=>r.week===w),'late');
-      return '<button class="bar" aria-label="Week '+w+', '+n+' late" data-week="'+w+'" style="height:'+Math.max(1,180*n/Math.max(1,...weeks.map(k=>sum(rows.filter(r=>r.week===k),'late'))))+'px"><span>W'+w+'</span><b>'+n+'</b></button>';
+      return '<button class="bar" aria-label="Week '+w+', '+n+' late" data-week="'+w+'" style="height:'+Math.max(2,180*n/Math.max(1,...weeks.map(k=>sum(rows.filter(r=>r.week===k),'late'))))+'px"><span>W'+w+'</span><b>'+n+'</b></button>';
      }).join('')}</div><p id="weekDetail" aria-live="polite">Select a bar to see that week’s performance.</p></section>
     <section class="box" id="breakdown"><h2>Queue breakdown</h2>
     <p>${worst.category} missed ${percent(worst.late,worst.count)} of its targets${groups.length>1?', the highest rate in this selection':''}.</p>

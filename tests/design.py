@@ -16,9 +16,9 @@ with sync_playwright() as pw:
             assert page.locator('footer a').count()>=6
             page.click('footer [data-info]')
             page.click('dialog[open] button:has-text("Close")')
-            if width==1366:
+            if width in (375,1366):
                 page.evaluate('scrollTo(0,0)')
-                page.screenshot(path='preview-'+(path.strip('/') or 'home')+'.jpg',quality=75)
+                page.screenshot(path='preview-'+str(width)+'-'+(path.strip('/') or 'home')+'.jpg',quality=75)
         visit('')
         page.wait_for_function("document.querySelector('.desk').naturalWidth>0")
         visit('HustleFix/')
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         page.click('[data-open=chicken]')
         page.click('#cook')
         page.click('#nextStep')
-        assert '2 of' in page.inner_text('dialog')
+        assert page.locator('dialog progress').get_attribute('value')=='2'
         page.click('.close')
         page.click('[data-open=chicken]')
         page.click('#addList')
