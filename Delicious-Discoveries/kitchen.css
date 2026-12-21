@@ -1,0 +1,146 @@
+body.food {
+  --dark: #172020;
+  --ink: #172020;
+  --accent: #a53614;
+  background: #fffcf5;
+}
+.food .mast {
+  background: #172020;
+  width: 100%;
+  padding: 14px 4.5%;
+  color: white;
+  --ink: white;
+}
+.food .mast .signature,
+.food .mast nav :is(button, a) {
+  color: white;
+}
+.food .mast .signature {
+  font-size: clamp(19px, 2vw, 29px);
+  gap: 7px;
+}
+.food .mast .signature:after,
+.food .mast .signature:before {
+  content: "★";
+  color: #ffc560;
+  font-size: 17px;
+}
+.food .mast nav {
+  gap: 15px;
+}
+.food .mast nav #account,
+.food #find {
+  background: #ffbf56;
+  color: #172020;
+}
+.food main {
+  width: 100%;
+  max-width: none;
+}
+.food main > *:not(.welcome) {
+  width: min(91%, 1230px);
+  margin-inline: auto;
+}
+.welcome {
+  text-align: center;
+  color: white;
+  background:
+    linear-gradient(#101a17aa, #101a17a8),
+    url(images/271708.jpg) center 55% / cover,
+    #263630;
+  padding: clamp(46px, 5vw, 78px) 5%;
+}
+.food .welcome h1 {
+  margin: 12px auto 26px;
+  font-size: clamp(39px, 5.4vw, 79px);
+  letter-spacing: -0.045em;
+  color: white;
+  font-weight: 500;
+  line-height: 1.04;
+}
+.welcome strong {
+  color: #ffdb96;
+  letter-spacing: 0.18em;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.lookup {
+  display: flex;
+  max-width: 580px;
+  margin: auto;
+  background: white;
+  padding: 5px;
+  border-radius: 45px;
+}
+.lookup input {
+  background: none;
+  border: none;
+  min-width: 0;
+  flex: 1;
+  padding-left: 18px;
+  color: #172020;
+}
+.lookup button {
+  border-radius: 44px;
+}
+.welcome #primary,
+.welcome a {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  background: none;
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 15px;
+}
+.food #browse {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding-top: 24px;
+}
+.food #browse h2 {
+  font-family: Georgia, serif;
+  margin: 12px 0;
+}
+.food .filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.food .filters select {
+  width: auto;
+}
+.food #cards h3 {
+  font:
+    bold 27px Georgia,
+    serif;
+}
+.food #cards .pad p {
+  margin: 10px 0;
+}
+@media (max-width: 670px) {
+  .food .mast {
+    gap: 5px;
+    justify-content: center;
+  }
+  .food .mast nav {
+    justify-content: center;
+    gap: 4px 13px;
+  }
+  .food .mast nav :is(a, button, #account) {
+    font-size: 13px;
+    padding: 7px 4px;
+  }
+  .food .mast nav #account {
+    padding: 7px 12px;
+  }
+  .food #quick {
+    margin: 4px 0 16px;
+  }
+  .food .filters select {
+    flex: 1;
+    min-width: 128px;
+  }
+}

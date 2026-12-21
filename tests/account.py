@@ -1,9 +1,9 @@
 """One-off integration test. Creates one disposable account. Never prints passwords or tokens."""
 from playwright.sync_api import sync_playwright
 import secrets,re,pathlib
-code=pathlib.Path('backend.js').read_text()
-url=re.search("endpoint='(.*?)'",code)[1]
-anon=re.search("gatewayAnon='(.*?)'",code)[1]
+code=pathlib.Path('shared/js/backend.js').read_text()
+url=re.search(r'endpoint\s*=\s*"([^"]+)"',code)[1]
+anon=re.search(r'gatewayAnon\s*=\s*"([^"]+)"',code)[1]
 user='qatm_'+secrets.token_hex(8)
 password=secrets.token_urlsafe(24)
 base='http://127.0.0.1:8310/'

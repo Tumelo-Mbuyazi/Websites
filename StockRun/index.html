@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>StockRun | What should I restock?</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="../shared/css/ledger.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body class="stock" id="top">
+    <header>
+      <a class="brand" href="./"
+        ><img width="40" height="40" src="mark.svg" alt="" />StockRun</a
+      >
+      <nav>
+        <a href="#records">Shelf count</a><button id="csv">Export CSV</button
+        ><button id="print">Print</button>
+      </nav>
+    </header>
+    <main>
+      <div class="summary">
+        <div>
+          <small>Shop planning</small>
+          <h1>What should I restock?</h1>
+          <p>
+            Turn a shelf count and a rand budget into a shopping list for your
+            next supplier trip.
+          </p>
+        </div>
+        <button id="add">＋ Add product</button>
+      </div>
+      <p id="note" role="status">
+        Stored on this device · Export a copy before clearing browser data.
+      </p>
+      <div class="row">
+        <h2>Shelf count</h2>
+        <strong id="duration"></strong
+        ><button id="undo" disabled>Undo last change</button>
+      </div>
+      <div class="page">
+        <section id="records" aria-label="Shelf count"></section>
+        <aside>
+          <h2>Supplier list</h2>
+          <label
+            >Trip budget (R)<input
+              id="budget"
+              type="number"
+              min="0"
+              max="10000000"
+              step=".01"
+              required
+          /></label>
+          <div id="result"></div>
+          <details>
+            <summary>How are packs prioritised?</summary>
+            <p>
+              Products furthest below target by percentage go first. Each round
+              offers one whole pack per product if it fits the remaining budget.
+              Receiving stock updates shelf counts. Adjust your budget
+              separately.
+            </p>
+          </details>
+        </aside>
+      </div>
+    </main>
+    <footer>
+      <span>© Tumelo Mbuyazi</span><a href="../">Portfolio</a
+      ><a href="../WaterDiary/">WaterDiary</a
+      ><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/StockRun"
+        >Source code</a
+      ><button id="privacy">Privacy &amp; storage</button
+      ><a href="#top">Back to top ↑</a>
+    </footer>
+    <dialog id="edit" aria-labelledby="formHeading">
+      <h2 id="formHeading">Product details</h2>
+      <form id="form">
+        <label>Product name<input name="name" required maxlength="50" /></label
+        ><label
+          >Units on hand<input
+            name="stock"
+            type="number"
+            min="0"
+            max="9999999"
+            required /></label
+        ><label
+          >Target units<input
+            name="target"
+            type="number"
+            min="1"
+            max="100000"
+            required /></label
+        ><label
+          >Units per pack<input
+            name="pack"
+            type="number"
+            min="1"
+            max="100000"
+            required /></label
+        ><label
+          >Price per pack (R)<input
+            name="cost"
+            type="number"
+            step=".01"
+            min=".01"
+            max="1000000"
+            required
+        /></label>
+        <p role="alert" id="warning"></p>
+        <div class="actions">
+          <button class="primary">Save</button
+          ><button type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="info">
+      <h2>On this browser</h2>
+      <p>
+        Records stay in local storage on this browser. Anyone with access to it
+        can view them. Avoid sensitive information. Export a CSV for your
+        records. Remove individual entries with Remove. Clearing this site’s
+        data can also erase other portfolio saves.
+      </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+  </body>
+</html>

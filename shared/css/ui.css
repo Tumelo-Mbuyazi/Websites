@@ -1,0 +1,412 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #13273e;
+  --accent: #2652c0;
+  --bg: #f4f7fc;
+  --line: #dbe1ea;
+  --muted: #516378;
+  --wash: #e6edff;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+}
+body.jobs {
+  --ink: #221f20;
+  --accent: #b63706;
+  --bg: #faf8f5;
+  --wash: #ffebdc;
+  --muted: #66534a;
+  --line: #e8e1dc;
+}
+body.food {
+  --ink: #182e22;
+  --accent: #256644;
+  --bg: #faf9f3;
+  --wash: #e1efda;
+  --muted: #536354;
+  --line: #dee3d7;
+}
+header,
+main,
+footer {
+  width: min(1140px, 92%);
+  margin: auto;
+}
+header,
+footer,
+.row,
+nav,
+.filters {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+header,
+footer,
+.row {
+  justify-content: space-between;
+}
+header {
+  padding: 22px 0;
+}
+footer {
+  margin-top: 50px;
+  padding: 26px 0 40px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+a {
+  color: inherit;
+  text-underline-offset: 4px;
+}
+nav a {
+  text-decoration: none;
+  font-size: 0.93rem;
+  font-weight: 650;
+}
+nav a:hover {
+  text-decoration: underline;
+}
+.brand {
+  text-decoration: none;
+  font-weight: 850;
+  font-size: 1.32rem;
+  letter-spacing: -0.05em;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand i {
+  background: var(--accent);
+  color: white;
+  border-radius: 12px;
+  padding: 7px 11px;
+  font: 800 17px system-ui;
+}
+.hero {
+  border-radius: 28px;
+  background: var(--ink);
+  color: white;
+  padding: clamp(26px, 5vw, 64px);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    circle at 92% 140%,
+    transparent 30%,
+    #ffffff15 30.2%,
+    transparent 30.5%,
+    transparent 37%,
+    #ffffff15 37.2%,
+    transparent 37.5%,
+    transparent 44%,
+    #ffffff15 44.2%,
+    transparent 44.5%
+  );
+}
+.hero p {
+  max-width: 56ch;
+  color: #fafafae0;
+}
+.hero small {
+  color: #9ce9d5;
+}
+.jobs .hero small {
+  color: #ffac77;
+}
+.dogs .hero {
+  background: #203f9b;
+}
+.food .hero {
+  background:
+    linear-gradient(90deg, #112a1fff 15%, #112a1fed 41%, #102a1d33 100%),
+    url("../../Delicious-Discoveries/images/grilled%20chicken.jpg") 100% 54% /
+      cover;
+}
+.food h1,
+.food h2,
+.food h3 {
+  font-family: Georgia, serif;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 14px;
+}
+h1 {
+  font-size: clamp(2.35rem, 5.2vw, 4.7rem);
+  letter-spacing: -0.055em;
+  line-height: 1.04;
+  margin: 12px 0 20px;
+  max-width: 17ch;
+}
+h2 {
+  font-size: 1.75rem;
+  line-height: 1.15;
+  letter-spacing: -0.04em;
+}
+h3 {
+  font-size: 1.38rem;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+small {
+  display: block;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-size: 0.73rem;
+  font-weight: 800;
+}
+p {
+  color: var(--muted);
+}
+.grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 22px;
+}
+article,
+dialog {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  overflow: hidden;
+  color: var(--ink);
+}
+article {
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+article:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 22px #13273e0c;
+}
+.pad {
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  align-items: start;
+  overflow-wrap: anywhere;
+  width: 100%;
+}
+.pad .row {
+  margin-top: auto;
+  width: 100%;
+}
+.pad small {
+  margin-bottom: 10px;
+}
+.cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.65;
+  object-fit: cover;
+  background: var(--wash);
+}
+button,
+.btn,
+input,
+select,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font: inherit;
+  padding: 11px 15px;
+  max-width: 100%;
+  color: inherit;
+  background: white;
+  min-width: 0;
+}
+button,
+.btn {
+  display: inline-block;
+  background: var(--accent);
+  color: white;
+  font-size: 0.94rem;
+  font-weight: 700;
+  border: 0;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:hover,
+.btn:hover {
+  filter: brightness(0.88);
+}
+.secondary {
+  background: var(--wash);
+  color: var(--accent);
+}
+.hero .btn,
+.hero button {
+  background: #b9f6e0;
+  color: #12293b;
+  margin-top: 10px;
+}
+.jobs .hero button,
+.dogs .hero button {
+  background: #ffb17a;
+  color: #281609;
+}
+.filters {
+  margin: 28px 0 8px;
+  gap: 10px;
+}
+.filters input {
+  flex: 1 1 220px;
+}
+.filters select {
+  flex: 1 0 158px;
+}
+:focus-visible {
+  outline: 3px solid #da8126;
+  outline-offset: 3px;
+}
+dialog {
+  width: min(540px, 94%);
+  padding: 26px;
+  max-height: 86dvh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #0d162ab5;
+}
+dialog .close {
+  float: right;
+  margin-left: 12px;
+}
+dialog h2 {
+  padding-top: 5px;
+}
+dialog img {
+  border-radius: 12px;
+  margin: 16px 0;
+}
+label {
+  display: block;
+  font-weight: 650;
+  margin: 13px 0;
+}
+label :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  font-weight: 400;
+  margin-top: 5px;
+}
+li {
+  margin-bottom: 9px;
+}
+[hidden] {
+  display: none !important;
+}
+#status {
+  margin-top: 12px;
+  font-size: 0.91rem;
+}
+.tile {
+  padding: 25px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 145px;
+  font-size: 3.2rem;
+  font-weight: 900;
+  letter-spacing: -0.07em;
+}
+.tile span {
+  font-size: 1.5rem;
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 610px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  header {
+    gap: 12px;
+    padding: 16px 0;
+  }
+  nav {
+    gap: 12px;
+  }
+  nav a,
+  nav button {
+    font-size: 0.86rem;
+  }
+  .food .hero {
+    background-position: 45%;
+  }
+  .hero p {
+    font-size: 0.95rem;
+  }
+  .pad {
+    padding: 19px;
+  }
+  dialog {
+    padding: 19px;
+  }
+}
+@media print {
+  header,
+  footer,
+  main,
+  .close,
+  dialog button {
+    display: none;
+  }
+  dialog[open] {
+    position: static;
+    max-height: none;
+    border: 0;
+    width: auto;
+  }
+  dialog img {
+    max-height: 180px;
+  }
+}
+.error {
+  color: #982612;
+  font-weight: 650;
+}
+#details {
+  overflow-wrap: anywhere;
+}
+button:disabled {
+  opacity: 0.62;
+  cursor: wait;
+}
+nav button {
+  font-size: 0.86rem;
+}
+@media (max-width: 600px) {
+  nav {
+    gap: 7px;
+  }
+  nav button {
+    padding: 9px;
+  }
+}

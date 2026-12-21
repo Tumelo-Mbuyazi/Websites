@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>WaterDiary | When did the water stop?</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="../shared/css/ledger.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body class="water" id="top">
+    <header>
+      <a class="brand" href="./"
+        ><img width="40" height="40" src="mark.svg" alt="" />WaterDiary</a
+      >
+      <nav>
+        <a href="#records">My timeline</a><button id="csv">Export CSV</button
+        ><button id="print">Print</button>
+      </nav>
+    </header>
+    <main>
+      <div class="summary">
+        <div>
+          <small>Water supply • South Africa</small>
+          <h1>When did the water stop?</h1>
+          <p>
+            Keep a timeline for one household, track reference numbers and
+            prepare a follow-up for customer care.
+          </p>
+        </div>
+        <button id="add">＋ Log interruption</button>
+      </div>
+      <p id="note" role="status">
+        Stored on this device · Export a copy before clearing browser data.
+      </p>
+      <div class="row">
+        <h2>My timeline</h2>
+        <strong id="duration"></strong
+        ><button id="undo" disabled>Undo last change</button>
+      </div>
+      <div class="page">
+        <section id="records" aria-label="My timeline"></section>
+        <aside>
+          <h2>Follow-up draft</h2>
+          <output id="draft"></output><button id="copy">Copy report</button>
+          <p>
+            <a href="https://www.mbombela.gov.za/customer-care/"
+              >City of Mbombela customer care ↗</a
+            >
+          </p>
+          <small
+            >Use the relevant local provider for your area. All times are South
+            African Standard Time. Overlapping hours count once.</small
+          >
+        </aside>
+      </div>
+    </main>
+    <footer>
+      <span>© Tumelo Mbuyazi</span><a href="../">Portfolio</a
+      ><a href="../StockRun/">StockRun</a
+      ><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/WaterDiary"
+        >Source code</a
+      ><button id="privacy">Privacy &amp; storage</button
+      ><a href="#top">Back to top ↑</a>
+    </footer>
+    <dialog id="edit" aria-labelledby="formHeading">
+      <h2 id="formHeading">Water interruption</h2>
+      <form id="form">
+        <label
+          >Neighbourhood<input
+            name="area"
+            maxlength="60"
+            required
+            placeholder="Suburb only" /></label
+        ><label
+          >Started (SAST)<input
+            name="start"
+            type="datetime-local"
+            min="2000-01-01T00:00"
+            required /></label
+        ><label
+          >Restored (leave blank if ongoing)<input
+            name="end"
+            type="datetime-local" /></label
+        ><label>Municipal reference<input name="ref" maxlength="50" /></label
+        ><label>Notes<textarea name="notes" maxlength="400"></textarea></label>
+        <p role="alert" id="warning"></p>
+        <div class="actions">
+          <button class="primary">Save</button
+          ><button type="button" id="cancel">Cancel</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="info">
+      <h2>On this browser</h2>
+      <p>
+        Records stay in local storage on this browser. Anyone with access to it
+        can view them. Avoid sensitive information. Export a CSV for your
+        records. Remove individual entries with Remove. Clearing this site’s
+        data can also erase other portfolio saves.
+      </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+  </body>
+</html>

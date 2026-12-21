@@ -1,22 +1,152 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>HustleFix | Tumelo Mbuyazi</title><link rel="stylesheet" href="../ui.css">
-<script defer src="../backend.js"></script><script defer src="../common.js"></script><script defer src="board.js"></script><link rel="icon" href="../assets/jobs.svg"><link rel="stylesheet" href="../studio.css"><script defer src="../navigation.js"></script></head>
-<body id="top" class="jobs">
-<header class="mast"><a class="signature" href="./"><img width="42" height="42" src="../assets/jobs.svg" alt="">HustleFix</a><nav><a href="#browse">Browse</a><button id="pins">Saved jobs</button><button id="saved">Dashboard</button><button id="account">Sign in</button></nav></header>
-<main><section class="feature"><div class="feature-text"><small>Mbombela / Local services</small><h1>Find work close<br>to home.</h1><p>Browse jobs in Mbombela or tell local workers what you need and set your budget in rand.</p>
-  <div class="actions"><button id="primary">Post a job</button><a href="#browse">Browse jobs ↓</a></div></div>
-  <div class="slides" aria-label="Featured stories"><div class="picture"></div><div class="slide-controls"><button aria-label="Previous feature" id="prev">‹</button><button id="caption"></button><button aria-label="Next feature" id="next">›</button><button aria-label="Pause slideshow" id="pause">Ⅱ</button></div></div></section>
-  <section id="browse"><h2>Jobs near you</h2><div id="quick"></div></section>
-<div class="filters"><input type="search" aria-label="Search" placeholder="Search jobs or suburbs…" id="search">
-<select id="filter" aria-label="Filter"><option>All categories</option><option>Plumbing</option><option>Electrical</option><option>Cleaning</option><option>Painting</option><option>Gardening</option><option>Repairs</option><option>Other</option></select>
-<select id="sort" aria-label="Sort results"><option>Newest first</option><option>Highest budget</option><option>Lowest budget</option></select><button class="secondary" id="clear">Reset filters</button></div>
-<p id="status" role="status"></p><section class="grid" id="cards" aria-label="Results"></section>
-<noscript>Enable JavaScript to browse HustleFix.</noscript><section id="guide"><h2>How the job board works</h2></section></main>
-<dialog aria-labelledby="heading"><button class="close secondary" aria-label="Close">✕</button><h2 id="heading"></h2><div id="details"></div></dialog>
-<footer class="end" id="contact"><div class="columns">
- <div><a class="signature" href="./"><img width="42" height="42" src="../assets/jobs.svg" alt="">HustleFix</a><p>Find local work and post small jobs in Mbombela. Use fictional details on this demo board.</p></div>
- <div><h3>Explore</h3><a href="#browse">Browse jobs</a><button data-call="primary">Post a job</button><button data-call="saved">My dashboard</button><button data-call="pins">Saved jobs</button></div>
- <div><h3>Projects</h3><a href="../Helping%20Paws/">Helping Paws</a><a href="../Delicious-Discoveries/">Delicious Discoveries</a><a href="../QueueLens/">QueueLens</a><a href="../">Portfolio home</a></div>
- <div><h3>Get in touch</h3><a href="mailto:tumelombuyazi96@gmail.com">Email Tumelo ↗</a><button data-copy>Copy email address</button><a href="https://github.com/Tumelo-Mbuyazi/Websites/issues/new">Report a problem ↗</a><button data-info>Privacy &amp; data</button></div></div>
- <div class="credit"><span>© 2026 Tumelo Mbuyazi</span><a href="#top">Back to top ↑</a></div></footer></body></html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>HustleFix | Tumelo Mbuyazi</title>
+    <link rel="stylesheet" href="../shared/css/ui.css" />
+    <script defer src="../shared/js/backend.js"></script>
+    <script defer src="../shared/js/common.js"></script>
+    <script defer src="board.js"></script>
+    <link rel="icon" href="../assets/jobs.svg" />
+    <link rel="stylesheet" href="../shared/css/studio.css" />
+    <script defer src="../shared/js/navigation.js"></script>
+  </head>
+  <body id="top" class="jobs">
+    <header class="mast">
+      <a class="signature" href="./"
+        ><img
+          width="42"
+          height="42"
+          src="../assets/jobs.svg"
+          alt=""
+        />HustleFix</a
+      >
+      <nav>
+        <a href="#browse">Browse</a><button id="pins">Saved jobs</button
+        ><button id="saved">Dashboard</button
+        ><button id="account">Sign in</button>
+      </nav>
+    </header>
+    <main>
+      <section class="feature">
+        <div class="feature-text">
+          <small>Mbombela / Local services</small>
+          <h1>Find work close<br />to home.</h1>
+          <p>
+            Browse jobs in Mbombela or tell local workers what you need and set
+            your budget in rand.
+          </p>
+          <div class="actions">
+            <button id="primary">Post a job</button
+            ><a href="#browse">Browse jobs ↓</a>
+          </div>
+        </div>
+        <div class="slides" aria-label="Featured stories">
+          <div class="picture"></div>
+          <div class="slide-controls">
+            <button aria-label="Previous feature" id="prev">‹</button
+            ><button id="caption"></button
+            ><button aria-label="Next feature" id="next">›</button
+            ><button aria-label="Pause slideshow" id="pause">Ⅱ</button>
+          </div>
+        </div>
+      </section>
+      <section id="browse">
+        <h2>Jobs near you</h2>
+        <div id="quick"></div>
+      </section>
+      <div class="filters">
+        <input
+          type="search"
+          aria-label="Search"
+          placeholder="Search jobs or suburbs…"
+          id="search"
+        />
+        <select id="filter" aria-label="Filter">
+          <option>All categories</option>
+          <option>Plumbing</option>
+          <option>Electrical</option>
+          <option>Cleaning</option>
+          <option>Painting</option>
+          <option>Gardening</option>
+          <option>Repairs</option>
+          <option>Other</option>
+        </select>
+        <select id="sort" aria-label="Sort results">
+          <option>Newest first</option>
+          <option>Highest budget</option>
+          <option>Lowest budget</option></select
+        ><button class="secondary" id="clear">Reset filters</button>
+      </div>
+      <div class="row">
+        <label
+          >Minimum budget (R)<input
+            type="number"
+            id="minimum"
+            min="0"
+            placeholder="Any" /></label
+        ><label
+          >Maximum budget (R)<input
+            type="number"
+            id="maximum"
+            min="0"
+            placeholder="Any" /></label
+        ><button id="quote" class="secondary">Estimate my earnings</button>
+      </div>
+      <p id="status" role="status"></p>
+      <section class="grid" id="cards" aria-label="Results"></section>
+      <noscript>Enable JavaScript to browse HustleFix.</noscript>
+      <section id="guide"><h2>How the job board works</h2></section>
+    </main>
+    <dialog aria-labelledby="heading">
+      <button class="close secondary" aria-label="Close">✕</button>
+      <h2 id="heading"></h2>
+      <div id="details"></div>
+    </dialog>
+    <footer class="end" id="contact">
+      <div class="columns">
+        <div>
+          <a class="signature" href="./"
+            ><img
+              width="42"
+              height="42"
+              src="../assets/jobs.svg"
+              alt=""
+            />HustleFix</a
+          >
+          <p>
+            Find local work and post small jobs in Mbombela. Use fictional
+            details on this demo board.
+          </p>
+        </div>
+        <div>
+          <h3>Explore</h3>
+          <a href="#browse">Browse jobs</a
+          ><button data-call="primary">Post a job</button
+          ><button data-call="saved">My dashboard</button
+          ><button data-call="pins">Saved jobs</button>
+        </div>
+        <div>
+          <h3>Projects</h3>
+          <a href="../WaterDiary/">WaterDiary</a
+          ><a href="../StockRun/">StockRun</a
+          ><a href="../Helping%20Paws/">Helping Paws</a
+          ><a href="../Delicious-Discoveries/">Delicious Discoveries</a
+          ><a href="../QueueLens/">QueueLens</a><a href="../">Portfolio home</a>
+        </div>
+        <div>
+          <h3>Get in touch</h3>
+          <a href="mailto:tumelombuyazi96@gmail.com">Email Tumelo ↗</a
+          ><button data-copy>Copy email address</button
+          ><a href="https://github.com/Tumelo-Mbuyazi/Websites/issues/new"
+            >Report a problem ↗</a
+          ><button data-info>Privacy &amp; data</button>
+        </div>
+      </div>
+      <div class="credit">
+        <span>© 2026 Tumelo Mbuyazi</span><a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

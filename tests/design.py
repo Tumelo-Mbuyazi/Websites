@@ -18,7 +18,8 @@ with sync_playwright() as pw:
             page.click('footer [data-info]')
             page.click('dialog[open] button:has-text("Close")')
             if not os.environ.get('BASE_URL'):
-                page.evaluate('scrollTo(0,0)')
+                page.evaluate('window.scrollTo({top:0,behavior:"instant"})')
+                page.wait_for_timeout(450)
                 page.screenshot(path='preview-'+str(width)+'-'+(path.strip('/') or 'home')+'.jpg',type='jpeg',quality=75)
         visit('')
         page.wait_for_function("document.querySelector('.desk').naturalWidth>0")

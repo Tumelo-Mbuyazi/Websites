@@ -16,7 +16,7 @@ with sync_playwright() as pw:
    p.wait_for_selector('main')
    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.url
   go()
-  assert p.locator('article').count()==6
+  assert p.locator('article').count()==8
   p.click('[data-kind=java]')
   assert p.locator('article:visible').count()==2
   p.click('[data-kind=all]')
