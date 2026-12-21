@@ -217,6 +217,11 @@ async function loadStore(admin = false) {
       { id, name, dept, type, keywords, notes: '', stock: '', price: '', revision: 0 },
     ]),
   );
+  // Online, the starter catalogue supplies only keywords and image IDs for existing rows.
+  if (payload.authoritative) {
+    const live = new Set(payload.items.map((p) => p.id));
+    for (const key of Object.keys(records)) if (!live.has(Number(key))) delete records[key];
+  }
   for (const p of payload.items) records[p.id] = { ...records[p.id], ...p };
   if (!admin)
     for (const p of Object.values(records)) {
@@ -229,7 +234,7 @@ async function loadStore(admin = false) {
   ];
   catalogue = ids
     .map((id) => records[id])
-    .filter((p) => !p.hidden)
+    .filter((p) => p && !p.hidden)
     .map((p) => [p.id, esc(p.name), p.dept, esc(p.type), [p.keywords, p.notes].join(' ')]);
 }
 

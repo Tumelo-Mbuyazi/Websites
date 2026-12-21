@@ -148,7 +148,7 @@ async function publishSettings(req, env) {
   });
   return saved
     ? json({ saved: true, revision: data.revision + 1 })
-    : fail('Reload before editing.', 409);
+    : fail('Reload settings before editing.', 409);
 }
 
 // Promotional artwork uses the same media bucket as product images.
@@ -200,19 +200,15 @@ export async function api(req, env, owner) {
       degraded = true;
     }
 
-    // A failed Supabase read permits a read-only fallback. Writes still target Supabase.
-    if (!postgres || degraded)
+    // Using starter data while disconnected could revive deleted listings.
+    if (degraded) return fail('Catalogue unavailable. Please try again.', 503);
+    if (!postgres)
       items = (
         await env.DB.prepare(
           'SELECT id,data,revision FROM inventory ORDER BY id DESC',
         ).all()
       ).results.map((r) => ({ ...JSON.parse(r.data), id: r.id, revision: r.revision }));
-    if (postgres && !degraded) {
-      const ids = new Set(items.map((p) => p.id));
-      for (let i = 1; i <= 38; i++)
-        if (i !== 31 && !ids.has(i)) return fail('Catalogue migration incomplete', 503);
-      console.log('Supabase catalogue received', items.length);
-    }
+    if (!Array.isArray(items)) return fail('Invalid catalogue response.', 503);
     const config = settings?.config;
     const categories = config?.categories || [];
     if (!owner && config?.categories) {
@@ -223,6 +219,7 @@ export async function api(req, env, owner) {
     return json({
       settings,
       owner: owner && !degraded,
+      authoritative: postgres,
       ordering: postgres && !degraded,
       degraded,
       ...(owner ? { backend: postgres ? 'Supabase PostgreSQL' : 'Local inventory' } : {}),
@@ -241,7 +238,7 @@ export async function api(req, env, owner) {
   // Reject unauthorised writes before reading the request body or storing photos.
   if (!owner) return fail('Owner access required', 403);
   if (
-    !['/api/save', '/api/settings', '/api/banner'].includes(path) ||
+    !['/api/save', '/api/settings', '/api/banner', '/api/inventory'].includes(path) ||
     req.method !== 'POST'
   )
     return fail('Not found', 404);
@@ -250,6 +247,7 @@ export async function api(req, env, owner) {
     req.headers.get('sec-fetch-site') === 'cross-site'
   )
     return fail('Invalid request', 403);
+  if (path === '/api/inventory') return inventoryRequest(req, env);
   if (path === '/api/settings') return publishSettings(req, env);
   if (path === '/api/banner') return uploadBanner(req, env);
   if (Number(req.headers.get('content-length')) > 16500000) return fail('Image too large');
@@ -291,6 +289,16 @@ export async function api(req, env, owner) {
     (!usesPostgres(env) || item.dept >= (await rpc(env, 'settings', {})).names.length)
   )
     return fail('Choose an existing category.');
+  if (form.has('unitCost')) {
+    for (const key of ['brand', 'supplier', 'unitCost', 'threshold'])
+      item[key] = field(key);
+    if (
+      ![item.brand, item.supplier].every((x) => !x || /^[1-9][0-9]{0,14}$/.test(x)) ||
+      !costPattern.test(item.unitCost) ||
+      !/^\d{0,6}$/.test(item.threshold)
+    )
+      return fail('Check brand, supplier, purchase cost and stock threshold.');
+  }
   item.collection = field('collection');
   if (
     !['', 'Featured', 'New arrivals', 'Best sellers', 'Special offers'].includes(
@@ -342,7 +350,7 @@ export async function api(req, env, owner) {
     : await env.DB.prepare('SELECT data,revision FROM inventory WHERE id=?')
         .bind(id)
         .first();
-  if ((old?.revision || 0) !== rev || (id > 38 && !old))
+  if ((old?.revision || 0) !== rev || (id && !old && (postgres || id > 38)))
     return fail('Product changed. Reload before editing.', 409);
 
   // Preserve existing photos unless the form supplies a replacement or clears the gallery.
@@ -369,7 +377,12 @@ export async function api(req, env, owner) {
   // The database updates the product, option rows and gallery in one operation.
   if (postgres) {
     const saved = await rpc(env, 'save', { pid: id || Date.now(), expected: rev, item });
-    return saved ? json({ saved: true }) : fail('Reload before editing.', 409);
+    return saved
+      ? json({ saved: true })
+      : fail(
+          'Check for open orders using changed options, then refresh the product and try again.',
+          409,
+        );
   }
   const data = JSON.stringify(item);
   const result = old
@@ -547,7 +560,12 @@ export async function route(req, env, asset) {
       return await orderRequest(req, env, path === '/api/manage-orders');
 
     if (path.startsWith('/api/') || path.startsWith('/media/')) {
-      const write = ['/api/save', '/api/banner', '/api/settings'].includes(path);
+      const write = [
+        '/api/save',
+        '/api/banner',
+        '/api/settings',
+        '/api/inventory',
+      ].includes(path);
       if (write && !sameOrigin(req)) return fail('Invalid origin', 403);
       const needsOwner =
         write || (path === '/api/catalogue' && req.headers.get('X-Store-Admin') === '1');
@@ -618,3 +636,79 @@ export default {
     );
   },
 };
+
+// The shared router verifies owner identity and origin before reaching this handler.
+// Only explicitly supported properties cross the database boundary.
+const costPattern = /^([0-9]{1,7}([.][0-9]{1,2})?)?$/;
+
+async function inventoryRequest(req, env) {
+  if (!usesPostgres(env)) return fail('Connect the store to Supabase first.', 503);
+  if (Number(req.headers.get('content-length')) > 8192)
+    return fail('Request too large.', 413);
+  const body = await req.text();
+  if (body.length > 8192) return fail('Request too large.', 413);
+  let data;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    return fail('Invalid request.');
+  }
+  const { id, revision, op } = data || {};
+  const validId = (n) => Number.isSafeInteger(n) && n > 0;
+  const clean = (s, max) => typeof s === 'string' && s.length <= max && !s.includes('\0');
+  let payload = {};
+  if (op === 'list' || op === 'history') {
+    if (op === 'history' && id != null) {
+      if (!validId(id)) return fail('Check the product number.');
+      payload.id = id;
+    }
+  } else {
+    const isNew = op === 'partner' && id === 0 && revision === 0;
+    if (!isNew && (!validId(id) || !validId(revision) || revision > 2147483647))
+      return fail('Choose an existing record.');
+    payload = { id, revision };
+    if (op === 'partner' || op === 'unlink') {
+      if (!['brand', 'supplier'].includes(data.kind)) return fail('Invalid directory.');
+      payload.kind = data.kind;
+      if (op === 'partner') {
+        for (const [key, limit] of Object.entries({
+          name: 80,
+          contact: 80,
+          phone: 30,
+          email: 160,
+          notes: 400,
+        })) {
+          if (!clean(data[key] ?? '', limit)) return fail('Check the ' + key + ' field.');
+          payload[key] = (data[key] ?? '').trim();
+        }
+        if (
+          !payload.name ||
+          (payload.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(payload.email)) ||
+          (payload.phone && !/^[+0-9 ()-]{7,30}$/.test(payload.phone))
+        )
+          return fail('Check the name, phone number and email address.');
+      }
+    } else if (op === 'delete') {
+      if (!clean(data.name, 80) || !data.name.trim() || data.confirm !== true)
+        return fail('Confirm permanent deletion and check the product name.');
+      payload.name = data.name;
+    } else if (['count', 'receive', 'remove'].includes(op)) {
+      const { quantity, label, note = '', unitCost = '' } = data;
+      if (
+        !Number.isInteger(quantity) ||
+        quantity < (op === 'count' ? 0 : 1) ||
+        quantity > 999999 ||
+        !clean(label, 100) ||
+        !clean(note, 200) ||
+        !clean(unitCost, 10) ||
+        !costPattern.test(unitCost)
+      )
+        return fail('Check the quantity, unit cost and note.');
+      if (op === 'remove' && !note.trim())
+        return fail('Explain why you are removing stock.');
+      Object.assign(payload, { quantity, label, note: note.trim(), unitCost });
+    } else return fail('Unknown operation.');
+  }
+  const result = await rpc(env, 'inventory', { op, payload });
+  return result.error ? fail(result.error, 409) : json(result);
+}

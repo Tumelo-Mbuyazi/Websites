@@ -15,7 +15,13 @@ await db.exec(`
   create function store_access.current_permission() returns text language sql
     as $$ select 'unassigned'::text $$;
 `);
-for (const file of ['01-schema', '02-products', '04-store-management', '05-orders']) {
+for (const file of [
+  '01-schema',
+  '02-products',
+  '04-store-management',
+  '05-orders',
+  '06-inventory',
+]) {
   await db.exec(readFileSync('supabase/' + file + '.sql', 'utf8'));
 }
 await db.exec('update mahenyeni.products set stock=4 where id=13; set role service_role;');
@@ -25,16 +31,27 @@ const env = {
   SUPABASE_PUBLISHABLE_KEY: 'example',
 };
 globalThis.fetch = async (url, init) => {
-  const { op, payload } = JSON.parse(init.body);
+  const { op, payload, pid, expected, item, wanted } = JSON.parse(init.body);
   const name = url.split('/').at(-1);
   if (name === 'mahenyeni_admin_state') return Response.json('owner');
   const query = {
     mahenyeni_settings: 'select public.mahenyeni_settings() as result',
-    mahenyeni_catalogue: 'select public.mahenyeni_catalogue(null) as result',
+    mahenyeni_catalogue: 'select public.mahenyeni_catalogue($1) as result',
+    mahenyeni_inventory: 'select public.mahenyeni_inventory($1,$2) as result',
+    mahenyeni_save: 'select public.mahenyeni_save($1,$2,$3) as result',
     mahenyeni_orders: 'select public.mahenyeni_orders($1,$2) as result',
   }[name];
   assert.ok(query);
-  const rows = await db.query(query, op ? [op, JSON.stringify(payload)] : []);
+  const rows = await db.query(
+    query,
+    op
+      ? [op, JSON.stringify(payload)]
+      : item
+        ? [pid, expected, JSON.stringify(item)]
+        : name === 'mahenyeni_catalogue'
+          ? [wanted]
+          : [],
+  );
   return Response.json(rows.rows[0].result);
 };
 
@@ -204,7 +221,13 @@ assert.equal(
   (await submit(management, { op: 'void', number: direct.number }, true)).status,
   409,
 );
+const { testInventory } = await import('./inventory.mjs');
+await testInventory({ db, request, submit, guest, input, openPage, until });
 await db.exec('reset role; set role anon');
+await assert.rejects(
+  db.query("select public.mahenyeni_inventory('list','{}')"),
+  /permission denied/,
+);
 await assert.rejects(
   db.query("select public.mahenyeni_orders('list','{}')"),
   /permission denied/,

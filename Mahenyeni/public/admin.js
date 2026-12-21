@@ -55,12 +55,12 @@ function inventoryRow(product) {
       </div>
       <div class="cost">${price ? 'R ' + Number(price).toFixed(2) : 'On request'}${offer && price ? `<small>${offer.percent}% off · R ${salePrice(price, offer.percent)}</small>` : ''}</div>
       <div>${status}<small>${quantity}</small></div>
-      <button onclick="edit(${id})">Edit</button>
+      <div class="item-actions"><button onclick="edit(${id})">Edit</button><button class="danger-link" aria-label="Delete ${esc(name)}" onclick="deleteListing(${id})">Delete</button></div>
     </div>`;
 }
 
 // Summary counts always refer to the entire inventory, even during a search.
-function draw() {
+function draw(page = 1) {
   const products = Object.values(records).reverse();
   const department = el('deptFilter').value;
   const query = el('query').value.toLowerCase().trim();
@@ -76,7 +76,8 @@ function draw() {
 
   el('count').textContent = results.length + ' of ' + products.length + ' products';
   el('items').innerHTML =
-    results.map(inventoryRow).join('') || '<p>No matching products.</p>';
+    pageRows(results, page, el('productPager'), draw).map(inventoryRow).join('') ||
+    '<p>No matching products.</p>';
 }
 
 // Suggest types from existing products and show hair-specific fields when relevant.
@@ -130,6 +131,9 @@ function edit(id) {
   el('title').textContent = id ? 'Edit product' : 'Add product';
   for (const key of ['id', 'revision', 'name', 'dept', 'type', 'notes', 'price', 'stock'])
     fields[key].value = p[key] ?? '';
+  prepareDetails(p);
+  el('deleteProduct').hidden = !id;
+  el('deleteProduct').onclick = () => deleteListing(id);
   fields.collection.value = p.collection || '';
   el('variants').replaceChildren();
   (p.variants || []).forEach(optionRow);
@@ -149,7 +153,7 @@ fields.dept.onchange = () => {
 };
 
 el('create').onclick = () => edit(0);
-for (const k of ['query', 'deptFilter', 'state']) el(k).oninput = draw;
+for (const k of ['query', 'deptFilter', 'state']) el(k).oninput = () => draw();
 
 // Send images as files and the option rows as one JSON field.
 el('form').onsubmit = async (e) => {
@@ -192,10 +196,10 @@ async function init(message = '') {
   try {
     await loadStore(true);
     if (!isOwner) throw Error();
+    await loadInventoryInfo();
     el('backend').textContent = inventoryBackend;
     departmentOptions();
     renderDashboard();
-    draw();
     el('panel').hidden = false;
     el('status').textContent = message;
   } catch {
@@ -238,6 +242,7 @@ function leaveDashboard(reason) {
   el('panel').hidden = true;
   el('editor').close();
   el('manager').close();
+  el('stockModal').close();
   el('form').reset();
   el('items').replaceChildren();
   el('management').replaceChildren();

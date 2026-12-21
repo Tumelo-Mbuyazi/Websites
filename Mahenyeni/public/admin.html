@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="admin.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="orders.css" />
+    <link rel="stylesheet" href="inventory.css" />
   </head>
   <body>
     <header>
@@ -84,6 +85,7 @@
               </div>
               <div id="count"></div>
               <div id="items"></div>
+              <div class="pager" id="productPager"></div>
             </section>
 
             <section id="management" hidden></section>
@@ -152,6 +154,43 @@
           </label>
         </div>
 
+        <!-- These figures are only visible to the owner. -->
+        <div class="pair">
+          <label>
+            Brand
+            <select name="brand"></select>
+          </label>
+          <label>
+            Supplier
+            <select name="supplier"></select>
+          </label>
+        </div>
+        <div class="pair">
+          <label>
+            Purchase cost per unit (R)
+            <input
+              name="unitCost"
+              type="number"
+              placeholder="Unknown"
+              min="0"
+              max="9999999.99"
+              step=".01"
+            />
+          </label>
+          <label>
+            Low stock level
+            <input
+              name="threshold"
+              type="number"
+              min="0"
+              max="999999"
+              placeholder="Store default"
+            />
+          </label>
+        </div>
+        <small>
+          Cost and warning level apply to all options. Manage names in Brands and Suppliers.
+        </small>
         <!-- Photos and placement on the homepage -->
         <label>
           Product photo · JPG, PNG or WebP up to 4 MB
@@ -199,7 +238,12 @@
           Hide from storefront
         </label>
         <div id="error" role="alert"></div>
-        <button class="primary" id="save">Save product</button>
+        <div class="form-actions">
+          <button type="button" class="danger-link" id="deleteProduct">
+            Delete product
+          </button>
+          <button class="primary" id="save">Save product</button>
+        </div>
       </form>
     </dialog>
 
@@ -220,10 +264,26 @@
         </div>
       </form>
     </dialog>
+    <!-- A separate form prevents accidental product saves during stock edits or removal. -->
+    <dialog id="stockModal" aria-labelledby="stockTitle">
+      <form id="stockForm">
+        <div class="between">
+          <h2 id="stockTitle"></h2>
+          <button type="button" class="round" id="stockClose" aria-label="Close">×</button>
+        </div>
+        <div id="stockFields"></div>
+        <p id="stockError" role="alert"></p>
+        <div class="form-actions">
+          <button type="button" id="stockCancel">Cancel</button>
+          <button class="solid" id="stockSubmit">Save</button>
+        </div>
+      </form>
+    </dialog>
     <script src="catalogue.js"></script>
     <script src="orders.js"></script>
     <script src="manage-orders.js"></script>
     <script src="dashboard.js"></script>
+    <script src="inventory.js"></script>
     <script src="admin.js"></script>
   </body>
 </html>

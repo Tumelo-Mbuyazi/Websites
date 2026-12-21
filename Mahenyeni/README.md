@@ -4,6 +4,13 @@
 
 A South African online shop for homeware, clothing, hair, gadgets, beauty products and more. Customers can check out as guests, request a quote when prices are missing, and return to track their orders.
 
+## Phase 4 · Products and inventory
+
+- Use **Products** for listings, variants, prices and visibility. Add brands and supplier contacts first, then assign them while editing the product.
+- In **Inventory**, set opening counts for each product or option. Record receipts and losses, correct counts, filter by stock level and export the matching lines as CSV. **Stock history** records manual edits, order reservations and returns.
+- Value at cost is the sum of counted units multiplied by the latest purchase cost for each product. All options share that cost. A missing count or cost excludes the line from this estimate.
+- Use **Hide from storefront** for a reversible change. To remove a listing permanently, choose **Delete** in Products, check its name, type `DELETE` and select **Delete permanently**. Open orders and quotes must be resolved first. The product, options and product-specific discounts are removed. Completed orders and the stock ledger keep their snapshots. Source images and uploaded files remain separate.
+
 ## Order flow
 
 1. The customer adds products to the bag, checks quantities and enters a South African delivery address.
@@ -18,7 +25,7 @@ The public order number is for correspondence. The separate private code authori
 
 From the Websites repository, run `cd Mahenyeni` first. Use Node.js 24 or newer. Run `node local.mjs` and open [the local store](http://127.0.0.1:8787/). Without Supabase, the catalogue and enquiry features work with local data. Checkout and owner access need a configured backend.
 
-For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 05 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
+For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 06 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
 
 ## Source layout
 
@@ -26,6 +33,8 @@ For a fully connected development store, create a **separate** development Supab
 | --- | --- |
 | `public/` | HTML, CSS, browser JavaScript and product photography |
 | `public/checkout.js` | Guest checkout, receipts, saved order codes and tracking |
+| `public/inventory.js`, `public/inventory.css` | Stock levels, history, brands, suppliers and product deletion |
+| `supabase/06-inventory.sql` | Private inventory tables, stock adjustments and order triggers |
 | `public/manage-orders.js` | Owner queue, quotes, cancellations and dispatch |
 | `public/orders.js` | Shared order requests and display components |
 | `auth.mjs`, `server.mjs` | Session verification, input validation, access control and routing |
@@ -45,4 +54,4 @@ The tests run without an owner account or production data. The Worker build incl
 
 ## Before opening to shoppers
 
-Confirm catalogue prices and quantities in **Inventory**. Set a flat delivery fee under **Store settings**, use zero for free delivery or leave it blank to quote individually. Agree on delivery coverage, payment arrangements, customer privacy and order retention with the owner. Complete the owner handover, configure abuse controls on checkout and login, and test the final domain with a separate test order. See [the owner and deployment guide](README.txt).
+Set prices in **Products** and confirm counts in **Inventory**. Set a flat delivery fee under **Store settings**, use zero for free delivery or leave it blank to quote individually. Agree on delivery coverage, payment arrangements, customer privacy and order retention with the owner. Complete the owner handover, configure abuse controls on checkout and login, and test the final domain with a separate test order. See [the owner and deployment guide](README.txt).

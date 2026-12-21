@@ -1,4 +1,4 @@
-Mahenyeni | Phase 3 • Checkout and orders
+Mahenyeni | Phase 4 • Products, inventory, brands and suppliers
 
 Portable source edition
 -----------------------
@@ -32,9 +32,23 @@ set the headline, button and destination, and save. Use Move up or Move down
 to change the order. At least one banner must remain active. The default
 rotation is five seconds. A single banner stays still.
 
+Brands and suppliers
+Create a brand and supplier record in their respective sections. Link them
+to the item in Products. Supplier contacts and purchase costs are private.
+Reassign linked products before removing a brand or supplier.
+
+Inventory
+Set count records the number currently on hand. Receive adds delivered units.
+Remove subtracts units and requires a reason. Use Stock history to review
+counts, receipts, edits, confirmed orders and cancellations. Filter the
+inventory list before selecting Export CSV to save just the matching rows.
+Keep the CSV private because it includes supplier and cost information.
+Value at cost uses the latest purchase cost for all options of a product.
+A line without a cost or count is left out of the estimate.
+
 Stock alerts
-The initial warning level is five units. Each product option is checked
-separately. Select a row to update its stock. A blank quantity is untracked.
+The initial warning level is five units. Override it in Products if needed.
+Each product option is checked separately. A blank quantity is untracked.
 These are alerts on the dashboard, with no external emails or SMS.
 
 Discounts
@@ -59,6 +73,18 @@ For wigs, bundles or extensions select Hair & Wigs. Add texture, length, colour
 and lace details. Use Add option for each combination. Set its price and quantity.
 Select a homepage collection to feature a product. Additional photos are appended
 unless you choose to clear them. Each photo may be up to 4 MB.
+
+Permanent deletion
+------------------
+In Products choose Delete, review the name and remaining stock, type DELETE
+and select Delete permanently. This cannot be undone through the dashboard.
+An open order or quote blocks removal. Resolve it first or hide the listing.
+Deletion removes the listing, options and discounts specific to that item.
+Past orders and stock history retain their details. Original photos and any
+uploaded files stay in storage. A standalone catalogue demo is independent.
+The connected shop uses the current database catalogue. If it cannot be
+loaded, the store will not replace it with starter products.
+
 Orders
 ------
 Add a product to the shopping bag and choose Checkout. Confirm the address
@@ -127,7 +153,8 @@ public/catalogue.js supplies image paths, starter products and stock helpers.
 
 public/login.html, login.css and login.js implement the owner sign-in forms.
 public/admin.html defines the dashboard and its product form.
-public/admin.css styles the inventory list and form.
+public/admin.css styles the product list and form.
+public/inventory.js and inventory.css implement stock and supplier controls.
 public/admin.js filters products, edits options and submits changes.
 public/dashboard.js and dashboard.css implement the reports and settings forms.
 
@@ -145,7 +172,7 @@ explain important business rules in comments.
 Checks from the project folder
 ------------------------------
 npm ci                     Installs the test dependencies.
-node tests/checkout.mjs    Tests orders locally with in-memory PostgreSQL.
+node tests/checkout.mjs    Tests orders, stock and deletion in memory.
 node tests/admin.mjs       Checks both admin URLs with simulated accounts.
 node tests/gateway.mjs     Checks product access and saves on a fake network.
 node tests/store-management.mjs   Checks settings and price calculations.
@@ -187,7 +214,8 @@ Separate development database
 -----------------------------
 Use a dedicated development project. Apply supabase/01-schema.sql,
 supabase/02-products.sql, supabase/03-owner-access.sql,
-supabase/04-store-management.sql and supabase/05-orders.sql in order once.
+supabase/04-store-management.sql, supabase/05-orders.sql and
+supabase/06-inventory.sql in order once.
 The SQL creates private inventory tables and one initially empty owner slot.
 It does not create users or grant permission to the first person who signs up.
 Copy .env.example to .env and add development values for SUPABASE_URL,
@@ -196,7 +224,7 @@ node --env-file=.env local.mjs and use a separately invited test account.
 No production credentials or inventory should be used in development.
 
 The production gateway is supabase/functions/mah-catalogue/index.ts.
-Use the version supporting catalogue, save, settings, configure, preview and orders.
+Use the version supporting catalogue, save, settings, configure, preview, orders and inventory.
 The settings revision protects simultaneous changes and is independent of
 product edit revisions. Uploaded banner files use the existing BUCKET binding.
 The setup script for assigning the first owner is separate. Only run it when

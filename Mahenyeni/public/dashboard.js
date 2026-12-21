@@ -11,8 +11,8 @@ const sections = {
     'Prepare quotes, update dispatch and follow deliveries.',
     'M6 4h12l2 5v12H4V9zM4 9h16M9 13a3 3 0 0 0 6 0',
   ],
-  inventory: [
-    'Inventory',
+  products: [
+    'Products',
     'Manage listings, prices and options.',
     'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5',
   ],
@@ -21,20 +21,31 @@ const sections = {
     'Organise the shop by department and product type.',
     'M3 5h7l2 3h9v12H3z',
   ],
-  banners: [
-    'Banners',
-    'Arrange homepage promotions in the order they should appear.',
-    'M3 4h18v16H3zM3 16l6-6 6 6 3-3 3 3M15 8h1',
+  brands: ['Brands', 'Organise products by brand.', 'M3 4h9l9 9-8 8-10-10ZM8 8h.1'],
+  inventory: [
+    'Inventory',
+    'Count, receive and adjust stock by product option.',
+    'M3 4h18v5H3zM5 9v11h14V9M10 13h4',
   ],
   stock: [
     'Stock alerts',
     'See which products and options need restocking.',
     'M5 17h14l-1-3V9a6 6 0 0 0-12 0v5zM10 20q2 3 4 0',
   ],
+  suppliers: [
+    'Suppliers',
+    'Keep supplier contacts and linked products together.',
+    'M3 5h12v12H3zM15 9h4l3 4v4h-7M6 19h2m9 0h2',
+  ],
   offers: [
     'Discounts',
     'The largest matching discount applies once per item.',
     'M3 3h10l9 9-10 10-9-9zM8 8h.01M10 16l6-6',
+  ],
+  banners: [
+    'Banners',
+    'Arrange homepage promotions in the order they should appear.',
+    'M3 4h18v16H3zM3 16l6-6 6 6 3-3 3 3M15 8h1',
   ],
   settings: [
     'Store settings',
@@ -60,7 +71,12 @@ function isHidden(p) {
 function alertsFor(p) {
   const rows = p.variants?.length ? p.variants : [{ label: '', stock: p.stock }];
   return rows
-    .filter((v) => v.stock !== '' && v.stock != null && Number(v.stock) <= config.threshold)
+    .filter(
+      (v) =>
+        v.stock !== '' &&
+        v.stock != null &&
+        Number(v.stock) <= (productInfo(p).threshold ?? config.threshold),
+    )
     .map((v) => ({ product: p, label: v.label, units: Number(v.stock) }));
 }
 
@@ -77,15 +93,22 @@ function filterProducts(status = 'All statuses', dept = '') {
   el('state').value = status;
   el('deptFilter').value = dept;
   draw();
-  go('inventory');
+  go('products');
 }
 
 function renderDashboard() {
   const products = Object.values(records);
   const alerts = products.flatMap(alertsFor).sort((a, b) => a.units - b.units);
+  const groups = {
+    products: 'Catalogue',
+    inventory: 'Stock',
+    offers: 'Marketing',
+    settings: 'System',
+  };
   el('sections').innerHTML = Object.entries(sections)
     .map(
       ([key, [name, , path]]) => `
+    ${groups[key] ? '<span class="menu-heading">' + groups[key] + '</span>' : ''}
     <button onclick="go('${key}')" ${view === key ? 'aria-current="page"' : ''}>
       ${navIcon(path)}${name}${key === 'stock' && alerts.length ? `<b>${alerts.length}</b>` : ''}
     </button>`,
@@ -94,18 +117,21 @@ function renderDashboard() {
   el('viewTitle').textContent = sections[view][0];
   el('subtitle').textContent = sections[view][1];
   el('summary').hidden = view !== 'summary';
-  el('inventory').hidden = view !== 'inventory';
-  el('create').hidden = !['summary', 'inventory'].includes(view);
+  el('inventory').hidden = view !== 'products';
+  el('create').hidden = !['summary', 'products'].includes(view);
   const page = el('management');
   page.hidden = !el('create').hidden;
   if (view === 'summary') return summaryView(products, alerts);
-  if (view === 'inventory') return draw();
+  if (view === 'products') return draw();
+  if (view === 'inventory') return renderStock(page);
+  if (view === 'brands' || view === 'suppliers')
+    return renderPartners(page, view === 'brands' ? 'brand' : 'supplier');
   if (view === 'orders') return renderOrders(page);
 
   if (view === 'stock') {
     page.innerHTML = `<div class="pane">
       <div class="bar"><h2>${alerts.length} stock alerts</h2>${action('Change threshold', "go('settings')")}</div>
-      <p>Alerts start at ${config.threshold} units. Untracked stock is excluded.</p>
+      <p>The store limit is ${config.threshold} units unless a product has its own limit. Untracked stock is excluded.</p>
       ${alertRows(alerts)}
       ${action('Review untracked stock', "filterProducts('Untracked')")}
     </div>`;
@@ -206,7 +232,7 @@ function alertRows(alerts) {
     alerts
       .map(
         ({ product: p, label, units }) => `
-    <button class="alert-row" onclick="edit(${p.id})">
+    <button class="alert-row" onclick="adjustStock(${p.id},this.dataset.option)" data-option="${esc(label)}">
       <span>${esc(p.name)}${label ? `<small>${esc(label)}</small>` : ''}</span>
       <b class="${units ? 'low' : 'out'}">${units ? units + ' left' : 'Sold out'}</b>
     </button>`,

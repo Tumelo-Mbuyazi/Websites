@@ -18,7 +18,17 @@ Deno.serve(async (req) => {
   if (mismatch !== 0) return error(401);
   try {
     const { method, params } = await req.json();
-    if (!['catalogue', 'save', 'settings', 'configure', 'preview', 'orders'].includes(method))
+    if (
+      ![
+        'catalogue',
+        'save',
+        'settings',
+        'configure',
+        'preview',
+        'orders',
+        'inventory',
+      ].includes(method)
+    )
       return error(400);
 
     // Support both the current secret key and projects that still use the legacy key.
