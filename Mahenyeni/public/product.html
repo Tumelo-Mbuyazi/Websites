@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Mahenyeni | General Store</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="orders.css" />
+  </head>
+  <body id="top">
+    <!-- Shared shop navigation. The department menu comes from catalogue.js. -->
+    <header>
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 100 120">
+          <defs>
+            <linearGradient id="g" x2="1" y2=".7">
+              <stop stop-color="#e8bc65" />
+              <stop offset="1" stop-color="#00626b" />
+            </linearGradient>
+          </defs>
+          <path
+            fill="url(#g)"
+            fill-rule="evenodd"
+            d="M0 112V10L50 60 100 10V112L92 120V76L50 118 8 76V120ZM8 29V64L28 84 45 66ZM92 29L55 66 72 84 92 64ZM50 71L34 89 50 106 66 89ZM48 45Q24 29 30 1Q51 20 48 45M52 45Q50 20 71 1Q75 28 52 45"
+          />
+        </svg>
+        Mahenyeni
+      </a>
+
+      <details class="browse">
+        <summary>Categories</summary>
+        <nav id="menuList" aria-label="Departments"></nav>
+      </details>
+      <form class="find" action="index.html">
+        <input
+          type="search"
+          placeholder="Search products, hair, homeware and more"
+          aria-label="Search the store"
+          name="q"
+          id="term"
+          required
+        />
+        <button aria-label="Search" id="magnify"></button>
+      </form>
+      <div class="tools" id="tools"></div>
+    </header>
+
+    <!-- script.js selects the homepage, search results or product detail from the URL. -->
+    <main id="content"><p>Loading products…</p></main>
+    <footer class="store-footer"></footer>
+
+    <!-- Reuse one dialog for the bag, saved products, enquiries and photos. -->
+    <dialog id="modal"></dialog>
+
+    <!-- Load the shared product data before the storefront code. -->
+    <script src="catalogue.js"></script>
+    <script src="orders.js"></script>
+    <script src="checkout.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

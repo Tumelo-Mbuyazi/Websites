@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <script src="demo.js"></script>
+    <title>Store admin | Mahenyeni</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="admin.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="orders.css" />
+  </head>
+  <body>
+    <header>
+      <a href="index.html" class="logo">
+        <svg viewBox="0 0 100 120">
+          <defs>
+            <linearGradient id="g" x2="1" y2=".7">
+              <stop stop-color="#e8bc65" />
+              <stop offset="1" stop-color="#00626b" />
+            </linearGradient>
+          </defs>
+          <path
+            fill="url(#g)"
+            fill-rule="evenodd"
+            d="M0 112V10L50 60 100 10V112L92 120V76L50 118 8 76V120ZM8 29V64L28 84 45 66ZM92 29L55 66 72 84 92 64ZM50 71L34 89 50 106 66 89ZM48 45Q24 29 30 1Q51 20 48 45M52 45Q50 20 71 1Q75 28 52 45"
+          />
+        </svg>
+        Mahenyeni
+      </a>
+      <div class="admin-actions">
+        <a href="index.html">View store</a>
+        <button id="logout" type="button">Sign out</button>
+      </div>
+    </header>
+    <main>
+      <div id="status" role="status">Loading inventory…</div>
+
+      <!-- Reveal the controls only when the inventory request confirms owner access. -->
+      <section id="panel" hidden>
+        <div class="workspace">
+          <aside class="rail">
+            <div class="rail-label">Manage store</div>
+            <nav id="sections" aria-label="Owner dashboard"></nav>
+            <div class="rail-note">
+              <span class="dot"></span>
+              <span id="backend"></span>
+            </div>
+          </aside>
+          <div class="workarea">
+            <div class="page-title">
+              <div>
+                <h1 id="viewTitle">Overview</h1>
+                <p id="subtitle"></p>
+              </div>
+              <button class="primary" id="create">+ Add product</button>
+            </div>
+
+            <section id="summary">
+              <div class="stats" id="stats"></div>
+              <div id="insights"></div>
+            </section>
+
+            <section id="inventory" hidden>
+              <!-- These filters act on the same inventory list. -->
+              <div class="controls">
+                <input
+                  type="search"
+                  id="query"
+                  placeholder="Search products"
+                  aria-label="Search products"
+                />
+                <select id="deptFilter" aria-label="Department"></select>
+                <select id="state" aria-label="Status">
+                  <option>All statuses</option>
+                  <option>Visible</option>
+                  <option>Hidden</option>
+                  <option>Out of stock</option>
+                  <option>Low stock</option>
+                  <option>Untracked</option>
+                  <option>Missing price</option>
+                </select>
+              </div>
+              <div id="count"></div>
+              <div id="items"></div>
+            </section>
+
+            <section id="management" hidden></section>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Both Add and Edit use this form. A new product starts at revision zero. -->
+    <dialog id="editor">
+      <form id="form">
+        <div class="between">
+          <h2 id="title">Edit product</h2>
+          <button type="button" class="round" onclick="editor.close()" aria-label="Close">
+            ×
+          </button>
+        </div>
+        <input type="hidden" name="id" />
+        <input type="hidden" name="revision" />
+
+        <!-- Product details -->
+        <label>
+          Product name
+          <input name="name" required maxlength="80" />
+        </label>
+        <label>
+          Department
+          <select name="dept"></select>
+        </label>
+        <label>
+          Product type
+          <input
+            name="type"
+            list="types"
+            required
+            maxlength="45"
+            placeholder="Choose or type a product type"
+          />
+        </label>
+        <datalist id="types"></datalist>
+        <label id="notesLabel" for="notes">Description</label>
+        <textarea name="notes" id="notes" rows="3" maxlength="400"></textarea>
+
+        <!-- Default price and stock -->
+        <div class="pair">
+          <label>
+            Price in rand
+            <input
+              name="price"
+              min="0"
+              max="9999999"
+              step="0.01"
+              type="number"
+              placeholder="On request"
+            />
+          </label>
+          <label>
+            Stock quantity
+            <input
+              name="stock"
+              min="0"
+              max="999999"
+              type="number"
+              placeholder="Untracked"
+            />
+          </label>
+        </div>
+
+        <!-- Photos and placement on the homepage -->
+        <label>
+          Product photo · JPG, PNG or WebP up to 4 MB
+          <input type="file" name="image" accept="image/jpeg,image/png,image/webp" />
+        </label>
+        <label>
+          Additional photos · up to three
+          <input
+            type="file"
+            name="extra"
+            multiple
+            accept="image/jpeg,image/png,image/webp"
+          />
+        </label>
+        <label class="check">
+          <input type="checkbox" name="clearGallery" />
+          Clear existing additional photos
+          <span id="photoCount"></span>
+        </label>
+        <label>
+          Homepage collection
+          <select name="collection">
+            <option value="">Standard listing</option>
+            <option>Featured</option>
+            <option>New arrivals</option>
+            <option>Best sellers</option>
+            <option>Special offers</option>
+          </select>
+        </label>
+
+        <!-- Each option can have its own price and quantity. -->
+        <section class="options">
+          <h3>Product options</h3>
+          <small id="hint"></small>
+          <small>
+            Blank prices use the main price. Each option tracks its own stock. Leave units
+            blank for untracked stock.
+          </small>
+          <div id="variants"></div>
+          <button type="button" class="link" onclick="optionRow()">+ Add option</button>
+        </section>
+
+        <label class="check">
+          <input type="checkbox" name="hidden" />
+          Hide from storefront
+        </label>
+        <div id="error" role="alert"></div>
+        <button class="primary" id="save">Save product</button>
+      </form>
+    </dialog>
+
+    <!-- Settings edits use a draft and are published only on explicit save. -->
+    <dialog id="manager">
+      <form id="manageForm">
+        <div class="between">
+          <h2 id="manageTitle"></h2>
+          <button type="button" class="round" id="closeManager" aria-label="Close">
+            ×
+          </button>
+        </div>
+        <div id="manageFields"></div>
+        <p id="manageError" role="alert"></p>
+        <div class="form-actions">
+          <button id="cancelManager" type="button">Cancel</button>
+          <button class="primary" id="publish">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="catalogue.js"></script>
+    <script src="orders.js"></script>
+    <script src="manage-orders.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

@@ -1,0 +1,156 @@
+// Read the order list only during the owner session. Search locally so the
+// query and customer details stay out of URLs and persistent browser storage.
+async function renderOrders(page) {
+  page.innerHTML = '<div class="pane" role="status">Loading orders…</div>';
+  const target = page.firstElementChild;
+  try {
+    const { orders } = await sendOrder('list', {}, true);
+    if (view !== 'orders' || !target.isConnected) return;
+    target.classList.add('order-view');
+    target.innerHTML = `
+      <div class="bar"><h2>All orders (${orders.length})</h2>
+      <button class="minor" onclick="go('orders')">Refresh</button></div>
+      <div class="order-filters">
+        <input type="search" aria-label="Search orders" placeholder="Order number, name or phone" id="orderSearch">
+        <select aria-label="Filter orders by stage" id="stage">
+          <option value="">All stages</option>
+          ${Object.entries(orderStates)
+            .map(
+              ([key, name]) =>
+                `<option value="${key}">${name} (${orders.filter((o) => o.status === key).length})</option>`,
+            )
+            .join('')}
+        </select>
+      </div>
+      <div id="orderRows"></div>`;
+    target.removeAttribute('role');
+
+    function filter() {
+      const query = el('orderSearch').value.trim().toLowerCase();
+      const stage = el('stage').value;
+      const matches = orders.filter(
+        (o) =>
+          (!stage || stage === o.status) &&
+          [o.number, o.customer.name, o.customer.phone].some((v) =>
+            v.toLowerCase().includes(query),
+          ),
+      );
+      el('orderRows').innerHTML =
+        matches
+          .map(
+            (o, i) => `
+        <button class="order-row" data-row="${i}">
+          <span><b>${esc(o.number)}</b><small>${orderTime(o.created_at)}</small></span>
+          <span>${esc(o.customer.name)}</span>
+          <span class="order-stage">${orderStates[o.status]}</span>
+          <b>${orderMoney(o.total)}</b>
+        </button>`,
+          )
+          .join('') ||
+        `<div class="empty-orders"><h3>${orders.length ? 'No matching orders' : 'No orders yet'}</h3>
+        <p>${orders.length ? 'Try a different search or stage.' : 'New quote requests and confirmed orders will appear here.'}</p></div>`;
+      target.querySelectorAll('[data-row]').forEach((button) => {
+        button.onclick = () => manageOrder(page, matches[button.dataset.row]);
+      });
+    }
+    el('orderSearch').oninput = filter;
+    el('stage').onchange = filter;
+    filter();
+  } catch (err) {
+    if (target.isConnected)
+      target.innerHTML = `${esc(err.message)} <button class="minor" onclick="go('orders')">Try again</button>`;
+  }
+}
+
+function quoteFields(order) {
+  function fee(name, label) {
+    return `<label>${esc(label)}<input name="${name}" required type="number" inputmode="decimal" min="0" max="9999999" step="0.01" placeholder="0.00"></label>`;
+  }
+  return `<h3>Prepare a quote</h3>
+    <p>Enter the final unit price for each missing price. Existing prices include discounts. The customer must accept the quote to reserve stock.</p>
+    ${order.items
+      .map((i, index) =>
+        i.price == null
+          ? fee(
+              'price' + index,
+              i.name + (i.label ? ' · ' + i.label : '') + ' per unit (R)',
+            )
+          : '',
+      )
+      .join('')}
+    ${order.delivery == null ? fee('delivery', 'Delivery fee (R)') : ''}
+    <p><b id="quoteTotal"></b></p>
+    <button class="solid">Publish quote</button>`;
+}
+
+function manageOrder(page, order) {
+  const { number, status, items } = order;
+  const next = {
+    confirmed: 'Start packing',
+    processing: 'Mark as shipped',
+    shipped: 'Mark as delivered',
+  }[status];
+  const canCancel = ['requested', 'quoted', 'confirmed', 'processing'].includes(status);
+  page.innerHTML = `<div class="pane order-view">
+    <button class="minor" onclick="go('orders')">← All orders</button>
+    <div class="order-heading"><h2>${esc(number)}</h2><span class="order-stage">${orderStates[status]}</span></div>
+    <div class="order-detail">
+      <section>
+        ${orderSummary(order)}
+        <h3>Customer &amp; delivery</h3>
+        ${addressBlock(order.customer)}
+      </section>
+      <section>
+        ${orderHistory(order)}
+        <form id="orderForm">
+          ${status === 'requested' ? quoteFields(order) : ''}
+          ${status === 'quoted' ? '<p>Waiting for the customer to accept in My orders. No automatic message is sent.</p>' : ''}
+          ${status === 'processing' ? '<label>Courier reference (optional)<input name="tracking" maxlength="100"></label>' : ''}
+          ${next ? `<button class="solid">${next}</button>` : ''}
+          ${canCancel ? '<button type="button" id="voidOrder" class="danger">Cancel order</button>' : ''}
+          <div role="alert"></div>
+        </form>
+      </section>
+    </div>
+  </div>`;
+  window.scrollTo({ top: 0 });
+  const form = el('orderForm');
+  const quote = () => ({
+    prices: items.map((i, idx) => i.price ?? form.elements['price' + idx].valueAsNumber),
+    delivery: order.delivery ?? form.elements.delivery.valueAsNumber,
+  });
+
+  if (status === 'requested') {
+    form.oninput = () => {
+      const { prices, delivery } = quote();
+      const total = prices.reduce((sum, p, i) => sum + p * items[i].qty, delivery);
+      el('quoteTotal').textContent = Number.isFinite(total)
+        ? 'Quote total · ' + orderMoney(total)
+        : '';
+    };
+  }
+
+  // Send the expected stage so a repeated click cannot skip a fulfilment step.
+  function changeOrder(button, op, fields = {}) {
+    return orderAction(button, async () => {
+      const result = await sendOrder(op, { number, ...fields }, true);
+      if (view === 'orders' && form.isConnected)
+        await init(number + ' · ' + orderStates[result.status]);
+    });
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const button = form.querySelector('.solid');
+    if (status === 'requested') return changeOrder(button, 'quote', quote());
+    if (next)
+      return changeOrder(button, 'advance', {
+        expected: status,
+        tracking: form.elements.tracking?.value || '',
+      });
+  };
+  if (canCancel)
+    el('voidOrder').onclick = (e) => {
+      if (confirm('Cancel ' + number + ' and return any reserved stock?'))
+        changeOrder(e.currentTarget, 'void');
+    };
+}

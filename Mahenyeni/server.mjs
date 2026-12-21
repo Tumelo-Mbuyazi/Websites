@@ -1,0 +1,620 @@
+import {
+  authEndpoint,
+  ownerSession,
+  sameOrigin,
+  verifiedPreviewIdentity,
+} from './auth.mjs';
+
+// Server-only Supabase Data API. Never switch stores on a failed query.
+function usesPostgres(env) {
+  if (!env.SUPABASE_URL && !env.SUPABASE_SECRET_KEY && !env.MAH_CATALOGUE_TOKEN)
+    return false;
+  if (!env.SUPABASE_URL || (!env.SUPABASE_SECRET_KEY && !env.MAH_CATALOGUE_TOKEN))
+    throw Error('Incomplete Supabase configuration');
+  return true;
+}
+
+// Hosted traffic uses the Edge Function. Direct RPC is for separately configured environments.
+async function rpc(env, method, params) {
+  const url = new URL(env.SUPABASE_URL);
+  if (url.protocol !== 'https:' || !url.hostname.endsWith('.supabase.co'))
+    throw Error('Invalid project URL');
+  const gateway = !!env.MAH_CATALOGUE_TOKEN;
+  const endpoint = gateway
+    ? '/functions/v1/mah-catalogue'
+    : '/rest/v1/rpc/mahenyeni_' + method;
+  const auth = gateway
+    ? { 'x-store-token': env.MAH_CATALOGUE_TOKEN }
+    : { apikey: env.SUPABASE_SECRET_KEY };
+  const response = await fetch(url.origin + endpoint, {
+    method: 'POST',
+    redirect: 'manual',
+    headers: { ...auth, 'Content-Type': 'application/json' },
+    body: JSON.stringify(gateway ? { method, params } : params),
+  });
+  if (!response.ok) {
+    console.error('Catalogue service HTTP status', response.status);
+    throw Error('Supabase request failed');
+  }
+  return response.json();
+}
+
+// Never cache inventory responses because owners can see hidden listings.
+const json = (body, status = 200) =>
+  Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
+const fail = (message, status = 400) => json({ message }, status);
+
+const imageHeaders = (type) => ({
+  'Content-Type': type,
+  'X-Content-Type-Options': 'nosniff',
+  'Cache-Control': 'public,max-age=86400',
+});
+
+// Store configuration is edited as one versioned document. A second tab
+// cannot silently replace changes made in another session.
+function checkSettings(s, before) {
+  const text = (v, max, required = false) =>
+    typeof v === 'string' && v.length <= max && (!required || v.trim().length > 0);
+  const whole = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+  const list = (v, min, max) => Array.isArray(v) && whole(v.length, min, max);
+
+  if (
+    !s ||
+    !list(s.categories, before.names.length, 50) ||
+    !list(s.banners, 1, 10) ||
+    !list(s.offers, 0, 50)
+  )
+    return 'Check your categories, banners and discounts.';
+
+  const names = new Set();
+  for (const c of s.categories) {
+    if (
+      !c ||
+      !text(c.name, 40, true) ||
+      typeof c.hidden !== 'boolean' ||
+      !list(c.types, 0, 100) ||
+      c.types.some((t) => !text(t, 45, true))
+    )
+      return 'Each category needs a name and valid product types.';
+    const name = c.name.trim().toLowerCase();
+    if (names.has(name)) return 'Category names must be unique.';
+    names.add(name);
+  }
+  if (s.categories.every((c) => c.hidden)) return 'Keep at least one category visible.';
+
+  for (const b of s.banners) {
+    if (
+      !b ||
+      !text(b.title, 35, true) ||
+      !text(b.accent, 35) ||
+      !text(b.button, 24, true) ||
+      !whole(b.dept, -1, s.categories.length - 1) ||
+      typeof b.active !== 'boolean' ||
+      !/^(hero|beauty|home)\.png$|^\/media\/[a-f0-9-]{36}$/.test(b.image) ||
+      !/^#[a-f0-9]{6}$/i.test(b.colour)
+    )
+      return 'Check your banner text, image and category.';
+    if (b.active && s.categories[b.dept]?.hidden)
+      return 'An active banner points to a hidden category.';
+  }
+  if (!s.banners.some((b) => b.active)) return 'Keep at least one banner active.';
+  for (const o of s.offers) {
+    if (
+      !o ||
+      !text(o.title, 45, true) ||
+      !whole(o.percent, 1, 95) ||
+      typeof o.active !== 'boolean' ||
+      !['all', 'category', 'product'].includes(o.scope) ||
+      !whole(
+        o.target,
+        0,
+        o.scope === 'category' ? s.categories.length - 1 : Number.MAX_SAFE_INTEGER,
+      )
+    )
+      return 'Check your discount target and percentage (1–95%).';
+  }
+  if (!whole(s.threshold, 0, 9999) || !whole(s.interval, 3, 15))
+    return 'Check the stock threshold and slide timing.';
+  if (
+    !text(s.tagline, 95) ||
+    !text(s.delivery, 360) ||
+    (s.deliveryFee !== undefined &&
+      (typeof s.deliveryFee !== 'string' ||
+        !/^([0-9]{1,7}([.][0-9]{1,2})?)?$/.test(s.deliveryFee))) ||
+    !text(s.email, 120) ||
+    (s.email && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(s.email)) ||
+    !text(s.whatsapp, 15) ||
+    (s.whatsapp && !/^\d{9,15}$/.test(s.whatsapp))
+  )
+    return 'Check the contact information and store description.';
+  return '';
+}
+
+async function publishSettings(req, env) {
+  if (Number(req.headers.get('content-length')) > 100000)
+    return fail('Settings are too large.', 413);
+  const data = await req.json().catch(() => null);
+  if (!data || !Number.isInteger(data.revision) || !usesPostgres(env))
+    return fail('Settings require a connected store.');
+  const before = await rpc(env, 'settings', {});
+  if (data.revision !== before.revision)
+    return fail('Another tab saved changes. Reload before editing.', 409);
+  const message = checkSettings(data.config, before);
+  if (message) return fail(message);
+
+  const saved = await rpc(env, 'configure', {
+    expected: data.revision,
+    settings: data.config,
+  });
+  return saved
+    ? json({ saved: true, revision: data.revision + 1 })
+    : fail('Reload before editing.', 409);
+}
+
+// Promotional artwork uses the same media bucket as product images.
+async function uploadBanner(req, env) {
+  if (Number(req.headers.get('content-length')) > 4100000)
+    return fail('Choose a file under 4 MB.');
+  const file = (await req.formData()).get('image');
+  if (!file?.size || file.size > 4000000) return fail('Choose an image under 4 MB.');
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const mime = imageType(bytes);
+  if (!mime) return fail('Use JPG, PNG or WebP.');
+  const path = 'media/' + crypto.randomUUID();
+  await env.BUCKET.put(path, bytes, { httpMetadata: { contentType: mime } });
+  return json({ image: '/' + path });
+}
+
+function imageType(bytes) {
+  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255) return 'image/jpeg';
+  if (bytes[0] === 137 && String.fromCharCode(...bytes.slice(1, 4)) === 'PNG')
+    return 'image/png';
+  if (
+    String.fromCharCode(...bytes.slice(0, 4)) === 'RIFF' &&
+    String.fromCharCode(...bytes.slice(8, 12)) === 'WEBP'
+  )
+    return 'image/webp';
+  return '';
+}
+
+// Read catalogue and image requests first. All writes below require owner access.
+export async function api(req, env, owner) {
+  const path = new URL(req.url).pathname;
+  if (path === '/api/catalogue' && req.method === 'GET') {
+    const postgres = usesPostgres(env);
+    let settings = null;
+    let items,
+      degraded = false;
+    try {
+      if (postgres) {
+        [items, settings] = await Promise.all([
+          rpc(env, 'catalogue', { wanted: null }),
+          rpc(env, 'settings', {}),
+        ]);
+      }
+    } catch (err) {
+      const safe = String(err.message)
+        .replace(/https?:[^ ]+|[0-9a-zA-Z_-]{25,}/g, '[redacted]')
+        .slice(0, 140);
+      console.error('Catalogue unavailable', err.name, safe);
+      degraded = true;
+    }
+
+    // A failed Supabase read permits a read-only fallback. Writes still target Supabase.
+    if (!postgres || degraded)
+      items = (
+        await env.DB.prepare(
+          'SELECT id,data,revision FROM inventory ORDER BY id DESC',
+        ).all()
+      ).results.map((r) => ({ ...JSON.parse(r.data), id: r.id, revision: r.revision }));
+    if (postgres && !degraded) {
+      const ids = new Set(items.map((p) => p.id));
+      for (let i = 1; i <= 38; i++)
+        if (i !== 31 && !ids.has(i)) return fail('Catalogue migration incomplete', 503);
+      console.log('Supabase catalogue received', items.length);
+    }
+    const config = settings?.config;
+    const categories = config?.categories || [];
+    if (!owner && config?.categories) {
+      config.banners = config.banners.filter((b) => b.active);
+      config.offers = config.offers.filter((o) => o.active);
+      delete config.threshold;
+    }
+    return json({
+      settings,
+      owner: owner && !degraded,
+      ordering: postgres && !degraded,
+      degraded,
+      ...(owner ? { backend: postgres ? 'Supabase PostgreSQL' : 'Local inventory' } : {}),
+      items: items.map((p) =>
+        owner ? p : p.hidden || categories[p.dept]?.hidden ? { id: p.id, hidden: true } : p,
+      ),
+    });
+  }
+  if (/^\/media\/[a-f0-9-]{36}$/.test(path) && req.method === 'GET') {
+    const obj = await env.BUCKET.get(path.slice(1));
+    return obj
+      ? new Response(obj.body, { headers: imageHeaders(obj.httpMetadata.contentType) })
+      : fail('Missing image', 404);
+  }
+
+  // Reject unauthorised writes before reading the request body or storing photos.
+  if (!owner) return fail('Owner access required', 403);
+  if (
+    !['/api/save', '/api/settings', '/api/banner'].includes(path) ||
+    req.method !== 'POST'
+  )
+    return fail('Not found', 404);
+  if (
+    req.headers.get('X-Store-Edit') !== '1' ||
+    req.headers.get('sec-fetch-site') === 'cross-site'
+  )
+    return fail('Invalid request', 403);
+  if (path === '/api/settings') return publishSettings(req, env);
+  if (path === '/api/banner') return uploadBanner(req, env);
+  if (Number(req.headers.get('content-length')) > 16500000) return fail('Image too large');
+
+  // Validate the product before uploading images. ID 31 is an extra kettle photo.
+  const form = await req.formData();
+  const id = Number(form.get('id')),
+    rev = Number(form.get('revision'));
+  const field = (k) => String(form.get(k) || '').trim();
+  const item = {
+    name: field('name'),
+    dept: Number(field('dept')),
+    type: field('type'),
+    notes: field('notes'),
+    price: field('price'),
+    stock: field('stock'),
+    hidden: field('hidden') === 'on',
+  };
+  if (
+    !Number.isSafeInteger(id) ||
+    id < 0 ||
+    id === 31 ||
+    !Number.isInteger(rev) ||
+    rev < 0 ||
+    !item.name ||
+    !item.type ||
+    item.name.length > 80 ||
+    item.type.length > 45 ||
+    item.notes.length > 400 ||
+    !Number.isInteger(item.dept) ||
+    item.dept < 0 ||
+    item.dept >= 50 ||
+    !/^([0-9]{1,7}(\.\d{1,2})?)?$/.test(item.price) ||
+    !/^\d{0,6}$/.test(item.stock)
+  )
+    return fail('Check the product fields.');
+  if (
+    item.dept >= 6 &&
+    (!usesPostgres(env) || item.dept >= (await rpc(env, 'settings', {})).names.length)
+  )
+    return fail('Choose an existing category.');
+  item.collection = field('collection');
+  if (
+    !['', 'Featured', 'New arrivals', 'Best sellers', 'Special offers'].includes(
+      item.collection,
+    )
+  )
+    return fail('Invalid collection.');
+  try {
+    item.variants = JSON.parse(field('variants') || '[]');
+  } catch {
+    return fail('Invalid options.');
+  }
+  if (!Array.isArray(item.variants) || item.variants.length > 60)
+    return fail('Use up to 60 options.');
+
+  // Option names identify bag entries. Reject duplicates even when case differs.
+  const labels = new Set();
+  for (const v of item.variants) {
+    if (
+      typeof v.label !== 'string' ||
+      !v.label.trim() ||
+      v.label.length > 100 ||
+      typeof v.price !== 'string' ||
+      !/^([0-9]{1,7}([.][0-9]{1,2})?)?$/.test(v.price) ||
+      typeof v.stock !== 'string' ||
+      !/^[0-9]{0,6}$/.test(v.stock)
+    )
+      return fail('Check option names, prices and quantities.');
+    v.label = v.label.trim();
+    if (labels.has(v.label.toLowerCase())) return fail('Give each option a unique name.');
+    labels.add(v.label.toLowerCase());
+  }
+
+  // An unknown quantity in any option makes the overall stock unknown.
+  if (item.stock !== '') item.stock = String(Number(item.stock));
+  for (const v of item.variants) if (v.stock !== '') v.stock = String(Number(v.stock));
+  if (item.variants.length)
+    item.stock = item.variants.every((v) => v.stock !== '')
+      ? String(item.variants.reduce((n, v) => n + Number(v.stock), 0))
+      : '';
+  const postgres = usesPostgres(env);
+
+  // Reject stale edits here and repeat the check during the database write.
+  const existing = postgres && id ? (await rpc(env, 'catalogue', { wanted: id }))[0] : null;
+  const old = postgres
+    ? existing
+      ? { data: JSON.stringify(existing), revision: existing.revision }
+      : null
+    : await env.DB.prepare('SELECT data,revision FROM inventory WHERE id=?')
+        .bind(id)
+        .first();
+  if ((old?.revision || 0) !== rev || (id > 38 && !old))
+    return fail('Product changed. Reload before editing.', 409);
+
+  // Preserve existing photos unless the form supplies a replacement or clears the gallery.
+  item.image = old ? JSON.parse(old.data).image : '';
+  item.gallery =
+    field('clearGallery') === 'on' ? [] : (old && JSON.parse(old.data).gallery) || [];
+  const extras = form.getAll('extra').filter((f) => f.size);
+  if (extras.length + item.gallery.length > 3)
+    return fail(
+      'Keep up to three additional photos. Clear the existing gallery to replace it.',
+    );
+  for (const file of [form.get('image'), ...extras]) {
+    if (!file?.size) continue;
+    if (file.size > 4000000) return fail('Choose an image under 4 MB.');
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const mime = imageType(bytes);
+    if (!mime) return fail('Use JPG, PNG or WebP.');
+    const url = '/media/' + crypto.randomUUID();
+    if (extras.includes(file)) item.gallery.push(url);
+    else item.image = url;
+    await env.BUCKET.put(url.slice(1), bytes, { httpMetadata: { contentType: mime } });
+  }
+
+  // The database updates the product, option rows and gallery in one operation.
+  if (postgres) {
+    const saved = await rpc(env, 'save', { pid: id || Date.now(), expected: rev, item });
+    return saved ? json({ saved: true }) : fail('Reload before editing.', 409);
+  }
+  const data = JSON.stringify(item);
+  const result = old
+    ? await env.DB.prepare(
+        'UPDATE inventory SET data=?, revision=revision+1 WHERE id=? AND revision=?',
+      )
+        .bind(data, id, rev)
+        .run()
+    : await env.DB.prepare(
+        'INSERT OR IGNORE INTO inventory(id,data,revision) VALUES(?,?,1)',
+      )
+        .bind(id || Date.now(), data)
+        .run();
+  return result.meta.changes ? json({ saved: true }) : fail('Reload before editing.', 409);
+}
+
+// Validate expected amounts here. PostgreSQL recalculates every price and
+// delivery fee using the current catalogue before reserving inventory.
+function amountOk(n) {
+  return Number.isFinite(n) && n >= 0 && n < 10000000 && Number(n.toFixed(2)) === n;
+}
+const optionalAmount = (n) => n === null || amountOk(n);
+const provinces = [
+  'Eastern Cape',
+  'Free State',
+  'Gauteng',
+  'KwaZulu-Natal',
+  'Limpopo',
+  'Mpumalanga',
+  'Northern Cape',
+  'North West',
+  'Western Cape',
+];
+
+function customerDetails(input) {
+  const customer = {};
+  const limits = {
+    name: 100,
+    phone: 24,
+    email: 160,
+    street: 160,
+    suburb: 100,
+    city: 80,
+    province: 30,
+    postal: 4,
+  };
+  for (const [key, limit] of Object.entries(limits)) {
+    const value = input?.[key] ?? '';
+    if (typeof value !== 'string' || value.length > limit || /[\x00-\x1f]/.test(value))
+      return null;
+    customer[key] = value.trim();
+    if (key !== 'email' && !customer[key]) return null;
+  }
+  customer.phone = customer.phone.replace(/[ ()-]/g, '').replace(/^0/, '+27');
+  if (
+    !/^\+27[1-9]\d{8}$/.test(customer.phone) ||
+    !/^\d{4}$/.test(customer.postal) ||
+    !provinces.includes(customer.province) ||
+    (customer.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email))
+  )
+    return null;
+  return customer;
+}
+
+function orderLines(items) {
+  if (!Array.isArray(items) || !items.length || items.length > 50) return null;
+  const seen = new Set();
+  const lines = [];
+  for (const item of items) {
+    const { id, label, price, qty } = item || {};
+    if (
+      !Number.isSafeInteger(id) ||
+      id < 1 ||
+      typeof label !== 'string' ||
+      label.length > 100 ||
+      label.includes('\0') ||
+      !Number.isInteger(qty) ||
+      qty < 1 ||
+      qty > 999 ||
+      !optionalAmount(price)
+    )
+      return null;
+    const key = id + '/' + label;
+    if (seen.has(key)) return null;
+    seen.add(key);
+    lines.push({ id, label, price, qty });
+  }
+  return lines;
+}
+
+// A public order number never grants guest access. The two endpoints have
+// separate action lists and the dashboard requires an active owner session.
+async function orderRequest(req, env, admin) {
+  if (req.method !== 'POST' || !sameOrigin(req) || req.headers.get('X-Store-Order') !== '1')
+    return fail('Invalid order request.', 403);
+  if (admin && !(await ownerSession(req, env)))
+    return fail('Sign in to manage orders.', 401);
+  if (!usesPostgres(env))
+    return fail('Orders require a connected store. You can still prepare an enquiry.', 503);
+  if (Number(req.headers.get('content-length')) > 30000)
+    return fail('Request too large.', 413);
+  const body = await req.text();
+  if (body.length > 30000) return fail('Request too large.', 413);
+  let data;
+  try {
+    data = JSON.parse(body);
+  } catch {
+    return fail('Invalid order.');
+  }
+  const op = data?.op;
+  const allowed = admin
+    ? ['list', 'quote', 'advance', 'void']
+    : ['checkout', 'track', 'cancel', 'accept'];
+  if (!allowed.includes(op)) return fail('Unknown action.', 403);
+  const payload = {};
+  if (!admin) {
+    if (
+      typeof data.ticket !== 'string' ||
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(
+        data.ticket,
+      )
+    )
+      return fail('Enter the full private order code.');
+    payload.ticket = data.ticket;
+  } else if (op !== 'list') {
+    if (typeof data.number !== 'string' || !/^MH-[A-F0-9]{12}$/.test(data.number))
+      return fail('Check the order number.');
+    payload.number = data.number;
+  }
+  if (op === 'checkout') {
+    payload.customer = customerDetails(data.customer);
+    if (!payload.customer)
+      return fail(
+        'Check the contact details, South African phone number and delivery address.',
+      );
+    payload.items = orderLines(data.items);
+    if (!payload.items || !optionalAmount(data.delivery))
+      return fail('Use up to 50 items and 999 units each. Check the delivery amount.');
+    payload.delivery = data.delivery;
+  }
+  if (op === 'quote') {
+    if (
+      !Array.isArray(data.prices) ||
+      data.prices.length > 50 ||
+      !data.prices.every(amountOk) ||
+      !amountOk(data.delivery)
+    )
+      return fail('Check all prices and the delivery fee.');
+    payload.prices = data.prices;
+    payload.delivery = data.delivery;
+  }
+  if (op === 'advance') {
+    if (
+      !['confirmed', 'processing', 'shipped'].includes(data.expected) ||
+      typeof data.tracking !== 'string' ||
+      data.tracking.length > 100 ||
+      /[\x00-\x1f]/.test(data.tracking)
+    )
+      return fail('Check the order stage and courier reference.');
+    payload.expected = data.expected;
+    payload.tracking = data.tracking.trim();
+  }
+  const result = await rpc(env, 'orders', { op, payload });
+  return result.error ? fail(result.error, 409) : json(result);
+}
+
+// Both the hosted Worker and the local server use this router. The login form
+// can be opened by a visitor. The dashboard HTML and editing API stay private.
+export async function route(req, env, asset) {
+  try {
+    let path = new URL(req.url).pathname;
+    if (path.startsWith('/api/auth/')) return await authEndpoint(req, env);
+
+    if (path === '/api/orders' || path === '/api/manage-orders')
+      return await orderRequest(req, env, path === '/api/manage-orders');
+
+    if (path.startsWith('/api/') || path.startsWith('/media/')) {
+      const write = ['/api/save', '/api/banner', '/api/settings'].includes(path);
+      if (write && !sameOrigin(req)) return fail('Invalid origin', 403);
+      const needsOwner =
+        write || (path === '/api/catalogue' && req.headers.get('X-Store-Admin') === '1');
+      const owner = needsOwner && (await ownerSession(req, env));
+      if (needsOwner && !owner) return fail('Sign in to manage products.', 401);
+      return await api(req, env, owner);
+    }
+
+    if (path === '/') path = '/index.html';
+    if (path === '/admin/')
+      return new Response(null, { status: 302, headers: { Location: '/admin' } });
+    if (path === '/admin' || path === '/admin.html') {
+      path = (await ownerSession(req, env)) ? '/admin.html' : '/login.html';
+    }
+
+    let bytes = await asset(path);
+    if (!bytes) return fail('Not found', 404);
+    // Show the verified developer a direct link even before login.js loads.
+    if (path === '/login.html' && (await verifiedPreviewIdentity(req, env))) {
+      bytes = new TextDecoder()
+        .decode(bytes)
+        .replace('id="preview" hidden', 'id="preview"');
+    }
+    const type = {
+      html: 'text/html; charset=utf-8',
+      css: 'text/css',
+      js: 'text/javascript',
+      jpg: 'image/jpeg',
+      png: 'image/png',
+    }[path.split('.').pop()];
+    if (!type) return fail('Not found', 404);
+
+    if (type.startsWith('image'))
+      return new Response(bytes, { headers: imageHeaders(type) });
+    const headers = {
+      'Content-Type': type,
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'no-referrer',
+    };
+    if (path === '/login.html' || path === '/admin.html') {
+      headers['X-Frame-Options'] = 'DENY';
+      headers['Content-Security-Policy'] =
+        "frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
+      if (path === '/login.html')
+        headers['Content-Security-Policy'] += "; default-src 'self'; object-src 'none'";
+    }
+    return new Response(bytes, { headers });
+  } catch (error) {
+    console.error(
+      'Route unavailable',
+      new URL(req.url).pathname,
+      error.name,
+      String(error.message)
+        .replace(/https?:[^ ]+|[0-9a-zA-Z_-]{25,}/g, '[redacted]')
+        .slice(0, 90),
+    );
+    return fail('Service unavailable. Please try again later.', 503);
+  }
+}
+
+export default {
+  fetch(req, env) {
+    return route(req, env, (path) =>
+      Object.hasOwn(files, path)
+        ? Uint8Array.from(atob(files[path]), (c) => c.charCodeAt(0))
+        : null,
+    );
+  },
+};

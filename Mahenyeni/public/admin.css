@@ -1,0 +1,239 @@
+/* Dashboard layout */
+body {
+  background: #f5f8f7;
+  padding-bottom: 60px;
+}
+
+header,
+main {
+  max-width: 1060px;
+}
+
+a {
+  color: #05675c;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: clamp(30px, 5vw, 48px);
+}
+
+/* Inventory totals and filters */
+#panel {
+  margin-top: 32px;
+}
+
+.stats,
+.controls,
+.pair {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 24px 0;
+}
+
+.stats div,
+#items {
+  background: white;
+  border-radius: 18px;
+  padding: 20px;
+}
+
+.stats div:first-child {
+  background: #075f56;
+  color: white;
+}
+
+.stats strong {
+  display: block;
+  font-size: 30px;
+  margin-top: 6px;
+}
+
+.controls {
+  grid-template-columns: 2fr 1fr 1fr;
+}
+
+input,
+select,
+textarea {
+  border: 1px solid #d5deda;
+  padding: 11px;
+  background: white;
+  margin: 6px 0 0;
+  min-width: 0;
+}
+
+/* Product rows */
+.item {
+  display: grid;
+  grid-template-columns: 60px 2fr 1fr 1fr auto;
+  gap: 15px;
+}
+
+.item img {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.item:last-child {
+  border: 0;
+}
+
+.item button {
+  border-radius: 28px;
+  background: #e2f3ed;
+  color: #075f56;
+  padding: 11px 18px;
+}
+
+/* Product editor */
+small {
+  display: block;
+  margin-top: 4px;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-top: 14px;
+}
+
+.pair {
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+}
+
+.pair label {
+  min-width: 0;
+}
+
+.check input {
+  width: auto;
+}
+
+#error {
+  color: #973f25;
+  margin-top: 10px;
+}
+
+#status {
+  color: #08695e;
+}
+
+#editor {
+  width: min(520px, 96vw);
+}
+
+.primary {
+  padding: 14px 20px;
+}
+
+/* Stack controls and product details on narrow screens */
+@media (max-width: 700px) {
+  .stats,
+  .controls {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .controls input {
+    grid-column: span 2;
+  }
+  .item {
+    grid-template-columns: 42px 1fr auto;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .item img {
+    width: 40px;
+    height: 40px;
+  }
+  .item button {
+    grid-row: 1;
+    grid-column: 3;
+  }
+  .item .cost {
+    grid-column: 2;
+  }
+  #items {
+    padding: 10px;
+  }
+  .stats div {
+    padding: 15px;
+  }
+  .logo {
+    font-size: 24px;
+  }
+}
+
+/* Options with individual prices and stock */
+.options {
+  padding: 16px 0;
+  margin-top: 16px;
+  border-block: 1px solid #d9e1e1;
+}
+
+.optionrow {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 26px;
+  gap: 4px;
+}
+
+.optionrow input {
+  padding: 9px 6px;
+}
+
+.options .link {
+  margin-top: 14px;
+}
+
+.options small {
+  line-height: 1.4;
+}
+
+/* Dashboard actions sit outside the product form. */
+.admin-actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+#logout {
+  background: #0a2238;
+  color: white;
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 30px;
+  padding: 12px 18px;
+}
+
+#logout:hover {
+  background: #00675e;
+}
+
+@media (max-width: 760px) {
+  header {
+    min-height: 78px;
+    gap: 10px;
+  }
+  .admin-actions {
+    font-size: 13px;
+    gap: 12px;
+  }
+  #logout {
+    font-size: 13px;
+    padding: 11px 14px;
+  }
+}
+
+@media (max-width: 365px) {
+  header .logo {
+    font-size: 20px;
+  }
+  .admin-actions {
+    gap: 8px;
+  }
+}

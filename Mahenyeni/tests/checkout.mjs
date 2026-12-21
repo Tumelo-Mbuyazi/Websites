@@ -1,0 +1,215 @@
+// Run the real UI, router and SQL against a disposable PostgreSQL database.
+// Only authentication and network transport are simulated. No external writes.
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { PGlite } from '@electric-sql/pglite';
+import { route } from '../server.mjs';
+
+const db = new PGlite();
+await db.exec(`
+  create role anon;
+  create role authenticated;
+  create role service_role bypassrls;
+  create schema store_access;
+  create function store_access.current_permission() returns text language sql
+    as $$ select 'unassigned'::text $$;
+`);
+for (const file of ['01-schema', '02-products', '04-store-management', '05-orders']) {
+  await db.exec(readFileSync('supabase/' + file + '.sql', 'utf8'));
+}
+await db.exec('update mahenyeni.products set stock=4 where id=13; set role service_role;');
+const env = {
+  SUPABASE_URL: 'https://test.supabase.co',
+  SUPABASE_SECRET_KEY: 'example',
+  SUPABASE_PUBLISHABLE_KEY: 'example',
+};
+globalThis.fetch = async (url, init) => {
+  const { op, payload } = JSON.parse(init.body);
+  const name = url.split('/').at(-1);
+  if (name === 'mahenyeni_admin_state') return Response.json('owner');
+  const query = {
+    mahenyeni_settings: 'select public.mahenyeni_settings() as result',
+    mahenyeni_catalogue: 'select public.mahenyeni_catalogue(null) as result',
+    mahenyeni_orders: 'select public.mahenyeni_orders($1,$2) as result',
+  }[name];
+  assert.ok(query);
+  const rows = await db.query(query, op ? [op, JSON.stringify(payload)] : []);
+  return Response.json(rows.rows[0].result);
+};
+
+const origin = 'https://example.test';
+function request(path, init = {}, owner = false, site = origin) {
+  return route(
+    new Request(origin + path, {
+      ...init,
+      headers: {
+        ...init.headers,
+        Origin: site,
+        ...(owner ? { Cookie: '__Host-mahenyeni=admin.test.session' } : {}),
+      },
+    }),
+    env,
+  );
+}
+const submit = (path, body, owner = false, site = origin) =>
+  request(
+    path,
+    {
+      method: 'POST',
+      headers: { 'X-Store-Order': '1' },
+      body: JSON.stringify(body),
+    },
+    owner,
+    site,
+  );
+const management = '/api/manage-orders';
+const guest = '/api/orders';
+assert.equal((await submit(management, { op: 'list' })).status, 401);
+assert.equal((await submit(guest, { op: 'list' })).status, 403);
+assert.equal((await submit(management, { op: 'track' }, true)).status, 403);
+assert.equal((await submit(guest, { op: 'track', ticket: 'MH-000000000000' })).status, 400);
+assert.equal(
+  (await submit(guest, { op: 'track' }, false, 'https://other.test')).status,
+  403,
+);
+assert.equal(
+  (await submit(guest, { op: 'checkout', ticket: crypto.randomUUID() })).status,
+  400,
+);
+
+async function until(fn) {
+  for (let n = 0; n < 300; n++) {
+    if (fn()) return;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  }
+  throw Error('Timed out waiting for ' + String(fn));
+}
+const read = (file) => readFileSync('public/' + file, 'utf8');
+function openPage(owner) {
+  const file = owner ? 'admin.html' : 'product.html';
+  const dom = new JSDOM(read(file), {
+    url: origin + '/' + file + '?id=13',
+    runScripts: 'dangerously',
+  });
+  const w = dom.window;
+  w.scrollTo = () => {};
+  w.confirm = () => true;
+  w.HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  w.HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+  w.fetch = (url, init) => request(url, init, owner);
+  for (const src of w.document.querySelectorAll('script[src]')) {
+    const tag = w.document.createElement('script');
+    tag.textContent = read(src.getAttribute('src'));
+    w.document.body.appendChild(tag);
+  }
+  return { w, get: (q) => w.document.querySelector(q) };
+}
+
+// Submit a quote request and ensure address data never reaches the guest API.
+const { w, get } = openPage(false);
+await until(() => get('#add'));
+get('#add').click();
+w.bag();
+get('#modal .primary').click();
+const form = get('#contactForm');
+const customer = {
+  name: 'Test Customer',
+  phone: '0820000000',
+  street: '12 Sample Lane',
+  city: 'Mbombela',
+  suburb: 'Test suburb',
+  postal: '1200',
+  province: 'Mpumalanga',
+};
+for (const [key, val] of Object.entries(customer)) form.elements[key].value = val;
+form.requestSubmit();
+assert.equal(get('#placeOrder').textContent, 'Request quote');
+get('#placeOrder').click();
+await until(() => get('#copyCode'));
+assert.match(get('.order-stage').textContent, /Quote requested/);
+assert.ok(!JSON.stringify(w.localStorage).includes('12 Sample Lane'));
+const ticket = get('.private-code input').value;
+const details = await (await submit(guest, { op: 'track', ticket })).json();
+assert.equal(details.customer, undefined);
+assert.equal(details.ticket, undefined);
+
+// Quote on a second device, then accept and cancel on the first one.
+const admin = openPage(true);
+const dashboard = admin.get;
+await until(() => dashboard('#sections button'));
+admin.w.go('orders');
+await until(() => dashboard('[data-row]'));
+dashboard('[data-row]').click();
+assert.match(dashboard('.destination').textContent, /12 Sample Lane/);
+dashboard('[name=price0]').value = '120';
+dashboard('[name=delivery]').value = '40';
+dashboard('#orderForm').requestSubmit();
+await until(() => dashboard('.order-row .order-stage')?.textContent === 'Quote ready');
+get('[data-op=track]').click();
+await until(() => get('[data-op=accept]'));
+assert.match(get('[data-op=accept]').textContent, /160.00/);
+get('[data-op=accept]').click();
+await until(() => get('.order-stage')?.textContent === 'Confirmed');
+const stock = async () =>
+  (await db.query('select stock from mahenyeni.products where id=13')).rows[0].stock;
+assert.equal(await stock(), 3);
+w.myOrders();
+get('[data-open-order]').click();
+await until(() => get('[data-op=cancel]'));
+get('[data-op=cancel]').click();
+await until(() => get('.order-stage')?.textContent === 'Cancelled');
+assert.equal(await stock(), 4);
+assert.equal((await submit(guest, { op: 'cancel', ticket })).status, 409);
+admin.w.close();
+w.close();
+
+// Ensure an out-of-stock second item rolls back the first reservation.
+// Exercise the largest discount, variant, delivery, retry and status rules.
+await db.exec(`reset role;
+  update mahenyeni.store_settings set config='{"deliveryFee":"60","offers":[{"active":true,"percent":5,"scope":"all"},{"active":true,"percent":10,"scope":"product","target":13}]}';
+  update mahenyeni.products set price=100 where id=13;
+  insert into mahenyeni.variants(product_id,label,price,stock,position) values (14,'Medium',75,1,1);
+  set role service_role;`);
+const input = {
+  op: 'checkout',
+  customer,
+  ticket: crypto.randomUUID(),
+  delivery: 60,
+  items: [{ id: 13, price: 100, qty: 2, label: '' }],
+};
+assert.equal((await submit(guest, input)).status, 409);
+input.items[0].price = 90;
+input.items.push({ id: 14, label: 'Medium', price: 71.25, qty: 2 });
+assert.equal((await submit(guest, input)).status, 409);
+assert.equal(await stock(), 4);
+input.items[1].qty = 1;
+const direct = await (await submit(guest, input)).json();
+assert.equal(direct.total, 311.25);
+assert.equal((await (await submit(guest, input)).json()).number, direct.number);
+assert.equal(await stock(), 2);
+const next = { op: 'advance', number: direct.number, expected: 'confirmed', tracking: '' };
+const advance = async (data) =>
+  (await submit(management, { ...next, ...data }, true)).json();
+assert.equal((await advance()).status, 'processing');
+assert.equal((await submit(management, next, true)).status, 409);
+assert.equal((await submit(guest, { op: 'cancel', ticket: input.ticket })).status, 409);
+assert.equal((await advance({ expected: 'processing', tracking: 'ABC' })).tracking, 'ABC');
+assert.equal((await advance({ expected: 'shipped' })).status, 'delivered');
+assert.equal(
+  (await submit(management, { op: 'void', number: direct.number }, true)).status,
+  409,
+);
+await db.exec('reset role; set role anon');
+await assert.rejects(
+  db.query("select public.mahenyeni_orders('list','{}')"),
+  /permission denied/,
+);
+await db.close();
+console.log(
+  'Checkout, permissions, quotes, reservations, retry, cancellation and dispatch passed.',
+);

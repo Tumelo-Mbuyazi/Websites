@@ -1,0 +1,26 @@
+<div
+  style="
+    font:
+      16px/1.55 Arial,
+      sans-serif;
+    color: #0a2238;
+    max-width: 500px;
+    margin: auto;
+    padding: 28px;
+  "
+>
+  <p style="color: #00675e; font-size: 22px; font-weight: bold">Mahenyeni</p>
+  <h1 style="font-size: 26px">Reset your password</h1>
+  <p>Enter this recovery code on the password reset screen.</p>
+  <p style="font-size: 28px; letter-spacing: 6px; font-weight: bold">{{ .Token }}</p>
+  <p>
+    If you closed the page, open the
+    <a href="{{ .SiteURL }}/admin">dashboard</a>
+    , choose
+    <b>Forgot password?</b>
+    and select
+    <b>I have a recovery code</b>
+    .
+  </p>
+  <p>Never share this code. If you didn’t request it, ignore this email.</p>
+</div>

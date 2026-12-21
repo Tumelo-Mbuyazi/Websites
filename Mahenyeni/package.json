@@ -1,0 +1,17 @@
+{
+  "name": "mahenyeni",
+  "private": true,
+  "version": "3.0.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node local.mjs",
+    "test": "node tests/admin.mjs && node tests/gateway.mjs && node tests/store-management.mjs && node tests/checkout.mjs && node tests/demo.mjs",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.14",
+    "jsdom": "26.1.0"
+  }
+}

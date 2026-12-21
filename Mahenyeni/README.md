@@ -1,0 +1,48 @@
+# Mahenyeni
+
+[Browse the catalogue demo](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/). Try search, favourites, product options and the bag. The public demo runs locally in the browser. Checkout, order history and owner access require the separate backend.
+
+A South African online shop for homeware, clothing, hair, gadgets, beauty products and more. Customers can check out as guests, request a quote when prices are missing, and return to track their orders.
+
+## Order flow
+
+1. The customer adds products to the bag, checks quantities and enters a South African delivery address.
+2. The server verifies prices, discounts, options and stock. A priced basket with a known delivery fee can be confirmed immediately.
+3. If any amount is missing, the store receives a quote request. In **Orders**, the owner supplies missing prices and publishes the quote. The customer opens **My orders** to accept the amount.
+4. Confirmation deducts tracked stock once. Customers can cancel before packing. The owner can cancel until dispatch. Cancellation returns reserved stock.
+5. The owner can mark an order as packing, shipped and delivered, with an optional courier reference.
+
+The public order number is for correspondence. The separate private code authorises access to an individual guest order. Save the code securely. On a shared device, choose **Forget** after copying it. No automatic emails, card charges or courier bookings are made.
+
+## Run locally
+
+From the Websites repository, run `cd Mahenyeni` first. Use Node.js 24 or newer. Run `node local.mjs` and open [the local store](http://127.0.0.1:8787/). Without Supabase, the catalogue and enquiry features work with local data. Checkout and owner access need a configured backend.
+
+For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 05 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
+
+## Source layout
+
+| Path | Responsibility |
+| --- | --- |
+| `public/` | HTML, CSS, browser JavaScript and product photography |
+| `public/checkout.js` | Guest checkout, receipts, saved order codes and tracking |
+| `public/manage-orders.js` | Owner queue, quotes, cancellations and dispatch |
+| `public/orders.js` | Shared order requests and display components |
+| `auth.mjs`, `server.mjs` | Session verification, input validation, access control and routing |
+| `supabase/` | PostgreSQL schema, starter products, permissions and Edge Function |
+| `tests/` | Tests using simulated sessions and an in-memory PostgreSQL database |
+
+## Verify
+
+```sh
+npm ci
+npm test
+node build.mjs
+node --check dist/server/index.js
+```
+
+The tests run without an owner account or production data. The Worker build includes only public assets and server source. Deployment requires a server runtime, storage bindings and private credentials. GitHub Pages cannot provide the server endpoints.
+
+## Before opening to shoppers
+
+Confirm catalogue prices and quantities in **Inventory**. Set a flat delivery fee under **Store settings**, use zero for free delivery or leave it blank to quote individually. Agree on delivery coverage, payment arrangements, customer privacy and order retention with the owner. Complete the owner handover, configure abuse controls on checkout and login, and test the final domain with a separate test order. See [the owner and deployment guide](README.txt).

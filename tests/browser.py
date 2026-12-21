@@ -16,13 +16,22 @@ with sync_playwright() as pw:
    p.wait_for_selector('main')
    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.url
   go()
-  assert p.locator('article').count()==8
+  assert p.locator('article').count()==9
+  p.click('[data-kind=web]')
+  assert p.locator('article:visible').count()==7
+  assert p.locator('article:visible').filter(has_text='Mahenyeni').count()==1
   p.click('[data-kind=java]')
   assert p.locator('article:visible').count()==2
   p.click('[data-kind=all]')
   p.click('[data-weeks="3"]')
   assert '90 tickets' in p.inner_text('#count')
   p.screenshot(path=f'home{width}.png')
+  go('Mahenyeni/public/')
+  p.wait_for_selector('.demo-note')
+  assert 'Orders are disabled' in p.inner_text('.demo-note')
+  p.get_by_role('button',name='Choose Travel Tumblers',exact=True).click()
+  assert 'Prepare enquiry' in p.inner_text('dialog')
+  assert 'Checkout' not in p.inner_text('dialog')
   go('HustleFix/')
   p.fill('#search','tap')
   assert p.locator('article').count()==1

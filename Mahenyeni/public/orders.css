@@ -1,0 +1,267 @@
+/* Checkout and receipts share the store's navy, gold and teal colours. */
+dialog:has(.order-view) {
+  width: min(590px, 95vw);
+  max-height: 92dvh;
+}
+.order-view {
+  --teal: #066b60;
+  --mist: #edf6f3;
+  --line: #d9e5e2;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.order-view h3 {
+  margin: 22px 0 12px;
+  font-size: 1.06rem;
+  letter-spacing: -0.02em;
+}
+.order-step {
+  color: var(--teal);
+  font-weight: 600;
+  font-size: 0.94rem;
+  padding: 0 0 16px;
+  border-bottom: 2px solid var(--line);
+}
+.order-view label {
+  display: block;
+  font-size: 0.94rem;
+  font-weight: 600;
+  margin: 14px 0 0;
+}
+.order-view input,
+.order-view select {
+  display: block;
+  font-size: 1rem;
+  min-width: 0;
+  margin: 6px 0 0;
+  padding: 12px;
+  font-weight: 400;
+  border-radius: 10px;
+  background: white;
+}
+.order-view :focus-visible,
+.order-link:focus-visible {
+  outline: 3px solid #077669;
+  outline-offset: 2px;
+}
+.address-fields,
+.order-filters,
+.order-detail {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+}
+.address-fields .wide {
+  grid-column: 1/-1;
+}
+.order-note,
+.destination,
+.order-view small {
+  color: #40576a;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.order-note,
+.destination,
+.private-code {
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--mist);
+}
+.order-view small {
+  display: block;
+  margin-top: 4px;
+}
+.order-link {
+  font-size: 0.95rem;
+  padding: 12px 0;
+  color: #05675c;
+  font-weight: 600;
+}
+dialog > .order-link,
+.order-view > .order-link {
+  margin: 4px auto;
+  width: 100%;
+}
+.order-link:hover {
+  text-decoration: underline;
+}
+.order-view .warn,
+.order-view [role='alert'] {
+  color: #a32824;
+}
+.order-view [role='alert']:not(:empty) {
+  margin-top: 14px;
+}
+.order-view[aria-busy='true'] button {
+  opacity: 0.65;
+  pointer-events: none;
+}
+.amount-row,
+.order-heading,
+.order-buttons,
+.remembered,
+.private-code div,
+.journey li {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+  align-items: center;
+}
+.order-heading,
+.order-buttons {
+  flex-wrap: wrap;
+}
+.order-heading {
+  font-size: 1.1rem;
+  margin: 12px 0;
+}
+.order-stage {
+  background: var(--mist);
+  color: #005f54;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-size: 0.89rem;
+}
+.order-summary {
+  margin-top: 12px;
+}
+.order-summary .amount-row {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.amount-row strong,
+.amount-row b {
+  flex-shrink: 0;
+}
+.order-summary .balance {
+  color: var(--teal);
+  font-size: 1.12rem;
+  border-bottom: 0;
+}
+.private-code {
+  background: #fcf6e7;
+}
+.private-code input {
+  font-family: monospace;
+  font-size: 0.9rem;
+}
+.private-code button {
+  font-weight: bold;
+  color: var(--teal);
+}
+.remembered {
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+}
+.remembered button {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+
+/* Timestamps are displayed in South African time. */
+.journey {
+  list-style: none;
+  margin: 0 0 14px 6px;
+  padding: 0;
+}
+.journey li {
+  position: relative;
+  padding: 0 0 18px 18px;
+  font-size: 0.9rem;
+  border-left: 2px solid #c8dfd9;
+}
+.journey li:last-child {
+  border-color: transparent;
+  color: var(--teal);
+  padding-bottom: 0;
+}
+.journey li::before {
+  position: absolute;
+  content: '';
+  left: -6px;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--teal);
+}
+.journey time {
+  color: #476175;
+  text-align: right;
+}
+
+/* Order management */
+.order-filters {
+  grid-template-columns: 2fr 1fr;
+  margin: 10px 0 24px;
+}
+.order-row {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr;
+  justify-items: start;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+  font-size: 0.93rem;
+}
+.order-row:hover {
+  background: #f6faf9;
+}
+.order-row b:last-child {
+  justify-self: end;
+}
+.empty-orders {
+  padding: 32px 0 50px;
+  text-align: center;
+}
+.order-detail {
+  column-gap: 32px;
+}
+.order-detail section {
+  min-width: 0;
+}
+#orderForm button {
+  margin: 16px 0 0;
+}
+@media (max-width: 1050px) {
+  .order-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 700px) {
+  .order-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .order-row span:nth-child(2) {
+    justify-self: end;
+    text-align: right;
+  }
+  .order-filters {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 480px) {
+  .address-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  dialog:has(.order-view) {
+    padding: 17px;
+  }
+  .order-heading,
+  .order-buttons {
+    gap: 8px;
+  }
+  .order-summary .amount-row {
+    font-size: 0.95rem;
+  }
+  .journey li {
+    align-items: flex-start;
+  }
+  .amount-row strong {
+    max-width: 44%;
+    text-align: right;
+  }
+}

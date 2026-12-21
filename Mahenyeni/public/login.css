@@ -1,0 +1,248 @@
+/* Keep the sign-in page independent of shop grids and inventory tables. */
+:root {
+  --ink: #0a2238;
+  --teal: #00675e;
+  --muted: #536675;
+  --line: #cddbd8;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 8% 12%, #e0f0e8, transparent 56%),
+    radial-gradient(ellipse at 96% 98%, #f6ecd8, transparent 46%), #f5f8f7;
+}
+header,
+.brand,
+.back,
+.marker,
+.label-row,
+#openPreview {
+  display: flex;
+  align-items: center;
+}
+header {
+  justify-content: space-between;
+  width: min(91%, 1440px);
+  min-height: 90px;
+  margin: auto;
+}
+a,
+button {
+  color: var(--teal);
+  text-decoration: none;
+  font: inherit;
+  font-weight: 600;
+}
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus {
+  outline: 3px solid #84bcb3;
+  outline-offset: 3px;
+}
+.brand {
+  color: var(--ink);
+  font-size: 30px;
+  letter-spacing: -1.7px;
+  gap: 7px;
+}
+.brand svg {
+  width: 34px;
+  height: 41px;
+}
+.back,
+.marker,
+#openPreview {
+  gap: 8px;
+  font-size: 14px;
+}
+.back svg,
+.marker svg,
+#openPreview svg {
+  height: 18px;
+  width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+main {
+  min-height: calc(100svh - 90px);
+  display: grid;
+  place-items: center;
+  padding: 20px 16px 85px;
+}
+.card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 5vw, 44px);
+  background: white;
+  border-radius: 24px;
+  border: 1px solid #e2eae6;
+  box-shadow: 0 20px 66px #102f3210;
+}
+.marker {
+  color: var(--teal);
+  font-weight: 700;
+  letter-spacing: 1.45px;
+  text-transform: uppercase;
+  font-size: 11px;
+}
+h1 {
+  margin: 12px 0 6px;
+  font-size: clamp(28px, 6vw, 36px);
+  letter-spacing: -1.4px;
+  line-height: 1.15;
+  outline: none;
+}
+p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+form {
+  margin-top: 28px;
+}
+form > div {
+  margin-top: 18px;
+}
+label,
+button.link,
+#reveal {
+  font-size: 14px;
+  font-weight: 600;
+}
+label {
+  display: block;
+}
+.label-row {
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.field {
+  position: relative;
+}
+input {
+  display: block;
+  width: 100%;
+  padding: 13px 14px;
+  border: 1px solid #afc1bf;
+  border-radius: 10px;
+  color: var(--ink);
+  font: inherit;
+  background: #fcfdfd;
+  margin-top: 7px;
+  min-width: 0;
+}
+#password {
+  padding-right: 70px;
+}
+#reveal {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 15px;
+}
+.primary {
+  width: 100%;
+  background: var(--ink);
+  color: white;
+  border-radius: 40px;
+  min-height: 50px;
+  margin-top: 24px;
+}
+.primary:hover {
+  background: var(--teal);
+}
+.links {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 17px;
+}
+.link:hover,
+.back:hover,
+#openPreview:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#notice {
+  margin-top: 16px;
+  background: #eff8f4;
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--teal);
+}
+#notice.error {
+  background: #fff2e9;
+  color: #8a381f;
+}
+#preview {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+#preview p {
+  font-size: 13px;
+}
+#openPreview {
+  justify-content: center;
+  margin: 6px auto 0;
+}
+@media (max-width: 540px) {
+  header {
+    min-height: 74px;
+  }
+  .brand {
+    font-size: 23px;
+    gap: 4px;
+  }
+  .brand svg {
+    width: 25px;
+  }
+  .back {
+    font-size: 13px;
+    gap: 4px;
+  }
+  main {
+    min-height: auto;
+    padding: 6vh 14px 42px;
+  }
+  .card {
+    border-radius: 18px;
+    padding: 26px 20px;
+  }
+}
+@media (max-width: 360px) {
+  .back svg {
+    display: none;
+  }
+  .brand {
+    font-size: 20px;
+  }
+}

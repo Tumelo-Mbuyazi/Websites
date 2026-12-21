@@ -2,10 +2,11 @@
 
 [Explore the portfolio](https://tumelo-mbuyazi.github.io/Websites/) · [Browser tests](https://github.com/Tumelo-Mbuyazi/Websites/actions/workflows/browser.yml)
 
-Six web apps built with HTML, CSS, JavaScript and Supabase. The portfolio includes a browser fuel calculator and an order walkthrough alongside the JavaFX and Android source links. AI assistance was used for the redesign, backend integration, tests, QueueLens, StockRun and WaterDiary.
+Seven web apps built with HTML, CSS, JavaScript and Supabase. The portfolio includes a browser fuel calculator and an order walkthrough alongside the JavaFX and Android source links. AI assistance was used for the redesign, backend integration, tests, QueueLens, StockRun, WaterDiary and Mahenyeni.
 
 | Live app | Try it | Code |
 | --- | --- | --- |
+| [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | Browse a South African general store, save favourites and build a bag. The separate Supabase backend handles quotes, tracked stock and delivery. Orders are disabled in this public demo. | [Source](Mahenyeni/) · [Order transactions](Mahenyeni/supabase/05-orders.sql) |
 | [StockRun](https://tumelo-mbuyazi.github.io/Websites/StockRun/) | Try the sample shop. Set a R95 budget and see which whole packs fit. Export the supplier list. | [Pack allocation](StockRun/plan.js) |
 | [WaterDiary](https://tumelo-mbuyazi.github.io/Websites/WaterDiary/) | Log an interruption, add a municipal reference, mark it restored and copy the follow-up. | [Interval merging](WaterDiary/timeline.js) |
 | [QueueLens](https://tumelo-mbuyazi.github.io/Websites/QueueLens/) | Filter 360 synthetic IT tickets by queue and period. Compare consecutive periods, select a week, share the filtered report and export a CSV. | [SQL](database/portfolio.sql) · [Dashboard](QueueLens/report.js) |
