@@ -18,9 +18,16 @@ with sync_playwright() as pw:
             page.click('dialog[open] button:has-text("Close")')
             if width in (375,1366):
                 page.evaluate('scrollTo(0,0)')
-                page.screenshot(path='preview-'+str(width)+'-'+(path.strip('/') or 'home')+'.jpg',quality=75)
+                page.screenshot(path='preview-'+str(width)+'-'+(path.strip('/') or 'home')+'.jpg',type='jpeg',quality=75)
         visit('')
         page.wait_for_function("document.querySelector('.desk').naturalWidth>0")
+        page.get_by_text('Try a fuel quote',exact=True).click()
+        assert '420.00' in page.inner_text('dialog[open] output')
+        page.keyboard.press('Escape')
+        page.get_by_text('Follow a sample order',exact=True).click()
+        page.click('.advance')
+        assert 'Farmer' in page.inner_text('dialog[open] h3')
+        page.keyboard.press('Escape')
         visit('HustleFix/')
         page.click('#next')
         assert page.get_attribute('#pause','aria-label')=='Play slideshow'

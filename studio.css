@@ -118,3 +118,16 @@ body.metrics .bar{background:var(--accent);cursor:pointer;padding:0;border:none}
 .food progress{width:100%;accent-color:var(--accent);margin:20px 0}
 .studio .end .signature:hover{color:white}
 @media print{dialog[open]{max-height:none;overflow:visible}dialog::backdrop{background:none}}
+.studio article .project-cover{display:block;width:100%;margin:0;color:inherit;text-decoration:none}
+.project-cover .visual{transition:box-shadow .2s}
+.project-cover:hover .visual{box-shadow:0 6px 22px #153d3924}
+.studio .preview{border-color:var(--line);color:var(--accent);margin-bottom:18px}
+.studio .preview:hover{color:white;background:var(--accent)}
+.studio dialog .dismiss{float:right;padding:6px 11px;font-size:18px}
+.studio dialog h2{font-size:1.7rem}
+.studio dialog label,.studio dialog output{display:block;margin:15px 0}
+.studio dialog input{display:block;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);font-size:16px}
+.studio dialog output{font-weight:bold;font-size:1.3rem}
+.studio .paws{background:#933e21}
+.studio .analytics{background:#dbe8ff;color:#15387d}
+.studio .spark i{background:#365ab1}
