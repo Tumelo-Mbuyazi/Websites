@@ -2,7 +2,7 @@
 const sections = {
   summary: [
     'Overview',
-    'Orders and stock that need your attention.',
+    'Select a count to see the orders or stock that need attention.',
     'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   ],
   orders: [

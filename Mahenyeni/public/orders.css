@@ -356,6 +356,11 @@ dialog > .order-link,
   width: 100%;
   max-width: 100%;
 }
+#panel select,
+#manager select,
+#editor select,
+#stockModal select,
+#contactForm select,
 .register-filters select,
 .order-filters select {
   appearance: none;

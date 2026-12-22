@@ -221,7 +221,7 @@ function myOrders() {
       ${saved
         .map(
           (o, i) => `<div class="remembered">
-        <button data-open-order="${i}"><b>${esc(o.number)}</b> View order →</button>
+        <button data-open-order="${i}"><b>${esc(o.number)}</b> View order</button>
         <button class="order-link" data-remove-order="${i}">Forget</button>
       </div>`,
         )

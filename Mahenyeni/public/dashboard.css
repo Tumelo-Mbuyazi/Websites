@@ -60,7 +60,7 @@ a:focus-visible {
   align-self: start;
   display: flex;
   flex-direction: column;
-  min-height: min(76vh, 780px);
+  min-height: auto;
 }
 .rail-label {
   padding: 3px 15px 22px;
@@ -219,14 +219,6 @@ dd,
   background: #074f47;
 }
 
-/* Reports use live product counts, including inventory without a price. */
-#insights {
-  display: grid;
-  grid-template-columns: 1.1fr 1fr;
-  gap: 20px;
-  align-items: start;
-}
-.sidepanes,
 .settings-list {
   display: grid;
   gap: 16px;
@@ -239,36 +231,6 @@ dd,
 .bar {
   gap: 12px;
   flex-wrap: wrap;
-}
-.distribution {
-  margin-top: 18px;
-  display: grid;
-  gap: 7px;
-}
-.distribution button {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  text-align: left;
-  gap: 9px;
-  padding: 8px 0;
-  font-size: 14px;
-}
-.track,
-.track span {
-  display: block;
-  height: 7px;
-  border-radius: 6px;
-}
-.track {
-  grid-column: 1/-1;
-  background: #eef3f2;
-  overflow: hidden;
-}
-.track span {
-  background: #33847b;
-}
-.distribution button:hover .track span {
-  background: #d6ac59;
 }
 .alert-row {
   font-size: 14px;
@@ -304,18 +266,6 @@ dd {
 .pane > .minor {
   margin-top: 12px;
   text-align: left;
-}
-.mini-banners {
-  display: flex;
-  gap: 8px;
-  margin: 16px 0 12px;
-}
-.mini-banners img {
-  object-fit: cover;
-  object-position: right;
-  width: calc((100% - 16px) / 3);
-  height: 74px;
-  border-radius: 10px;
 }
 #management > .bar {
   margin-bottom: 18px;
@@ -510,9 +460,6 @@ dialog .check input {
     gap: 12px;
     font-size: 13px;
   }
-  #insights {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .page-title {
     flex-wrap: wrap;
     gap: 14px;
@@ -607,7 +554,6 @@ dialog .check input {
 
 /* Six main views, with a short list of related tasks inside each one. */
 .workspace .rail {
-  min-height: auto;
   padding: 23px 12px 18px;
 }
 .workspace #sections button {
@@ -634,9 +580,6 @@ dialog .check input {
   color: var(--sea);
   font-weight: 700;
 }
-#summary #insights {
-  display: block;
-}
 .task-link,
 .rate-row {
   display: grid;
@@ -657,6 +600,10 @@ dialog .check input {
 }
 .rate-row {
   grid-template-columns: minmax(0, 1fr) auto 32px;
+}
+.task-link span {
+  font-size: 14px;
+  font-weight: 600;
 }
 .task-link span,
 .task-link:hover,
@@ -700,7 +647,7 @@ dialog .check input {
     gap: 7px;
   }
   #related button {
-    font-size: 13px;
+    font-size: 14px;
   }
   .rate-row {
     gap: 8px;
@@ -710,7 +657,7 @@ dialog .check input {
     font-size: 13px;
   }
   .workspace #sections button {
-    font-size: 13px;
+    font-size: 14px;
   }
   .zone-options .address-fields {
     grid-template-columns: minmax(0, 1fr);

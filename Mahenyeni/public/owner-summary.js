@@ -40,8 +40,8 @@ function ownerNavigation() {
 async function summaryView(products, alerts) {
   const missing = products.filter((p) => !isHidden(p) && !p.price).length;
   el('stats').innerHTML = `
-      <button onclick="go('orders','confirmed')"><span>To pack</span><strong id="toPack">…</strong></button>
-      <button onclick="go('orders','processing')"><span>Packing</span><strong id="packing">…</strong></button>
+      <button onclick="go('orders','confirmed')"><span>Orders to pack</span><strong id="toPack">…</strong></button>
+      <button onclick="go('orders','processing')"><span>Being packed</span><strong id="packing">…</strong></button>
       <button onclick="go('orders','requested')"><span>Quotes needed</span><strong id="toQuote">…</strong></button>
       <button onclick="go('stock')"><span>Stock alerts</span><strong>${alerts.length}</strong></button>`;
   el('insights').innerHTML = `<div class="pane">
@@ -50,8 +50,9 @@ async function summaryView(products, alerts) {
     </div>`;
   const list = el('workList');
   const task = (label, fn) =>
-    `<button class="task-link" onclick="${fn}">${label}<span aria-hidden="true">→</span></button>`;
+    `<button class="task-link" onclick="${fn}">${label}<span>View</span></button>`;
   const tasks = [];
+  let openWork = alerts.length;
   try {
     if (!ordering) throw Error();
     const counts = await sendOrder('summary', {}, true);
@@ -60,12 +61,7 @@ async function summaryView(products, alerts) {
     el('toPack').textContent = count('confirmed');
     el('packing').textContent = count('processing');
     el('toQuote').textContent = count('requested');
-    if (count('requested'))
-      tasks.push(task('Prepare customer quotes', "go('orders','requested')"));
-    if (count('confirmed'))
-      tasks.push(task('Start packing confirmed orders', "go('orders','confirmed')"));
-    if (count('processing'))
-      tasks.push(task('Arrange dispatch or collection', "go('orders','processing')"));
+    openWork += count('requested') + count('confirmed') + count('processing');
     if (count('shipped'))
       tasks.push(task('Check deliveries and collections', "go('orders','shipped')"));
   } catch {
@@ -77,9 +73,15 @@ async function summaryView(products, alerts) {
         : '<p>Orders are unavailable in this preview.</p>',
     );
   }
-  if (alerts.length) tasks.push(task('Review low stock', "go('stock')"));
   if (missing) tasks.push(task('Review missing prices', "filterProducts('Missing price')"));
-  list.innerHTML =
-    tasks.join('') ||
-    '<p>You’re up to date. New orders and stock warnings will appear here.</p>';
+  // The counters already open the filtered queues. Reserve extra rows for
+  // follow-ups that are not represented by one of those counters.
+  if (tasks.length) {
+    list.innerHTML = tasks.join('');
+  } else if (openWork) {
+    el('insights').replaceChildren();
+  } else {
+    list.innerHTML =
+      '<p>You’re up to date. New orders and stock warnings will appear here.</p>';
+  }
 }
