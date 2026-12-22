@@ -1,0 +1,408 @@
+/* StockRun uses the colours of a grocery sign and a printed till slip. */
+@font-face {
+  font-family: Manrope;
+  src: url(../assets/fonts/manrope.woff2);
+  font-weight: 200 800;
+  font-display: swap;
+}
+:root {
+  font:
+    16px Manrope,
+    sans-serif;
+  color: #172d22;
+  background: #f6f6ef;
+  --ink: #143d2e;
+  --line: #d9dfd5;
+  --lime: #e0f176;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p,
+ul {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  color: inherit;
+  text-decoration: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+}
+button:hover,
+a:hover {
+  text-decoration: underline;
+}
+button:disabled {
+  opacity: 0.48;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 3px solid #cc832f;
+  outline-offset: 2px;
+}
+header,
+footer,
+main {
+  margin: auto;
+  width: min(1140px, 91%);
+}
+header,
+nav,
+.brand,
+.row,
+.topline,
+footer,
+.actions,
+li,
+#find {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+header,
+.row,
+.topline,
+li {
+  justify-content: space-between;
+}
+header {
+  padding: 23px 0;
+  border-bottom: 1px solid #bac6b8;
+}
+.brand {
+  gap: 7px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+nav,
+footer,
+#note,
+#summary,
+.row button,
+small {
+  font-size: 14px;
+}
+nav {
+  gap: 26px;
+}
+nav #print,
+.actions button,
+#demo {
+  background: white;
+  padding: 9px 14px;
+  border: 1px solid #bbc8bb;
+  border-radius: 7px;
+}
+.topline {
+  margin: 42px auto 28px;
+}
+h1,
+h2,
+h3 {
+  letter-spacing: -0.04em;
+  line-height: 1.18;
+}
+h1 {
+  font-size: clamp(36px, 4.4vw, 56px);
+  font-weight: 800;
+}
+h2 {
+  font-size: 24px;
+}
+h3 {
+  font-size: 19px;
+}
+p,
+small,
+#summary {
+  color: #546356;
+  line-height: 1.55;
+  margin-top: 8px;
+}
+button.primary,
+#demo {
+  background: var(--ink);
+  color: white;
+  border-radius: 8px;
+  padding: 14px 20px;
+  border: 0;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.shelf,
+aside,
+#trips {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 28px;
+  overflow-wrap: anywhere;
+}
+#find {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 10px;
+  margin: 20px 0 4px;
+}
+input,
+select {
+  padding: 12px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #c7cfc4;
+  background: white;
+  border-radius: 7px;
+}
+article {
+  padding: 23px 0;
+  border-bottom: 1px solid var(--line);
+}
+article:last-child {
+  padding-bottom: 2px;
+  border-bottom: 0;
+}
+article progress {
+  width: 100%;
+  height: 7px;
+  margin-top: 12px;
+  accent-color: #398343;
+}
+article p {
+  font-size: 14px;
+}
+.actions {
+  gap: 8px;
+  margin-top: 16px;
+  font-size: 14px;
+}
+.actions [data-sell] {
+  background: #edf7d1;
+  border-color: #d9e7ac;
+}
+.actions [data-remove] {
+  color: #913529;
+  border: none;
+  margin-left: auto;
+  background: none;
+}
+.empty {
+  text-align: center;
+  padding: 44px 6%;
+}
+.empty h3 {
+  font-size: 23px;
+  margin: 16px auto 10px;
+}
+#demo {
+  margin-top: 20px;
+}
+#trips {
+  margin-top: 22px;
+}
+.budget-head {
+  background: var(--ink);
+  color: white;
+  margin: -28px -28px 20px;
+  padding: 28px;
+  border-radius: 14px 14px 0 0;
+}
+.budget-head label {
+  margin: 18px 0 6px;
+  color: #dae4c3;
+}
+.money {
+  background: #ffffff14;
+  display: flex;
+  border-radius: 7px;
+  padding: 9px 14px;
+  align-items: center;
+  gap: 10px;
+  font-size: 30px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.money input {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: white;
+}
+.money span {
+  color: var(--lime);
+}
+#spent {
+  width: 100%;
+  height: 9px;
+  accent-color: var(--lime);
+  margin-top: 16px;
+}
+ul {
+  padding: 0 0 16px;
+  margin: 18px 0;
+  border-bottom: 2px dashed var(--line);
+  color: #3e5747;
+}
+li {
+  margin: 13px 0;
+  gap: 8px;
+}
+li div {
+  max-width: 72%;
+  font-weight: 700;
+}
+li b {
+  font: 600 16px monospace;
+}
+small {
+  display: block;
+  margin-top: 1px;
+  font-weight: 500;
+}
+aside h3 {
+  font-size: 24px;
+}
+#receive.primary {
+  width: 100%;
+  margin: 22px 0 4px;
+  color: var(--ink);
+  background: var(--lime);
+}
+details {
+  font-size: 14px;
+  margin-top: 19px;
+}
+summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+footer {
+  margin-top: 48px;
+  gap: 24px;
+  padding: 26px 0 38px;
+  border-top: 1px solid var(--line);
+  color: #465c50;
+}
+footer span {
+  margin-right: auto;
+}
+dialog {
+  width: min(92%, 455px);
+  border: none;
+  padding: 26px;
+  border-radius: 16px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: #10271ccd;
+}
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 14px 0;
+}
+label input {
+  margin-top: 5px;
+  font-size: 16px;
+}
+#warning {
+  color: #9d301d;
+}
+#info button {
+  margin-top: 22px;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 850px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  .shelf,
+  aside,
+  #trips {
+    padding: 20px;
+  }
+  .budget-head {
+    margin: -20px -20px 16px;
+    padding: 20px;
+  }
+  .actions button {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .actions [data-remove] {
+    margin: 0;
+  }
+  nav,
+  footer {
+    gap: 16px;
+  }
+  .topline {
+    margin: 24px 0;
+  }
+  .topline p {
+    font-size: 15px;
+  }
+  .row {
+    gap: 8px;
+  }
+  #find {
+    grid-template-columns: 1fr;
+  }
+  header {
+    padding: 16px 0;
+  }
+  h2 {
+    font-size: 21px;
+  }
+}
+@media print {
+  header,
+  footer,
+  .topline,
+  #note,
+  .layout > div,
+  aside button,
+  aside details {
+    display: none;
+  }
+  .layout {
+    display: block;
+  }
+  body {
+    background: white;
+  }
+  .budget-head,
+  .money input,
+  .money span {
+    color: black;
+  }
+}

@@ -23,8 +23,11 @@ with sync_playwright() as pw:
   p.click('[data-kind=java]')
   assert p.locator('article:visible').count()==2
   p.click('[data-kind=all]')
-  p.click('[data-weeks="3"]')
-  assert '90 tickets' in p.inner_text('#count')
+  assert p.locator('article:visible').count()==6
+  p.click('[data-kind=tools]')
+  assert p.locator('article:visible').count()==3
+  assert p.locator('article:visible').filter(has_text='StockRun').count()==1
+  p.click('[data-kind=all]')
   p.screenshot(path=f'home{width}.png')
   go('Mahenyeni/public/')
   p.wait_for_selector('.demo-note')

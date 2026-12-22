@@ -3,123 +3,147 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>StockRun | What should I restock?</title>
+    <title>StockRun | Shop restocking planner</title>
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="../shared/css/ledger.css" />
+    <link rel="stylesheet" href="shop.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body class="stock" id="top">
     <header>
-      <a class="brand" href="./"
-        ><img width="40" height="40" src="mark.svg" alt="" />StockRun</a
-      >
+      <a class="brand" href="./">
+        <img width="36" height="36" alt="" src="mark.svg" />
+        StockRun
+      </a>
       <nav>
-        <a href="#records">Shelf count</a><button id="csv">Export CSV</button
-        ><button id="print">Print</button>
+        <a href="#trips">Trip history</a>
+        <button id="csv">Export CSV</button>
+        <button id="print">Print list</button>
       </nav>
     </header>
     <main>
-      <div class="summary">
+      <div class="topline">
         <div>
-          <small>Shop planning</small>
-          <h1>What should I restock?</h1>
-          <p>
-            Turn a shelf count and a rand budget into a shopping list for your
-            next supplier trip.
-          </p>
+          <h1>Restock planner</h1>
+          <p>Count what’s on the shelf. See which packs your cash can cover.</p>
         </div>
-        <button id="add">＋ Add product</button>
+        <button class="primary" id="add">+ Add product</button>
       </div>
-      <p id="note" role="status">
-        Stored on this device · Export a copy before clearing browser data.
-      </p>
-      <div class="row">
-        <h2>Shelf count</h2>
-        <strong id="duration"></strong
-        ><button id="undo" disabled>Undo last change</button>
-      </div>
-      <div class="page">
-        <section id="records" aria-label="Shelf count"></section>
+      <div class="layout">
+        <div>
+          <section class="shelf">
+            <div class="row">
+              <h2>Shelf count</h2>
+              <button id="undo" disabled>Undo last change</button>
+            </div>
+            <div id="summary"></div>
+            <div id="find">
+              <input
+                id="search"
+                type="search"
+                aria-label="Search products"
+                placeholder="Search products"
+              />
+              <select id="level" aria-label="Filter stock">
+                <option value="">All products</option>
+                <option value="low">Below target</option>
+                <option value="zero">Sold out</option>
+              </select>
+            </div>
+            <div id="records"></div>
+          </section>
+          <p id="note" role="status">
+            Saved in this browser. Export a copy before clearing site data.
+          </p>
+          <section id="trips">
+            <div class="row">
+              <h2>Trip history</h2>
+              <button id="tripCSV">Export trips</button>
+            </div>
+            <div id="receipts"></div>
+          </section>
+        </div>
         <aside>
-          <h2>Supplier list</h2>
-          <label
-            >Trip budget (R)<input
-              id="budget"
-              type="number"
-              min="0"
-              max="10000000"
-              step=".01"
-              required
-          /></label>
-          <div id="result"></div>
+          <div class="budget-head">
+            <h2>Supplier list</h2>
+            <label for="budget">Trip budget in rand</label>
+            <div class="money">
+              <span>R</span>
+              <input id="budget" type="number" min="0" max="10000000" step=".01" required />
+            </div>
+            <progress id="spent" aria-label="Budget allocated" max="100"></progress>
+          </div>
+          <div id="result" aria-live="polite"></div>
+          <button id="receive" class="primary">Record purchase</button>
           <details>
             <summary>How are packs prioritised?</summary>
             <p>
-              Products furthest below target by percentage go first. Each round
-              offers one whole pack per product if it fits the remaining budget.
-              Receiving stock updates shelf counts. Adjust your budget
-              separately.
+              Items with the lowest percentage of target stock go first. Each round offers one
+              whole pack per product if it fits the remaining budget.
+            </p>
+            <p>
+              Use Record purchase after buying the suggested packs. Receive pack on a shelf
+              item only adjusts its stock count.
             </p>
           </details>
         </aside>
       </div>
     </main>
+    <dialog id="review" aria-labelledby="reviewTitle">
+      <h2 id="reviewTitle">Record this purchase?</h2>
+      <div id="confirmItems"></div>
+      <p>
+        These packs will be added to your shelf count. You can undo this change before making
+        another edit.
+      </p>
+      <div class="actions">
+        <button class="primary" id="buy">Confirm purchase</button>
+        <button id="back">Cancel</button>
+      </div>
+    </dialog>
     <footer>
-      <span>© Tumelo Mbuyazi</span><a href="../">Portfolio</a
-      ><a href="../WaterDiary/">WaterDiary</a
-      ><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/StockRun"
-        >Source code</a
-      ><button id="privacy">Privacy &amp; storage</button
-      ><a href="#top">Back to top ↑</a>
+      <span>© Tumelo Mbuyazi</span>
+      <a href="../">Portfolio</a>
+      <a href="../WaterDiary/">WaterDiary</a>
+      <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/StockRun">Source code</a>
+      <button id="privacy">Privacy &amp; storage</button>
+      <a href="#top">Back to top ↑</a>
     </footer>
     <dialog id="edit" aria-labelledby="formHeading">
       <h2 id="formHeading">Product details</h2>
       <form id="form">
-        <label>Product name<input name="name" required maxlength="50" /></label
-        ><label
-          >Units on hand<input
-            name="stock"
-            type="number"
-            min="0"
-            max="9999999"
-            required /></label
-        ><label
-          >Target units<input
-            name="target"
-            type="number"
-            min="1"
-            max="100000"
-            required /></label
-        ><label
-          >Units per pack<input
-            name="pack"
-            type="number"
-            min="1"
-            max="100000"
-            required /></label
-        ><label
-          >Price per pack (R)<input
-            name="cost"
-            type="number"
-            step=".01"
-            min=".01"
-            max="1000000"
-            required
-        /></label>
+        <label>
+          Product name
+          <input name="name" required maxlength="50" />
+        </label>
+        <label>
+          Units on hand
+          <input name="stock" type="number" min="0" max="9999999" required />
+        </label>
+        <label>
+          Target units
+          <input name="target" type="number" min="1" max="100000" required />
+        </label>
+        <label>
+          Units per pack
+          <input name="pack" type="number" min="1" max="100000" required />
+        </label>
+        <label>
+          Price per pack (R)
+          <input name="cost" type="number" step=".01" min=".01" max="1000000" required />
+        </label>
         <p role="alert" id="warning"></p>
         <div class="actions">
-          <button class="primary">Save</button
-          ><button type="button" id="cancel">Cancel</button>
+          <button class="primary">Save</button>
+          <button type="button" id="cancel">Cancel</button>
         </div>
       </form>
     </dialog>
     <dialog id="info">
       <h2>On this browser</h2>
       <p>
-        Records stay in local storage on this browser. Anyone with access to it
-        can view them. Avoid sensitive information. Export a CSV for your
-        records. Remove individual entries with Remove. Clearing this site’s
-        data can also erase other portfolio saves.
+        Records stay in local storage on this browser. Anyone with access to it can view them.
+        Avoid sensitive information. Export a CSV for your records. Remove individual entries
+        with Remove. Clearing this site’s data can also erase other portfolio saves.
       </p>
       <form method="dialog"><button>Close</button></form>
     </dialog>

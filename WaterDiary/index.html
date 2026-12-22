@@ -5,99 +5,167 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>WaterDiary | When did the water stop?</title>
     <link rel="icon" href="mark.svg" />
-    <link rel="stylesheet" href="../shared/css/ledger.css" />
+    <link rel="stylesheet" href="water.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body class="water" id="top">
     <header>
-      <a class="brand" href="./"
-        ><img width="40" height="40" src="mark.svg" alt="" />WaterDiary</a
-      >
+      <a class="brand" href="./">
+        <img width="32" height="38" src="mark.svg" alt="" />
+        WaterDiary
+      </a>
       <nav>
-        <a href="#records">My timeline</a><button id="csv">Export CSV</button
-        ><button id="print">Print</button>
+        <a href="#timeline">Timeline</a>
+        <a href="#follow">Follow-up</a>
+        <button id="add" class="primary">+ Log interruption</button>
       </nav>
     </header>
     <main>
-      <div class="summary">
+      <section class="river">
+        <svg viewBox="0 0 720 330" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+          <circle cx="480" cy="120" r="66" fill="#fff7d6" />
+          <path d="M120 244 Q263 127 334 167 T550 108T730 88 V340H120Z" fill="#b8dfdc" />
+          <path d="M200 280 Q420 185 475 196 T650 143 T730 135V340H200Z" fill="#75bbc6" />
+          <path d="M320 219h430v111H312Z" fill="#9dd8da" />
+          <path
+            d="M292 219q-107-112-171-30L0 252v78h405l-50-30 79-37-105-12 90-32Z"
+            fill="#4999af"
+          />
+          <path d="M730 155 Q605 167 525 227l106 11-130 38 77 23-97 31H730Z" fill="#2c718f" />
+          <path d="M714 237q-62 10-110 46l48 8-82 39h160Z" fill="#143d61" />
+          <g fill="none" stroke="#f5ffff" stroke-width="2.5" stroke-linecap="round">
+            <path d="M447 228h46m-71 6h50m-24 8h58m-84 14h24m21 8h32m-125 36h46m58-12h18" />
+          </g>
+          <path
+            d="M597 54q9-1 16 7 2-10 14-12m-245 39q9-1 16 7 2-10 14-12m17-19q8 0 12 6 2-7 10-9"
+            fill="none"
+            stroke="#276281"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+        </svg>
         <div>
-          <small>Water supply • South Africa</small>
-          <h1>When did the water stop?</h1>
+          <small>Household water log</small>
+          <h1>Water interruptions</h1>
           <p>
-            Keep a timeline for one household, track reference numbers and
-            prepare a follow-up for customer care.
+            Keep the dates, reference numbers and hours without water together for your next
+            follow-up.
           </p>
+          <div class="quick">
+            <strong id="duration">0h 0m without water</strong>
+            <span id="openCount"></span>
+          </div>
         </div>
-        <button id="add">＋ Log interruption</button>
-      </div>
-      <p id="note" role="status">
-        Stored on this device · Export a copy before clearing browser data.
-      </p>
-      <div class="row">
-        <h2>My timeline</h2>
-        <strong id="duration"></strong
-        ><button id="undo" disabled>Undo last change</button>
+      </section>
+      <div class="toolbar">
+        <span id="note" role="status">Stored on this device · South African time</span>
+        <div>
+          <button id="csv">Export CSV</button>
+          <button id="print">Print</button>
+        </div>
       </div>
       <div class="page">
-        <section id="records" aria-label="My timeline"></section>
-        <aside>
-          <h2>Follow-up draft</h2>
-          <output id="draft"></output><button id="copy">Copy report</button>
-          <p>
-            <a href="https://www.mbombela.gov.za/customer-care/"
-              >City of Mbombela customer care ↗</a
-            >
+        <section id="timeline">
+          <div class="row">
+            <h2>Timeline</h2>
+            <button id="undo" disabled>Undo last change</button>
+          </div>
+          <div class="filters">
+            <label>
+              Period
+              <select id="range">
+                <option value="0">All dates</option>
+                <option value="7">Last 7 days</option>
+                <option value="30">Last 30 days</option>
+              </select>
+            </label>
+            <label>
+              Show
+              <select id="status">
+                <option value="all">All entries</option>
+                <option value="open">Ongoing</option>
+                <option value="missing">No reference</option>
+                <option value="done">Restored</option>
+              </select>
+            </label>
+          </div>
+          <div id="records"></div>
+          <p class="hint">
+            Overlapping hours count once. The total covers the selected period and entries.
           </p>
-          <small
-            >Use the relevant local provider for your area. All times are South
-            African Standard Time. Overlapping hours count once.</small
-          >
+        </section>
+        <aside id="follow">
+          <h2>Follow-up draft</h2>
+          <p>Review your selected entries before sharing them with your water provider.</p>
+          <output id="draft"></output>
+          <div class="actions">
+            <button class="primary" id="copy">Copy report</button>
+            <button id="saveReport">Save as text</button>
+          </div>
+          <a class="provider" href="https://www.mbombela.gov.za/customer-care/">
+            City of Mbombela customer care
+            <svg
+              aria-hidden="true"
+              width="0.8em"
+              height="0.8em"
+              viewBox="0 0 16 16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+            >
+              <path d="M2 14 14 2M3 2h11v11" />
+            </svg>
+          </a>
+          <p class="hint">You decide where to send the report.</p>
         </aside>
       </div>
     </main>
     <footer>
-      <span>© Tumelo Mbuyazi</span><a href="../">Portfolio</a
-      ><a href="../StockRun/">StockRun</a
-      ><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/WaterDiary"
-        >Source code</a
-      ><button id="privacy">Privacy &amp; storage</button
-      ><a href="#top">Back to top ↑</a>
+      <span>© Tumelo Mbuyazi</span>
+      <a href="../">Portfolio</a>
+      <a href="../StockRun/">StockRun</a>
+      <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/WaterDiary">
+        Source code
+      </a>
+      <button id="privacy">Privacy &amp; storage</button>
+      <a href="#top">Back to top ↑</a>
     </footer>
     <dialog id="edit" aria-labelledby="formHeading">
       <h2 id="formHeading">Water interruption</h2>
       <form id="form">
-        <label
-          >Neighbourhood<input
-            name="area"
-            maxlength="60"
-            required
-            placeholder="Suburb only" /></label
-        ><label
-          >Started (SAST)<input
-            name="start"
-            type="datetime-local"
-            min="2000-01-01T00:00"
-            required /></label
-        ><label
-          >Restored (leave blank if ongoing)<input
-            name="end"
-            type="datetime-local" /></label
-        ><label>Municipal reference<input name="ref" maxlength="50" /></label
-        ><label>Notes<textarea name="notes" maxlength="400"></textarea></label>
+        <label>
+          Neighbourhood
+          <input name="area" maxlength="60" required placeholder="Suburb only" />
+        </label>
+        <label>
+          Started (SAST)
+          <input name="start" type="datetime-local" min="2000-01-01T00:00" required />
+        </label>
+        <label>
+          Restored (leave blank if ongoing)
+          <input name="end" type="datetime-local" />
+        </label>
+        <label>
+          Municipal reference
+          <input name="ref" maxlength="50" />
+        </label>
+        <label>
+          Notes
+          <textarea name="notes" maxlength="400"></textarea>
+        </label>
         <p role="alert" id="warning"></p>
         <div class="actions">
-          <button class="primary">Save</button
-          ><button type="button" id="cancel">Cancel</button>
+          <button class="primary">Save</button>
+          <button type="button" id="cancel">Cancel</button>
         </div>
       </form>
     </dialog>
     <dialog id="info">
       <h2>On this browser</h2>
       <p>
-        Records stay in local storage on this browser. Anyone with access to it
-        can view them. Avoid sensitive information. Export a CSV for your
-        records. Remove individual entries with Remove. Clearing this site’s
-        data can also erase other portfolio saves.
+        Records stay in local storage on this browser. Anyone with access to it can view them.
+        Avoid sensitive information. Export a CSV for your records. Remove individual entries
+        with Remove. Clearing this site’s data can also erase other portfolio saves.
       </p>
       <form method="dialog"><button>Close</button></form>
     </dialog>

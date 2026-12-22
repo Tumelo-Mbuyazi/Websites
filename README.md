@@ -1,36 +1,41 @@
 # Tumelo Mbuyazi · Software development portfolio
 
-[Explore the portfolio](https://tumelo-mbuyazi.github.io/Websites/) · [Browser tests](https://github.com/Tumelo-Mbuyazi/Websites/actions/workflows/browser.yml)
+[Visit the portfolio](https://tumelo-mbuyazi.github.io/Websites/) · [Browser tests](https://github.com/Tumelo-Mbuyazi/Websites/actions/workflows/browser.yml) · [Development notes](docs/development.md)
 
-Seven web apps built with HTML, CSS, JavaScript and Supabase. The portfolio includes a browser fuel calculator and an order walkthrough alongside the JavaFX and Android source links. AI assistance was used for the redesign, backend integration, tests, QueueLens, StockRun, WaterDiary and Mahenyeni.
+My web projects include a South African general store, a local jobs marketplace, a meal planner and an adoption directory. The portfolio also includes a walkthrough of a FarmLink order and a working fuel calculator.
 
-| Live app | Try it | Code |
+## Featured projects
+
+| Project | Try it | Source |
 | --- | --- | --- |
-| [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | Browse a South African general store, save favourites and build a bag. The separate Supabase backend handles quotes, tracked stock and delivery. Orders are disabled in this public demo. | [Source](Mahenyeni/) · [Order transactions](Mahenyeni/supabase/05-orders.sql) |
-| [StockRun](https://tumelo-mbuyazi.github.io/Websites/StockRun/) | Try the sample shop. Set a R95 budget and see which whole packs fit. Export the supplier list. | [Pack allocation](StockRun/plan.js) |
-| [WaterDiary](https://tumelo-mbuyazi.github.io/Websites/WaterDiary/) | Log an interruption, add a municipal reference, mark it restored and copy the follow-up. | [Interval merging](WaterDiary/timeline.js) |
-| [QueueLens](https://tumelo-mbuyazi.github.io/Websites/QueueLens/) | Filter 360 synthetic IT tickets by queue and period. Compare consecutive periods, select a week, share the filtered report and export a CSV. | [SQL](database/portfolio.sql) · [Dashboard](QueueLens/report.js) |
-| [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Filter by budget, calculate hourly earnings after travel and materials, save a job or post a task from a demo account. In a different browser session, apply as another user. The poster can review messages in My dashboard. | [Job board](HustleFix/board.js) |
-| [Helping Paws](https://tumelo-mbuyazi.github.io/Websites/Helping%20Paws/) | Try the match quiz, compare shortlisted dogs, complete the home checklist, prepare a private enquiry draft and download it. No real shelter receives messages. | [Enquiries](Helping%20Paws/helping-paws.js) |
-| [Delicious Discoveries](https://tumelo-mbuyazi.github.io/Websites/Delicious-Discoveries/) | Scale portions, plan a week, print a shopping list and save favourites across sessions. | [Recipe browser](Delicious-Discoveries/recipes.js) |
+| [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | Browse products and save favourites. The public catalogue has checkout disabled. The full store supports quotes, stock reservations, deliveries and supplier records. | [Store](Mahenyeni/) · [Inventory](Mahenyeni/supabase/06-inventory.sql) |
+| [FarmLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Follow an order from a student placing it through a farmer preparing it for collection. | [Android project](https://github.com/Tumelo-Mbuyazi/FarmLink) |
+| [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Estimate pay after transport and materials. Signed-in users can post local jobs and manage applications. | [Job board](HustleFix/board.js) |
+| [Fuel Management](https://tumelo-mbuyazi.github.io/Websites/#work) | Try a fuel quote with your own litres, price and discount. | [JavaFX project](https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application) |
+| [Delicious Discoveries](https://tumelo-mbuyazi.github.io/Websites/Delicious-Discoveries/) | Plan a week’s meals and turn the ingredients into a shopping list. | [Meal planner](Delicious-Discoveries/planner.js) |
+| [Helping Paws](https://tumelo-mbuyazi.github.io/Websites/Helping%20Paws/) | Compare fictional dog profiles and save a private enquiry draft. | [Enquiries](Helping%20Paws/helping-paws.js) |
+
+## Tools
+
+| Tool | Example | Code and guide |
+| --- | --- | --- |
+| [StockRun](https://tumelo-mbuyazi.github.io/Websites/StockRun/) | Plan a R500 supplier trip, record a purchase and check the new stock and remaining cash. | [Buying rules](StockRun/) |
+| [WaterDiary](https://tumelo-mbuyazi.github.io/Websites/WaterDiary/) | Total the time without water, find missing reference numbers and download a follow-up letter. | [Timeline](WaterDiary/) |
+| [QueueLens](https://tumelo-mbuyazi.github.io/Websites/QueueLens/) | Compare IT response times, choose a week and export the tickets behind the chart. Uses 360 simulated tickets. | [Report](QueueLens/) · [SQL](database/portfolio.sql) |
 
 ## Project gallery
 
 [![Tumelo Mbuyazi portfolio](docs/screenshots/1366-home.jpg)](https://tumelo-mbuyazi.github.io/Websites/)
 
-| StockRun | WaterDiary |
+| Mahenyeni | HustleFix |
 | --- | --- |
-| ![Shop stock and supplier list](docs/screenshots/1366-StockRun.jpg) | ![Interruption timeline and follow-up draft](docs/screenshots/1366-WaterDiary.jpg) |
-| **Delicious Discoveries** | **HustleFix** |
-| ![Recipe search and original food photography](docs/screenshots/1366-Delicious-Discoveries.jpg) | ![Job and budget filters](docs/screenshots/1366-HustleFix.jpg) |
-| **Helping Paws** | **QueueLens** |
-| ![Dog adoption shortlist tools](docs/screenshots/1366-Helping-Paws.jpg) | ![Service desk dashboard](docs/screenshots/1366-QueueLens.jpg) |
-
-[Recipe collection on mobile](docs/screenshots/375-Delicious-Discoveries.jpg) · [Mobile stock count](docs/screenshots/375-StockRun.jpg) · [Mobile water timeline](docs/screenshots/375-WaterDiary.jpg)
-
-## Why these two projects?
-
-[Research, existing services and proposed field tests](docs/research.md) explain the choice of problems. StockRun and WaterDiary work offline after the first successful load and service worker installation. Both save on this browser only. CSV exports provide a readable copy. WaterDiary leaves submission to the resident.
+| [![Mahenyeni catalogue](docs/screenshots/1366-Mahenyeni.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | ![Job and budget filters](docs/screenshots/1366-HustleFix.jpg) |
+| **Delicious Discoveries** | **Helping Paws** |
+| ![Recipe collection](docs/screenshots/1366-Delicious-Discoveries.jpg) | ![Adoption shortlist](docs/screenshots/1366-Helping-Paws.jpg) |
+| **StockRun** | **WaterDiary** |
+| ![Stock and supplier list](docs/screenshots/1366-StockRun.jpg) | ![Interruption timeline and letter](docs/screenshots/1366-WaterDiary.jpg) |
+| **QueueLens** | **Mobile previews** |
+| ![IT response times](docs/screenshots/1366-QueueLens.jpg) | [Portfolio](docs/screenshots/375-home.jpg) · [Mahenyeni](docs/screenshots/375-Mahenyeni.jpg) · [Recipes](docs/screenshots/375-Delicious-Discoveries.jpg) · [StockRun](docs/screenshots/375-StockRun.jpg) · [WaterDiary](docs/screenshots/375-WaterDiary.jpg) · [QueueLens](docs/screenshots/375-QueueLens.jpg) |
 
 ## Code organisation
 
@@ -43,7 +48,7 @@ Each app has its own entry point and logic. The [recipe catalogue](Delicious-Dis
 
 ## Navigation and accessibility
 
-HustleFix and Helping Paws rotate featured photos every five seconds. Use the arrow controls to move manually or pause the slideshow. Reduced motion preferences turn autoplay off. The footers link to each project and its main actions. Saved job shortcuts and recipe shopping lists stay in the browser. The cooking guide and fuel calculator are local interactions.
+HustleFix and Helping Paws rotate featured photos every five seconds. Use the arrow controls to move manually or pause the slideshow. Reduced motion preferences turn autoplay off. The homepage opens with six featured projects. Select Tools to find StockRun, WaterDiary and QueueLens. Saved job shortcuts and recipe shopping lists stay in the browser. The cooking guide and fuel calculator are local interactions.
 
 ## How it works
 
@@ -51,9 +56,9 @@ GitHub Pages serves static assets from the gh-pages branch. Guest actions use lo
 
 Use a fictional username and a unique demo password. No email is collected and there is no password recovery. The [registration function](supabase/functions/register/index.ts) assigns internal identifiers under a reserved domain. Registration is limited to 40 attempts per project hour. This is a portfolio demo. Keep personal information out of posts, messages and drafts.
 
-The [database policies](database/portfolio.sql) restrict bookmarks and drafts to their owners. Applications are visible to applicants and the corresponding job owner. Closing a post removes its applications. The public analytics view reads a deterministic sample dataset. The homepage chart uses a snapshot of its weekly totals.
+The [database policies](database/portfolio.sql) restrict bookmarks and drafts to their owners. Applications are visible to applicants and the corresponding job owner. Closing a post removes its applications. QueueLens reads simulated tickets from PostgreSQL and includes an equivalent sample for local use.
 
-## Development
+## Local development
 
 Run these commands from the repository root with Python 3 in a virtual environment.
 

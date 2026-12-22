@@ -50,6 +50,17 @@ with sync_playwright() as pw:
         page.wait_for_selector('#trend',timeout=20000)
         page.select_option('#period','3')
         assert '7–9' in page.inner_text('#trend')
+        page.select_option('#timing','late')
+        page.click('[data-week="12"]')
+        assert page.input_value('#week')=='12'
+        assert page.locator('#ticketRows .late').count()>0
+        assert not page.locator('#ticketRows .met').count()
+        page.reload()
+        assert page.input_value('#week')=='12'
+        assert page.input_value('#timing')=='late'
+        page.click('#resetQ')
+        page.click('#next')
+        assert '11–20' in page.inner_text('#range')
         for app in ('StockRun','WaterDiary'):
             visit(app)
             page.click('#demo')
@@ -68,11 +79,28 @@ with sync_playwright() as pw:
                 page.fill('#budget','95')
                 page.press('#budget','Tab')
                 assert 'R66.00 to spend' in page.inner_text('#result')
+                page.click('#receive')
+                page.click('#buy')
+                assert page.input_value('#budget')=='29.00'
+                page.click("#receipts summary")
+                assert 'Laundry soap' in page.inner_text('#receipts')
+                page.click('#undo')
+                assert page.input_value('#budget')=='95.00'
+                page.fill('#search','soap')
+                assert page.locator('#records article').count()==1
+                page.fill('#search','')
                 page.click('[data-sell="0"]')
                 page.click('#undo')
                 assert '2 / 20' in page.inner_text('#records')
             else:
                 assert '5h 0m' in page.inner_text('#duration')
+                page.select_option('#status','open')
+                assert '2h 0m' in page.inner_text('#duration')
+                assert 'DEMO-1' not in page.inner_text('#draft')
+                with page.expect_download() as letter:
+                    page.click('#saveReport')
+                assert 'DEMO-2' in letter.value.path().read_text()
+                page.select_option('#status','all')
                 page.click('[data-finish]')
                 page.click('#add')
                 page.fill('[name=start]','2021-01-02T10:00')

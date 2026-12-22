@@ -1,17 +1,23 @@
-// Cache only this app and its two shared dependencies.
+// Cache only this app and its local dependencies.
 const prefix = "StockRun-shell-";
-const name = prefix + "1";
+const name = prefix + "3";
 const urls = [
   "./",
   "./index.html",
   "./mark.svg",
   "./app.js",
   "./plan.js",
-  "../shared/css/ledger.css",
+  "./shop.css",
+  "../assets/fonts/manrope.woff2",
   "../shared/js/ledger.js",
 ].map((path) => new URL(path, self.location.href).href);
 self.addEventListener("install", (e) =>
-  e.waitUntil(caches.open(name).then((cache) => cache.addAll(urls))),
+  e.waitUntil(
+    caches
+      .open(name)
+      .then((cache) => cache.addAll(urls))
+      .then(() => self.skipWaiting()),
+  ),
 );
 self.addEventListener("activate", (e) =>
   e.waitUntil(
@@ -19,9 +25,7 @@ self.addEventListener("activate", (e) =>
       .keys()
       .then((keys) =>
         Promise.all(
-          keys
-            .filter((k) => k.startsWith(prefix) && k !== name)
-            .map((k) => caches.delete(k)),
+          keys.filter((k) => k.startsWith(prefix) && k !== name).map((k) => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -30,8 +34,6 @@ self.addEventListener("activate", (e) =>
 self.addEventListener("fetch", (e) => {
   if (e.request.method === "GET" && urls.includes(e.request.url))
     e.respondWith(
-      fetch(e.request).catch(() =>
-        caches.open(name).then((cache) => cache.match(e.request)),
-      ),
+      fetch(e.request).catch(() => caches.open(name).then((cache) => cache.match(e.request))),
     );
 });

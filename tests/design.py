@@ -22,7 +22,7 @@ with sync_playwright() as pw:
                 page.wait_for_timeout(450)
                 page.screenshot(path='preview-'+str(width)+'-'+(path.strip('/') or 'home')+'.jpg',type='jpeg',quality=75)
         visit('')
-        page.wait_for_function("document.querySelector('.desk').naturalWidth>0")
+        page.wait_for_function("document.querySelector('.portrait').naturalWidth>0")
         page.get_by_text('Try a fuel quote',exact=True).click()
         assert '420.00' in page.inner_text('dialog[open] output')
         page.keyboard.press('Escape')

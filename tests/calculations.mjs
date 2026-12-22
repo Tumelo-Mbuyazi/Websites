@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { plan } from "../StockRun/plan.js";
-import { minutes } from "../WaterDiary/timeline.js";
+import { minutes, selectEntries } from "../WaterDiary/timeline.js";
 const products = [
   { stock: 0, target: 11, pack: 5, cost: 525 },
   { stock: 2, target: 5, pack: 3, cost: 100 },
@@ -28,3 +28,31 @@ assert.equal(
   5,
 );
 assert.equal(minutes([], 360000), 0);
+
+import { sampleTickets, validate, totals } from "../QueueLens/data.js";
+
+// An interruption that starts before the filter window contributes only its overlap.
+const day = 86400000;
+const events = [
+  { start: 2 * day, end: 4 * day, ref: "ABC" },
+  { start: 9 * day, end: null, ref: "" },
+];
+assert.equal(selectEntries(events, 7, "all", 10 * day).total, 2 * 24 * 60);
+assert.equal(selectEntries(events, 30, "missing", 10 * day).total, 24 * 60);
+assert.equal(selectEntries(events, 30, "done", 10 * day).total, 2 * 24 * 60);
+
+// The dashboard and ticket export must agree with the seeded database example.
+const tickets = sampleTickets();
+assert.equal(validate(tickets), true);
+assert.equal(validate(tickets.slice(1)), false);
+const summary = totals(tickets);
+assert.equal(summary.length, 48);
+assert.equal(
+  summary.reduce((n, r) => n + r.tickets, 0),
+  360,
+);
+assert.equal(
+  summary.reduce((n, r) => n + r.late, 0),
+  81,
+);
+console.log("Stock allocation, outage periods and support report checks passed.");

@@ -4,111 +4,145 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>QueueLens | IT support analytics</title>
-    <link rel="stylesheet" href="../shared/css/ui.css" />
+
     <link rel="stylesheet" href="metrics.css" />
     <script defer src="../shared/js/backend.js"></script>
-    <script defer src="report.js"></script>
+    <script type="module" src="report.js"></script>
     <link rel="icon" href="../assets/metrics.svg" />
-    <link rel="stylesheet" href="../shared/css/studio.css" />
+
     <script defer src="../shared/js/navigation.js"></script>
   </head>
   <body id="top" class="metrics">
-    <header class="mast">
-      <a class="signature" href="./"
-        ><img
-          width="42"
-          height="42"
-          src="../assets/metrics.svg"
-          alt=""
-        />QueueLens</a
-      >
-      <nav>
-        <a href="#output">Overview</a><a href="#breakdown">Queues</a
-        ><button id="method">Method</button
-        ><button id="export" disabled>Export CSV ↓</button>
-      </nav>
+    <header>
+      <div class="wrap">
+        <a href="./" class="signature">
+          <img alt="" width="34" height="34" src="../assets/metrics.svg" />
+          QueueLens
+        </a>
+        <nav>
+          <a href="#output">Overview</a>
+          <a href="#breakdown">Queues</a>
+          <a href="#tickets">Tickets</a>
+          <button id="method">Method</button>
+        </nav>
+        <a class="return" href="../">
+          Portfolio
+          <svg
+            aria-hidden="true"
+            width="0.8em"
+            height="0.8em"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M2 14 14 2M3 2h11v11" />
+          </svg>
+        </a>
+      </div>
     </header>
     <main>
-      <small>IT service desk / synthetic data</small>
-      <h1>Response performance</h1>
-      <p>Which support queues miss their first response targets most often?</p>
+      <div class="lead">
+        <div>
+          <span class="kicker">IT support &nbsp; / &nbsp; 360 simulated tickets</span>
+          <h1>First response times</h1>
+          <p>
+            Find slow replies by team, then inspect the tickets that missed their deadline.
+          </p>
+        </div>
+        <div class="actions">
+          <button id="shareQ">Copy report link</button>
+          <button class="accent" id="export" disabled>Export CSV ↓</button>
+        </div>
+      </div>
       <div class="filters">
-        <label
-          >Period<select id="period">
+        <label>
+          Period
+          <select id="period">
             <option value="12">All 12 weeks</option>
             <option value="6">Last 6 weeks</option>
             <option value="3">Last 3 weeks</option>
-          </select></label
-        >
-        <label
-          >Queue<select id="category">
+          </select>
+        </label>
+        <label>
+          Queue
+          <select id="category">
             <option value="">All queues</option>
             <option>Access</option>
             <option>Hardware</option>
             <option>Network</option>
             <option>Software</option>
-          </select></label
-        ><button id="resetQ">Reset</button
-        ><button id="shareQ" class="secondary">Copy report link</button>
+          </select>
+        </label>
+        <button id="resetQ">Reset</button>
+        <span role="status" id="state">Loading report…</span>
       </div>
-      <p role="status" id="state">Loading PostgreSQL report…</p>
       <div id="output"></div>
+      <section class="box" id="tickets" hidden>
+        <div class="deck">
+          <h2>Ticket details</h2>
+          <button id="exportTickets">Export tickets ↓</button>
+        </div>
+        <div class="filters">
+          <input
+            aria-label="Find a ticket"
+            placeholder="Ticket number or queue"
+            type="search"
+            id="ticketSearch"
+          />
+          <select id="timing" aria-label="Response status">
+            <option value="">All replies</option>
+            <option value="late">Late only</option>
+            <option value="on">On time only</option>
+          </select>
+          <select id="week" aria-label="Ticket week"></select>
+        </div>
+        <div id="ticketRows"></div>
+        <div class="pager">
+          <span id="range" role="status"></span>
+          <button id="prev">Previous</button>
+          <button id="next">Next</button>
+        </div>
+      </section>
       <details id="methodology">
         <summary>How these figures are calculated</summary>
         <p>
-          The sample contains 30 tickets per week. The first response target is
-          60 minutes for access, 90 for network and software, and 120 for
-          hardware. A response on the deadline counts as on time. The average
-          uses total minutes divided by tickets across the selected period.
+          The sample contains 30 tickets per week. The first response target is 60 minutes for
+          access, 90 for network and software, and 120 for hardware. A response on the
+          deadline counts as on time. The average uses total minutes divided by tickets across
+          the selected period.
         </p>
-        <a
-          href="https://github.com/Tumelo-Mbuyazi/Websites/blob/main/database/portfolio.sql"
-          >Inspect the SQL view ↗</a
-        >
+        <a href="https://github.com/Tumelo-Mbuyazi/Websites/blob/main/database/portfolio.sql">
+          Inspect the SQL view
+          <svg
+            aria-hidden="true"
+            width="0.8em"
+            height="0.8em"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+          >
+            <path d="M2 14 14 2M3 2h11v11" />
+          </svg>
+        </a>
       </details>
     </main>
-    <footer class="end" id="contact">
-      <div class="columns">
-        <div>
-          <a class="signature" href="./"
-            ><img
-              width="42"
-              height="42"
-              src="../assets/metrics.svg"
-              alt=""
-            />QueueLens</a
-          >
-          <p>
-            An interactive service desk report using 360 synthetic tickets.
-            Built with AI assistance.
-          </p>
-        </div>
-        <div>
-          <h3>Explore</h3>
-          <a href="#output">Overview</a><a href="#breakdown">Queue breakdown</a
-          ><button data-call="export">Download CSV</button
-          ><button data-call="method">Methodology</button>
-        </div>
-        <div>
-          <h3>Projects</h3>
-          <a href="../WaterDiary/">WaterDiary</a
-          ><a href="../StockRun/">StockRun</a
-          ><a href="../HustleFix/">HustleFix</a
-          ><a href="../Helping%20Paws/">Helping Paws</a
-          ><a href="../Delicious-Discoveries/">Delicious Discoveries</a
-          ><a href="../">Portfolio home</a>
-        </div>
-        <div>
-          <h3>Get in touch</h3>
-          <a href="mailto:tumelombuyazi96@gmail.com">Email Tumelo ↗</a
-          ><button data-copy>Copy email address</button
-          ><a href="https://github.com/Tumelo-Mbuyazi/Websites/issues/new"
-            >Report a problem ↗</a
-          ><button data-info>Privacy &amp; data</button>
-        </div>
-      </div>
-      <div class="credit">
-        <span>© 2026 Tumelo Mbuyazi</span><a href="#top">Back to top ↑</a>
+
+    <footer class="end">
+      <div class="wrap">
+        <a href="./" class="signature">
+          <img width="26" height="26" src="../assets/metrics.svg" alt="" />
+          QueueLens
+        </a>
+        <a href="#top">Back to top ↑</a>
+        <a href="#tickets">Tickets</a>
+        <button data-call="method">Methodology</button>
+        <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/QueueLens">Source</a>
+        <a href="../">Portfolio</a>
+        <a href="mailto:tumelombuyazi96@gmail.com">Email Tumelo</a>
+        <button data-copy>Copy email</button>
+        <button data-info>Privacy &amp; data</button>
       </div>
     </footer>
   </body>
