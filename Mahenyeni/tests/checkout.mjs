@@ -117,8 +117,12 @@ function openPage(owner) {
   };
   w.HTMLDialogElement.prototype.close = function () {
     this.open = false;
+    this.dispatchEvent(new w.Event('close'));
   };
-  w.fetch = (url, init) => request(url, init, owner);
+  w.fetch = (url, init) =>
+    url === 'paper.css'
+      ? Promise.resolve(new Response(read(url)))
+      : request(url, init, owner);
   for (const src of w.document.querySelectorAll('script[src]')) {
     const tag = w.document.createElement('script');
     tag.textContent = read(src.getAttribute('src'));
@@ -155,12 +159,47 @@ const details = await (await submit(guest, { op: 'track', ticket })).json();
 assert.equal(details.customer, undefined);
 assert.equal(details.ticket, undefined);
 
+// Render the actual standalone document, including the separate print action.
+// The private order code must stay out of every downloaded or printed copy.
+async function inspectPaper(select, button) {
+  select(button).click();
+  await until(() => select('#paperViewer iframe')?.srcdoc);
+  const frame = select('#paperViewer iframe');
+  const html = frame.srcdoc;
+  assert.ok(!html.includes(ticket));
+  const sheet = new JSDOM(html);
+  assert.equal(
+    sheet.window.document.querySelectorAll('script, input, form, link').length,
+    0,
+  );
+  assert.match(html, /@page/);
+  let prints = 0;
+  frame.contentWindow.focus = () => {};
+  frame.contentWindow.print = () => prints++;
+  frame.onload();
+  select('.paper-print').click();
+  assert.equal(prints, 1);
+  select('.paper-close').click();
+  assert.equal(select('#paperViewer'), null);
+  const text = sheet.window.document.body.textContent.replace(/\s+/g, ' ');
+  sheet.window.close();
+  return text;
+}
+const ref = details.number.slice(3);
+assert.ok(!get('[data-paper=invoice]') && !get('[data-paper=quote]'));
+assert.match(await inspectPaper(get, '[data-paper=record]'), /Pending/);
+
 // Quote on a second device, then accept and cancel on the first one.
 const admin = openPage(true);
 const dashboard = admin.get;
 await until(() => dashboard('#sections button'));
-admin.w.go('orders');
+admin.w.go('quotations');
+await until(() => dashboard('#pendingRequests'));
+assert.equal(dashboard('#saveRegister').disabled, true);
+assert.match(await inspectPaper(dashboard, '#samplePaper'), /Example only/);
+dashboard('#pendingRequests').click();
 await until(() => dashboard('[data-row]'));
+assert.equal(dashboard('#stage').value, 'requested');
 dashboard('[data-row]').click();
 assert.match(dashboard('.destination').textContent, /12 Sample Lane/);
 dashboard('[name=price0]').value = '120';
@@ -170,11 +209,44 @@ await until(() => dashboard('.order-row .order-stage')?.textContent === 'Quote r
 get('[data-op=track]').click();
 await until(() => get('[data-op=accept]'));
 assert.match(get('[data-op=accept]').textContent, /160.00/);
+assert.equal(get('[data-paper=invoice]'), null);
+const quoteText = await inspectPaper(get, '[data-paper=quote]');
+assert.ok(quoteText.includes('QT-' + ref));
+assert.match(quoteText, /Awaiting acceptance/);
+assert.doesNotMatch(quoteText, /Sample Lane|Test Customer|0820000000/);
+admin.w.go('quotations');
+await until(() => dashboard('[data-preview]'));
+assert.match(dashboard('#docTotal').textContent, /160.00/);
+assert.match(await inspectPaper(dashboard, '[data-preview]'), /12 Sample Lane/);
 get('[data-op=accept]').click();
 await until(() => get('.order-stage')?.textContent === 'Confirmed');
 const stock = async () =>
   (await db.query('select stock from mahenyeni.products where id=13')).rows[0].stock;
 assert.equal(await stock(), 3);
+// A previously opened register must use current order state when printing.
+assert.match(await inspectPaper(dashboard, '[data-preview]'), /Accepted/);
+const invoice = await inspectPaper(get, '[data-paper=invoice]');
+assert.ok(invoice.includes('INV-' + ref));
+assert.match(invoice, /Total \(ZAR\) R 160.00/);
+assert.doesNotMatch(invoice, /Sample Lane|Test Customer|0820000000/);
+assert.equal(await inspectPaper(get, '[data-paper=invoice]'), invoice);
+assert.equal(await stock(), 3);
+admin.w.go('invoices');
+await until(() => dashboard('[data-preview]'));
+assert.match(dashboard('#docTotal').textContent, /Issued value R 160.00/);
+const filter = (selector, value) => {
+  dashboard(selector).value = value;
+  dashboard(selector).dispatchEvent(new admin.w.Event('input'));
+};
+filter('#docSearch', 'absent');
+assert.equal(dashboard('[data-preview]'), null);
+filter('#docSearch', 'inv-' + ref.toLowerCase());
+assert.ok(dashboard('[data-preview]'));
+filter('#issuedFrom', '2050-01-01');
+filter('#issuedTo', '2001-01-01');
+assert.match(dashboard('#docTotal').textContent, /end date/);
+dashboard('#clearDocs').click();
+assert.equal(admin.w.saDay('2026-01-31T23:10:00Z'), '2026-02-01');
 w.myOrders();
 get('[data-open-order]').click();
 await until(() => get('[data-op=cancel]'));
@@ -182,6 +254,26 @@ get('[data-op=cancel]').click();
 await until(() => get('.order-stage')?.textContent === 'Cancelled');
 assert.equal(await stock(), 4);
 assert.equal((await submit(guest, { op: 'cancel', ticket })).status, 409);
+assert.match(await inspectPaper(get, '[data-paper=invoice]'), /Void/);
+assert.match(await inspectPaper(dashboard, '[data-preview]'), /Void/);
+dashboard('#reloadDocs').click();
+await until(() => dashboard('[data-preview]'));
+assert.match(dashboard('#docTotal').textContent, /Issued value R 0.00/);
+filter('#docStatus', 'Issued');
+assert.equal(dashboard('#saveRegister').disabled, true);
+filter('#docStatus', 'Void');
+let exported;
+admin.w.exportStock = (title, rows) => (exported = JSON.stringify(rows));
+dashboard('#saveRegister').click();
+assert.ok(exported.includes('INV-' + ref));
+assert.match(exported, /Void/);
+assert.doesNotMatch(exported, /Sample Lane|Test Customer|0820000000/);
+dashboard('[data-detail]').click();
+assert.ok(dashboard('[data-paper=record]'));
+assert.match(await inspectPaper(dashboard, '[data-paper=record]'), /Test Customer/);
+dashboard('#returnToList').click();
+await until(() => dashboard('#docSearch'));
+assert.equal(dashboard('#viewTitle').textContent, 'Invoices');
 admin.w.close();
 w.close();
 
@@ -221,6 +313,20 @@ assert.equal(
   (await submit(management, { op: 'void', number: direct.number }, true)).status,
   409,
 );
+// Direct purchases issue an invoice only, and dispatch preserves its identity.
+const latest = await (await submit(guest, { op: 'track', ticket: input.ticket })).json();
+const docs = openPage(false);
+await until(() => docs.get('#add'));
+const originalPaper = docs.w.orderPapers(direct);
+assert.equal(originalPaper.quote, undefined);
+assert.deepEqual(docs.w.orderPapers(latest).invoice, originalPaper.invoice);
+const saved = docs.w.paperHTML(latest, 'record', read('paper.css'));
+assert.match(saved, /Courier reference · ABC/);
+assert.match(saved, /Medium/);
+assert.match(saved, /311.25/);
+assert.ok(!saved.includes(input.ticket));
+docs.w.close();
+console.log('Documents, privacy, issue dates, totals, filters, print and voids passed.');
 const { testInventory } = await import('./inventory.mjs');
 await testInventory({ db, request, submit, guest, input, openPage, until });
 await db.exec('reset role; set role anon');

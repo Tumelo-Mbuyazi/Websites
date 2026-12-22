@@ -222,6 +222,7 @@ function showOrder(order, ticket, receipt = false) {
       <small>Anyone with this code can view and manage your order. Keep a copy before leaving.</small>
     </div>
     ${orderSummary(order)}
+    ${documentActions(order)}
     ${orderHistory(order)}
     <div role="alert"></div>
     ${status === 'quoted' ? `<button class="primary" data-op="accept">Accept quote · ${orderMoney(order.total)}</button>` : ''}
@@ -232,6 +233,7 @@ function showOrder(order, ticket, receipt = false) {
     </div>
   </div>`,
   );
+  bindPapers(modal, order, false, () => sendOrder('track', { ticket }));
   $('copyCode').onclick = async function () {
     this.previousElementSibling.select();
     try {

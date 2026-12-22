@@ -243,6 +243,7 @@ function leaveDashboard(reason) {
   el('editor').close();
   el('manager').close();
   el('stockModal').close();
+  el('paperViewer')?.remove();
   el('form').reset();
   el('items').replaceChildren();
   el('management').replaceChildren();

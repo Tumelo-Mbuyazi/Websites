@@ -1,4 +1,4 @@
-Mahenyeni | Phase 4 • Products, inventory, brands and suppliers
+Mahenyeni | Phase 5 • Orders, quotations and invoices
 
 Portable source edition
 -----------------------
@@ -85,6 +85,35 @@ uploaded files stay in storage. A standalone catalogue demo is independent.
 The connected shop uses the current database catalogue. If it cannot be
 loaded, the store will not replace it with starter products.
 
+Order documents
+---------------
+Under Sales, use Orders for fulfilment and new requests. Quotations lists
+published quotes. Choose Prepare quotes to see requests awaiting prices.
+Invoices lists confirmed sales, including quotations the customer accepted.
+A fully priced order with a known delivery fee gets an invoice immediately.
+
+Search by customer name, phone, order number or document number. Choose a
+status or date range to narrow the results. Issue dates use South African
+time and include both selected days. CSV export includes every matching
+document, its original amount and status, without customer contact details.
+The invoice summary excludes voids. The quotation summary adds only quotes
+still awaiting acceptance. Neither summary measures money collected.
+
+Choose Preview to see the document. On an empty register, Preview an example
+shows a labelled illustration without placing an order. Use Print / Save PDF
+and select Save as PDF in the browser's print window, or save an HTML copy
+that works offline. Treat owner copies as private because they can contain
+delivery details. Always open a fresh preview before sharing a copy.
+
+In My orders, customers can open the order record and any documents already
+issued. Their copies omit the delivery address and personal contact details.
+The private code is never part of the document. Opening a preview checks
+the current order again. Downloaded copies do not update after cancellation.
+
+Payment is arranged separately. These are ordinary commercial documents.
+Only issue VAT tax invoices after the business confirms its tax details and
+the required invoice format has been implemented and checked.
+
 Orders
 ------
 Add a product to the shopping bag and choose Checkout. Confirm the address
@@ -152,6 +181,8 @@ public/style.css contains shared layout, colour and responsive rules.
 public/catalogue.js supplies image paths, starter products and stock helpers.
 
 public/login.html, login.css and login.js implement the owner sign-in forms.
+public/register.js filters invoices and quotations for the owner.
+public/documents.js and paper.css prepare standalone printable documents.
 public/admin.html defines the dashboard and its product form.
 public/admin.css styles the product list and form.
 public/inventory.js and inventory.css implement stock and supplier controls.

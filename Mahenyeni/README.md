@@ -4,6 +4,20 @@
 
 A South African online shop for homeware, clothing, hair, gadgets, beauty products and more. Customers can check out as guests, request a quote when prices are missing, and return to track their orders.
 
+## Phase 5 · Order documents
+
+| Document | When it becomes available | What happens on cancellation |
+| --- | --- | --- |
+| Order record | As soon as an order or request is submitted | The history shows the cancellation |
+| Quotation | When the owner publishes the final prices | Marked cancelled |
+| Invoice | On direct confirmation or acceptance of a quote | Marked void and excluded from the issued total |
+
+The **Sales** menu contains **Orders**, **Quotations** and **Invoices**. Filter by issue date, status or customer and export the matching rows to CSV. Use **Preview** to print or save a PDF through the browser. **Save HTML** downloads an offline copy. An empty register has a labelled example.
+
+Customers use **My orders** to retrieve their copies. Guest documents omit names and addresses. Owner copies can include delivery details. Private order codes stay out of all documents.
+
+The database already stores the order lines, delivery charge and status history. Each quotation or invoice uses the original issue event and the order reference with a `QT-` or `INV-` prefix. Previews read the latest status and current shop contact settings. Reprints require no extra database writes or migrations. The records do not track payments or calculate VAT.
+
 ## Phase 4 · Products and inventory
 
 - Use **Products** for listings, variants, prices and visibility. Add brands and supplier contacts first, then assign them while editing the product.
@@ -36,6 +50,8 @@ For a fully connected development store, create a **separate** development Supab
 | `public/inventory.js`, `public/inventory.css` | Stock levels, history, brands, suppliers and product deletion |
 | `supabase/06-inventory.sql` | Private inventory tables, stock adjustments and order triggers |
 | `public/manage-orders.js` | Owner queue, quotes, cancellations and dispatch |
+| `public/register.js` | Owner quotation and invoice registers and CSV export |
+| `public/documents.js`, `public/paper.css` | Customer and owner copies, print layout and offline downloads |
 | `public/orders.js` | Shared order requests and display components |
 | `auth.mjs`, `server.mjs` | Session verification, input validation, access control and routing |
 | `supabase/` | PostgreSQL schema, starter products, permissions and Edge Function |

@@ -1,6 +1,6 @@
 // Read the order list only during the owner session. Search locally so the
 // query and customer details stay out of URLs and persistent browser storage.
-async function renderOrders(page) {
+async function renderOrders(page, initialStage = '') {
   page.innerHTML = '<div class="pane" role="status">Loading orders…</div>';
   const target = page.firstElementChild;
   try {
@@ -54,6 +54,7 @@ async function renderOrders(page) {
       });
     }
     el('orderSearch').oninput = filter;
+    el('stage').value = initialStage;
     el('stage').onchange = filter;
     filter();
   } catch (err) {
@@ -92,11 +93,12 @@ function manageOrder(page, order) {
   }[status];
   const canCancel = ['requested', 'quoted', 'confirmed', 'processing'].includes(status);
   page.innerHTML = `<div class="pane order-view">
-    <button class="minor" onclick="go('orders')">← All orders</button>
+    <button class="minor" id="returnToList">Back to ${sections[view][0].toLowerCase()}</button>
     <div class="order-heading"><h2>${esc(number)}</h2><span class="order-stage">${orderStates[status]}</span></div>
     <div class="order-detail">
       <section>
         ${orderSummary(order)}
+        ${documentActions(order)}
         <h3>Customer &amp; delivery</h3>
         ${addressBlock(order.customer)}
       </section>
@@ -114,6 +116,9 @@ function manageOrder(page, order) {
     </div>
   </div>`;
   window.scrollTo({ top: 0 });
+  const section = view;
+  el('returnToList').onclick = () => go(section);
+  bindPapers(page, order, true);
   const form = el('orderForm');
   const quote = () => ({
     prices: items.map((i, idx) => i.price ?? form.elements['price' + idx].valueAsNumber),
@@ -123,7 +128,11 @@ function manageOrder(page, order) {
   if (status === 'requested') {
     form.oninput = () => {
       const { prices, delivery } = quote();
-      const total = prices.reduce((sum, p, i) => sum + p * items[i].qty, delivery);
+      const total =
+        prices.reduce(
+          (sum, p, i) => sum + Math.round(p * 100) * items[i].qty,
+          Math.round(delivery * 100),
+        ) / 100;
       el('quoteTotal').textContent = Number.isFinite(total)
         ? 'Quote total · ' + orderMoney(total)
         : '';
@@ -134,7 +143,7 @@ function manageOrder(page, order) {
   function changeOrder(button, op, fields = {}) {
     return orderAction(button, async () => {
       const result = await sendOrder(op, { number, ...fields }, true);
-      if (view === 'orders' && form.isConnected)
+      if (view === section && form.isConnected)
         await init(number + ' · ' + orderStates[result.status]);
     });
   }

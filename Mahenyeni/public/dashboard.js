@@ -11,6 +11,16 @@ const sections = {
     'Prepare quotes, update dispatch and follow deliveries.',
     'M6 4h12l2 5v12H4V9zM4 9h16M9 13a3 3 0 0 0 6 0',
   ],
+  quotations: [
+    'Quotations',
+    'Find published quotes and see which customers have accepted.',
+    'M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h4',
+  ],
+  invoices: [
+    'Invoices',
+    'Review confirmed sales, print invoices and export your records.',
+    'M5 3h14v18l-3-2-4 2-4-2-3 2zM9 8h6M9 12h6M9 16h3',
+  ],
   products: [
     'Products',
     'Manage listings, prices and options.',
@@ -80,11 +90,11 @@ function alertsFor(p) {
     .map((v) => ({ product: p, label: v.label, units: Number(v.stock) }));
 }
 
-function go(section) {
+function go(section, stage = '') {
   if (publishing) return;
   view = section;
   el('status').textContent = '';
-  renderDashboard();
+  renderDashboard(stage);
   window.scrollTo({ top: 0 });
 }
 
@@ -96,10 +106,11 @@ function filterProducts(status = 'All statuses', dept = '') {
   go('products');
 }
 
-function renderDashboard() {
+function renderDashboard(stage = '') {
   const products = Object.values(records);
   const alerts = products.flatMap(alertsFor).sort((a, b) => a.units - b.units);
   const groups = {
+    orders: 'Sales',
     products: 'Catalogue',
     inventory: 'Stock',
     offers: 'Marketing',
@@ -126,7 +137,8 @@ function renderDashboard() {
   if (view === 'inventory') return renderStock(page);
   if (view === 'brands' || view === 'suppliers')
     return renderPartners(page, view === 'brands' ? 'brand' : 'supplier');
-  if (view === 'orders') return renderOrders(page);
+  if (view === 'orders') return renderOrders(page, stage);
+  if (view === 'quotations' || view === 'invoices') return renderRegister(page, view);
 
   if (view === 'stock') {
     page.innerHTML = `<div class="pane">
