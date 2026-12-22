@@ -21,6 +21,7 @@ for (const file of [
   '04-store-management',
   '05-orders',
   '06-inventory',
+  '07-delivery',
 ]) {
   await db.exec(readFileSync('supabase/' + file + '.sql', 'utf8'));
 }
@@ -31,10 +32,11 @@ const env = {
   SUPABASE_PUBLISHABLE_KEY: 'example',
 };
 globalThis.fetch = async (url, init) => {
-  const { op, payload, pid, expected, item, wanted } = JSON.parse(init.body);
+  const { op, payload, pid, expected, item, wanted, settings } = JSON.parse(init.body);
   const name = url.split('/').at(-1);
   if (name === 'mahenyeni_admin_state') return Response.json('owner');
   const query = {
+    mahenyeni_configure: 'select public.mahenyeni_configure($1,$2) as result',
     mahenyeni_settings: 'select public.mahenyeni_settings() as result',
     mahenyeni_catalogue: 'select public.mahenyeni_catalogue($1) as result',
     mahenyeni_inventory: 'select public.mahenyeni_inventory($1,$2) as result',
@@ -46,11 +48,13 @@ globalThis.fetch = async (url, init) => {
     query,
     op
       ? [op, JSON.stringify(payload)]
-      : item
-        ? [pid, expected, JSON.stringify(item)]
-        : name === 'mahenyeni_catalogue'
-          ? [wanted]
-          : [],
+      : settings
+        ? [expected, JSON.stringify(settings)]
+        : item
+          ? [pid, expected, JSON.stringify(item)]
+          : name === 'mahenyeni_catalogue'
+            ? [wanted]
+            : [],
   );
   return Response.json(rows.rows[0].result);
 };
@@ -110,6 +114,7 @@ function openPage(owner) {
     runScripts: 'dangerously',
   });
   const w = dom.window;
+  w.structuredClone = structuredClone;
   w.scrollTo = () => {};
   w.confirm = () => true;
   w.HTMLDialogElement.prototype.showModal = function () {
@@ -327,6 +332,8 @@ assert.match(saved, /311.25/);
 assert.ok(!saved.includes(input.ticket));
 docs.w.close();
 console.log('Documents, privacy, issue dates, totals, filters, print and voids passed.');
+const { testDelivery } = await import('./delivery.mjs');
+await testDelivery({ db, submit, guest, management, openPage, until, customer });
 const { testInventory } = await import('./inventory.mjs');
 await testInventory({ db, request, submit, guest, input, openPage, until });
 await db.exec('reset role; set role anon');

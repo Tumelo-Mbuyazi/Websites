@@ -11,13 +11,13 @@ async function renderOrders(page, initialStage = '') {
       <div class="bar"><h2>All orders (${orders.length})</h2>
       <button class="minor" onclick="go('orders')">Refresh</button></div>
       <div class="order-filters">
-        <input type="search" aria-label="Search orders" placeholder="Order number, name or phone" id="orderSearch">
+        <input type="search" aria-label="Search orders" placeholder="Order, customer or courier" id="orderSearch">
         <select aria-label="Filter orders by stage" id="stage">
           <option value="">All stages</option>
           ${Object.entries(orderStates)
             .map(
               ([key, name]) =>
-                `<option value="${key}">${name} (${orders.filter((o) => o.status === key).length})</option>`,
+                `<option value="${key}">${key === 'shipped' ? 'Shipped / ready to collect' : key === 'delivered' ? 'Delivered / collected' : name} (${orders.filter((o) => o.status === key).length})</option>`,
             )
             .join('')}
         </select>
@@ -31,9 +31,13 @@ async function renderOrders(page, initialStage = '') {
       const matches = orders.filter(
         (o) =>
           (!stage || stage === o.status) &&
-          [o.number, o.customer.name, o.customer.phone].some((v) =>
-            v.toLowerCase().includes(query),
-          ),
+          [
+            o.number,
+            o.customer.name,
+            o.customer.phone,
+            serviceLabel(o.shipping),
+            o.tracking || '',
+          ].some((v) => v.toLowerCase().includes(query)),
       );
       el('orderRows').innerHTML =
         matches
@@ -41,8 +45,8 @@ async function renderOrders(page, initialStage = '') {
             (o, i) => `
         <button class="order-row" data-row="${i}">
           <span><b>${esc(o.number)}</b><small>${orderTime(o.created_at)}</small></span>
-          <span>${esc(o.customer.name)}</span>
-          <span class="order-stage">${orderStates[o.status]}</span>
+          <span>${esc(o.customer.name)}<small>${esc(serviceLabel(o.shipping))}</small></span>
+          <span class="order-stage">${orderStatus(o)}</span>
           <b>${orderMoney(o.total)}</b>
         </button>`,
           )
@@ -68,7 +72,7 @@ function quoteFields(order) {
     return `<label>${esc(label)}<input name="${name}" required type="number" inputmode="decimal" min="0" max="9999999" step="0.01" placeholder="0.00"></label>`;
   }
   return `<h3>Prepare a quote</h3>
-    <p>Enter the final unit price for each missing price. Existing prices include discounts. The customer must accept the quote to reserve stock.</p>
+    <p>${order.items.some((i) => i.price == null) ? 'Fill in the missing prices. ' : ''}The customer accepts this total before stock is reserved.</p>
     ${order.items
       .map((i, index) =>
         i.price == null
@@ -86,15 +90,16 @@ function quoteFields(order) {
 
 function manageOrder(page, order) {
   const { number, status, items } = order;
+  const collect = order.shipping?.kind === 'collection';
   const next = {
     confirmed: 'Start packing',
-    processing: 'Mark as shipped',
-    shipped: 'Mark as delivered',
+    processing: collect ? 'Ready for collection' : 'Mark as shipped',
+    shipped: collect ? 'Mark collected' : 'Mark as delivered',
   }[status];
   const canCancel = ['requested', 'quoted', 'confirmed', 'processing'].includes(status);
   page.innerHTML = `<div class="pane order-view">
     <button class="minor" id="returnToList">Back to ${sections[view][0].toLowerCase()}</button>
-    <div class="order-heading"><h2>${esc(number)}</h2><span class="order-stage">${orderStates[status]}</span></div>
+    <div class="order-heading"><h2>${esc(number)}</h2><span class="order-stage">${orderStatus(order)}</span></div>
     <div class="order-detail">
       <section>
         ${orderSummary(order)}
@@ -107,7 +112,7 @@ function manageOrder(page, order) {
         <form id="orderForm">
           ${status === 'requested' ? quoteFields(order) : ''}
           ${status === 'quoted' ? '<p>Waiting for the customer to accept in My orders. No automatic message is sent.</p>' : ''}
-          ${status === 'processing' ? '<label>Courier reference (optional)<input name="tracking" maxlength="100"></label>' : ''}
+          ${status === 'processing' && !collect ? '<label>Courier reference (optional)<input name="tracking" maxlength="100"></label>' : ''}
           ${next ? `<button class="solid">${next}</button>` : ''}
           ${canCancel ? '<button type="button" id="voidOrder" class="danger">Cancel order</button>' : ''}
           <div role="alert"></div>
@@ -128,13 +133,16 @@ function manageOrder(page, order) {
   if (status === 'requested') {
     form.oninput = () => {
       const { prices, delivery } = quote();
-      const total =
-        prices.reduce(
-          (sum, p, i) => sum + Math.round(p * 100) * items[i].qty,
-          Math.round(delivery * 100),
-        ) / 100;
+      const cents = prices.reduce(
+        (sum, p, i) => sum + Math.round(p * 100) * items[i].qty,
+        0,
+      );
+      const free = order.shipping?.freeFrom && cents / 100 >= order.shipping.freeFrom;
+      const total = (cents + (free ? 0 : Math.round(delivery * 100))) / 100;
       el('quoteTotal').textContent = Number.isFinite(total)
-        ? 'Quote total · ' + orderMoney(total)
+        ? 'Quote total · ' +
+          orderMoney(total) +
+          (free ? ' with free standard delivery' : '')
         : '';
     };
   }
@@ -144,7 +152,7 @@ function manageOrder(page, order) {
     return orderAction(button, async () => {
       const result = await sendOrder(op, { number, ...fields }, true);
       if (view === section && form.isConnected)
-        await init(number + ' · ' + orderStates[result.status]);
+        await init(number + ' · ' + orderStatus(result));
     });
   }
   form.onsubmit = (e) => {

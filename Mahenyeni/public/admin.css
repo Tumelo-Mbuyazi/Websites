@@ -237,3 +237,22 @@ label {
     gap: 8px;
   }
 }
+
+/* Keep optional fields available without crowding the main product form. */
+#editor details {
+  border-top: 1px solid #d9e4e0;
+  padding: 14px 0;
+  margin: 0;
+}
+#editor #extraPhotos {
+  margin-top: 20px;
+}
+#editor summary {
+  cursor: pointer;
+  color: var(--sea);
+  font-weight: 600;
+  font-size: 15px;
+}
+#editor details[open] summary {
+  margin-bottom: 12px;
+}

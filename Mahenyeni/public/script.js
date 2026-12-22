@@ -666,6 +666,7 @@ function bag() {
     `
     ${rows.join('')}
     ${summary}
+    ${ordering ? freeDeliveryNote(cartSubtotal()) : ''}
     ${ordering ? '<button class="primary" onclick="beginCheckout()">Checkout</button>' : ''}
     <button class="${ordering ? 'order-link' : 'primary'}" onclick="enquiry()">Prepare enquiry</button>
     ${ordersLink()}`,
@@ -679,7 +680,7 @@ function help() {
     <p>Select your products and options, then add them to your shopping bag.</p>
     ${
       ordering
-        ? `<p>Choose Checkout and review your address, items and delivery fee. If a price is missing, request a quote. Check My orders for the reply and accept it to confirm your order.</p>
+        ? `<p>Choose Checkout to review delivery options and your total. To ask for another courier, choose Request another courier. A missing price also starts a quote. Check My orders for the reply and accept it to confirm your order.</p>
     <p>Save your private order code to track delivery. Payment is arranged with Mahenyeni separately.</p>${ordersLink()}`
         : '<p>Choose Prepare enquiry to copy a message for the store. Checkout requires a connected shop.</p>'
     }
@@ -803,7 +804,21 @@ function deliveryHelp() {
   show(
     'Delivery & payment',
     `
-    <p>${esc(config.delivery || 'Enter your South African delivery address at checkout. If the fee is unknown, the store will include it in your quote.')}</p>
+    ${
+      ordering && config.shipping
+        ? `
+      ${freeDeliveryNote(null)}
+      ${checkoutServices()
+        .filter((m) => m.kind !== 'quote')
+        .map(
+          (m) =>
+            `<p><b>${esc(serviceLabel(m))}</b> · ${feeText(Number(m.fee))}<br>${esc(m.eta)}</p>`,
+        )
+        .join('')}
+      <p>These are store rates. Choose your province for the exact fee or request a quote for another courier.</p>`
+        : '<p>Confirm delivery arrangements with Mahenyeni when ordering.</p>'
+    }
+    ${config.delivery ? '<p>' + esc(config.delivery) + '</p>' : ''}
     <p>Confirm stock, the final total and payment details directly with Mahenyeni
     before paying. No online payment is taken.</p>
     <button class="primary" onclick="bag()">View shopping bag</button>`,

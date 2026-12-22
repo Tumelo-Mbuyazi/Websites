@@ -4,7 +4,15 @@
 
 A South African online shop for homeware, clothing, hair, gadgets, beauty products and more. Customers can check out as guests, request a quote when prices are missing, and return to track their orders.
 
-## Phase 5 · Order documents
+## Delivery and collection
+
+Customers compare shop prices for standard and express delivery, pickup points or store collection. Choose **Request another courier** for a custom quote. The owner books each shipment directly and can record its reference in **Orders**.
+
+Use **Delivery** to add, hide, edit or remove services. Each service has its own name, type, rate and optional estimate. **Edit charges** sets a free standard delivery threshold and optional extra fees by province. Only door delivery uses these extra fees. The threshold uses the discounted product subtotal and waives the full standard fee. The database checks rates before reserving stock. Existing orders keep their service details.
+
+The six main areas are **Overview**, **Orders**, **Products**, **Inventory**, **Delivery** and **Settings**. The overview loads counts for open work. Categories and brands are under Products. Stock alerts and suppliers are under Inventory. Discounts and banners are under Settings.
+
+## Order documents
 
 | Document | When it becomes available | What happens on cancellation |
 | --- | --- | --- |
@@ -12,7 +20,7 @@ A South African online shop for homeware, clothing, hair, gadgets, beauty produc
 | Quotation | When the owner publishes the final prices | Marked cancelled |
 | Invoice | On direct confirmation or acceptance of a quote | Marked void and excluded from the issued total |
 
-The **Sales** menu contains **Orders**, **Quotations** and **Invoices**. Filter by issue date, status or customer and export the matching rows to CSV. Use **Preview** to print or save a PDF through the browser. **Save HTML** downloads an offline copy. An empty register has a labelled example.
+Open **Orders** for **Quotations** and **Invoices**. Filter by issue date, status or customer and export the matching rows to CSV. Use **Preview** to print or save a PDF through the browser. **Save HTML** downloads an offline copy. An empty register has a labelled example.
 
 Customers use **My orders** to retrieve their copies. Guest documents omit names and addresses. Owner copies can include delivery details. Private order codes stay out of all documents.
 
@@ -23,11 +31,11 @@ The database already stores the order lines, delivery charge and status history.
 - Use **Products** for listings, variants, prices and visibility. Add brands and supplier contacts first, then assign them while editing the product.
 - In **Inventory**, set opening counts for each product or option. Record receipts and losses, correct counts, filter by stock level and export the matching lines as CSV. **Stock history** records manual edits, order reservations and returns.
 - Value at cost is the sum of counted units multiplied by the latest purchase cost for each product. All options share that cost. A missing count or cost excludes the line from this estimate.
-- Use **Hide from storefront** for a reversible change. To remove a listing permanently, choose **Delete** in Products, check its name, type `DELETE` and select **Delete permanently**. Open orders and quotes must be resolved first. The product, options and product-specific discounts are removed. Completed orders and the stock ledger keep their snapshots. Source images and uploaded files remain separate.
+- Use **Hide from storefront** for a reversible change. To remove a listing permanently, open **Products → Edit → Delete product**, check its name, type `DELETE` and select **Delete permanently**. Open orders and quotes must be resolved first. The product, options and product-specific discounts are removed. Completed orders and the stock ledger keep their snapshots. Source images and uploaded files remain separate.
 
 ## Order flow
 
-1. The customer adds products to the bag, checks quantities and enters a South African delivery address.
+1. The customer adds products to the bag, checks quantities and chooses a delivery service or collection. Only door delivery and custom quotes require a home or work address.
 2. The server verifies prices, discounts, options and stock. A priced basket with a known delivery fee can be confirmed immediately.
 3. If any amount is missing, the store receives a quote request. In **Orders**, the owner supplies missing prices and publishes the quote. The customer opens **My orders** to accept the amount.
 4. Confirmation deducts tracked stock once. Customers can cancel before packing. The owner can cancel until dispatch. Cancellation returns reserved stock.
@@ -39,7 +47,7 @@ The public order number is for correspondence. The separate private code authori
 
 From the Websites repository, run `cd Mahenyeni` first. Use Node.js 24 or newer. Run `node local.mjs` and open [the local store](http://127.0.0.1:8787/). Without Supabase, the catalogue and enquiry features work with local data. Checkout and owner access need a configured backend.
 
-For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 06 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
+For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 07 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
 
 ## Source layout
 
@@ -48,6 +56,8 @@ For a fully connected development store, create a **separate** development Supab
 | `public/` | HTML, CSS, browser JavaScript and product photography |
 | `public/checkout.js` | Guest checkout, receipts, saved order codes and tracking |
 | `public/inventory.js`, `public/inventory.css` | Stock levels, history, brands, suppliers and product deletion |
+| `public/delivery.js`, `public/manage-delivery.js` | Customer choices and owner rate editor |
+| `supabase/07-delivery.sql` | Delivery calculations, order snapshots and overview counts |
 | `supabase/06-inventory.sql` | Private inventory tables, stock adjustments and order triggers |
 | `public/manage-orders.js` | Owner queue, quotes, cancellations and dispatch |
 | `public/register.js` | Owner quotation and invoice registers and CSV export |
@@ -70,4 +80,4 @@ The tests run without an owner account or production data. The Worker build incl
 
 ## Before opening to shoppers
 
-Set prices in **Products** and confirm counts in **Inventory**. Set a flat delivery fee under **Store settings**, use zero for free delivery or leave it blank to quote individually. Agree on delivery coverage, payment arrangements, customer privacy and order retention with the owner. Complete the owner handover, configure abuse controls on checkout and login, and test the final domain with a separate test order. See [the owner and deployment guide](README.txt).
+Set prices in **Products** and confirm counts in **Inventory**. Verify courier coverage, rates and estimates in **Delivery**. Existing installations keep their flat fee or individual quotes until the first service is saved. Agree on delivery coverage, payment arrangements, customer privacy and order retention with the owner. Complete the owner handover, configure abuse controls on checkout and login, and test the final domain with a separate test order. See [the owner and deployment guide](README.txt).

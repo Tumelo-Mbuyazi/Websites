@@ -113,6 +113,11 @@ function checkSettings(s, before) {
     )
       return 'Check your discount target and percentage (1–95%).';
   }
+  // Once delivery is configured, an older dashboard must not reset it by omission.
+  if (s.shipping !== undefined || before.config?.shipping) {
+    const serviceError = checkShipping(s.shipping);
+    if (serviceError) return serviceError;
+  }
   if (!whole(s.threshold, 0, 9999) || !whole(s.interval, 3, 15))
     return 'Check the stock threshold and slide timing.';
   if (
@@ -211,6 +216,8 @@ export async function api(req, env, owner) {
     if (!Array.isArray(items)) return fail('Invalid catalogue response.', 503);
     const config = settings?.config;
     const categories = config?.categories || [];
+    if (!owner && config?.shipping)
+      config.shipping.methods = config.shipping.methods.filter((m) => m.active);
     if (!owner && config?.categories) {
       config.banners = config.banners.filter((b) => b.active);
       config.offers = config.offers.filter((o) => o.active);
@@ -417,30 +424,77 @@ const provinces = [
   'Western Cape',
 ];
 
-function customerDetails(input) {
+const deliveryTypes = ['standard', 'express', 'point', 'collection'];
+const serviceId = (id) => typeof id === 'string' && /^[a-z0-9-]{1,48}$/.test(id);
+
+function checkShipping(shipping) {
+  const money = (v) => typeof v === 'string' && /^\d{1,6}(\.\d{1,2})?$/.test(v);
+  const { methods, zones, freeFrom } = shipping || {};
+  if (!Array.isArray(methods) || methods.length > 20)
+    return 'Set up to 20 delivery options.';
+  if (freeFrom !== '' && (!money(freeFrom) || Number(freeFrom) <= 0))
+    return 'Enter a positive free delivery minimum or leave it blank.';
+  if (
+    !zones ||
+    typeof zones !== 'object' ||
+    Array.isArray(zones) ||
+    Object.entries(zones).some(
+      ([region, fee]) => !provinces.includes(region) || !money(fee),
+    )
+  )
+    return 'Check the extra fees by province.';
+  const ids = new Set();
+  const labels = new Set();
+  for (const m of methods) {
+    if (
+      !serviceId(m?.id) ||
+      m.id === 'quote' ||
+      ids.has(m.id) ||
+      !deliveryTypes.includes(m.kind) ||
+      typeof m.active !== 'boolean' ||
+      typeof m.name !== 'string' ||
+      !m.name.trim() ||
+      m.name.length > 50 ||
+      typeof m.eta !== 'string' ||
+      m.eta.length > 100 ||
+      !money(m.fee) ||
+      (m.kind === 'collection' && Number(m.fee) !== 0)
+    )
+      return 'Check the name, service and fee for each delivery option.';
+    ids.add(m.id);
+    const label = m.name.trim().toLowerCase() + '/' + m.kind;
+    if (labels.has(label)) return 'Give each service a unique name.';
+    labels.add(label);
+  }
+  return '';
+}
+
+// Discard any home address entered before the shopper switched to collection.
+function customerDetails(input, kind) {
   const customer = {};
   const limits = {
     name: 100,
     phone: 24,
     email: 160,
-    street: 160,
-    suburb: 100,
-    city: 80,
-    province: 30,
-    postal: 4,
+    ...(kind === 'collection'
+      ? {}
+      : kind === 'point'
+        ? { province: 30, point: 120 }
+        : { street: 160, suburb: 100, city: 80, province: 30, postal: 4 }),
+    ...(kind === 'quote' ? { note: 160 } : {}),
   };
   for (const [key, limit] of Object.entries(limits)) {
     const value = input?.[key] ?? '';
     if (typeof value !== 'string' || value.length > limit || /[\x00-\x1f]/.test(value))
       return null;
     customer[key] = value.trim();
-    if (key !== 'email' && !customer[key]) return null;
+    if (!['email', 'note'].includes(key) && !customer[key]) return null;
   }
   customer.phone = customer.phone.replace(/[ ()-]/g, '').replace(/^0/, '+27');
   if (
     !/^\+27[1-9]\d{8}$/.test(customer.phone) ||
-    !/^\d{4}$/.test(customer.postal) ||
-    !provinces.includes(customer.province) ||
+    ('postal' in limits && !/^\d{4}$/.test(customer.postal)) ||
+    ('province' in limits && !provinces.includes(customer.province)) ||
     (customer.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(customer.email))
   )
     return null;
@@ -494,7 +548,7 @@ async function orderRequest(req, env, admin) {
   }
   const op = data?.op;
   const allowed = admin
-    ? ['list', 'quote', 'advance', 'void']
+    ? ['list', 'summary', 'quote', 'advance', 'void']
     : ['checkout', 'track', 'cancel', 'accept'];
   if (!allowed.includes(op)) return fail('Unknown action.', 403);
   const payload = {};
@@ -507,13 +561,25 @@ async function orderRequest(req, env, admin) {
     )
       return fail('Enter the full private order code.');
     payload.ticket = data.ticket;
-  } else if (op !== 'list') {
+  } else if (!['list', 'summary'].includes(op)) {
     if (typeof data.number !== 'string' || !/^MH-[A-F0-9]{12}$/.test(data.number))
       return fail('Check the order number.');
     payload.number = data.number;
   }
   if (op === 'checkout') {
-    payload.customer = customerDetails(data.customer);
+    if (data.method !== undefined) {
+      if (
+        !serviceId(data.method) ||
+        ![...deliveryTypes, 'quote'].includes(data.kind) ||
+        !Number.isSafeInteger(data.revision) ||
+        data.revision < 0
+      )
+        return fail('Select a delivery option and review your order.');
+      payload.method = data.method;
+      payload.kind = data.kind;
+      payload.revision = data.revision;
+    }
+    payload.customer = customerDetails(data.customer, payload.kind);
     if (!payload.customer)
       return fail(
         'Check the contact details, South African phone number and delivery address.',

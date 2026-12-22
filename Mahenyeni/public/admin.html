@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="admin.css" />
     <link rel="stylesheet" href="dashboard.css" />
     <link rel="stylesheet" href="orders.css" />
+    <link rel="stylesheet" href="delivery.css" />
     <link rel="stylesheet" href="inventory.css" />
   </head>
   <body>
@@ -44,10 +45,6 @@
           <aside class="rail">
             <div class="rail-label">Manage store</div>
             <nav id="sections" aria-label="Owner dashboard"></nav>
-            <div class="rail-note">
-              <span class="dot"></span>
-              <span id="backend"></span>
-            </div>
           </aside>
           <div class="workarea">
             <div class="page-title">
@@ -58,6 +55,7 @@
               <button class="primary" id="create">+ Add product</button>
             </div>
 
+            <nav id="related" aria-label="Related tools" hidden></nav>
             <section id="summary">
               <div class="stats" id="stats"></div>
               <div id="insights"></div>
@@ -154,76 +152,45 @@
           </label>
         </div>
 
-        <!-- These figures are only visible to the owner. -->
-        <div class="pair">
-          <label>
-            Brand
-            <select name="brand"></select>
-          </label>
-          <label>
-            Supplier
-            <select name="supplier"></select>
-          </label>
-        </div>
-        <div class="pair">
-          <label>
-            Purchase cost per unit (R)
-            <input
-              name="unitCost"
-              type="number"
-              placeholder="Unknown"
-              min="0"
-              max="9999999.99"
-              step=".01"
-            />
-          </label>
-          <label>
-            Low stock level
-            <input
-              name="threshold"
-              type="number"
-              min="0"
-              max="999999"
-              placeholder="Store default"
-            />
-          </label>
-        </div>
-        <small>
-          Cost and warning level apply to all options. Manage names in Brands and Suppliers.
-        </small>
         <!-- Photos and placement on the homepage -->
         <label>
           Product photo · JPG, PNG or WebP up to 4 MB
           <input type="file" name="image" accept="image/jpeg,image/png,image/webp" />
         </label>
-        <label>
-          Additional photos · up to three
-          <input
-            type="file"
-            name="extra"
-            multiple
-            accept="image/jpeg,image/png,image/webp"
-          />
-        </label>
-        <label class="check">
-          <input type="checkbox" name="clearGallery" />
-          Clear existing additional photos
-          <span id="photoCount"></span>
-        </label>
-        <label>
-          Homepage collection
-          <select name="collection">
-            <option value="">Standard listing</option>
-            <option>Featured</option>
-            <option>New arrivals</option>
-            <option>Best sellers</option>
-            <option>Special offers</option>
-          </select>
-        </label>
+        <details id="extraPhotos">
+          <summary>Extra photos and homepage placement</summary>
+          <label>
+            Additional photos · up to three
+            <input
+              type="file"
+              name="extra"
+              multiple
+              accept="image/jpeg,image/png,image/webp"
+            />
+          </label>
+          <label class="check" id="clearPhotos">
+            <input type="checkbox" name="clearGallery" />
+            Clear existing additional photos
+            <span id="photoCount"></span>
+          </label>
+          <label>
+            Homepage collection
+            <select name="collection">
+              <option value="">Standard listing</option>
+              <option>Featured</option>
+              <option>New arrivals</option>
+              <option>Best sellers</option>
+              <option>Special offers</option>
+            </select>
+          </label>
+        </details>
 
         <!-- Each option can have its own price and quantity. -->
-        <section class="options">
-          <h3>Product options</h3>
+        <details id="optionGroup" class="options">
+          <summary>
+            Product options
+            <span id="optionCount"></span>
+          </summary>
           <small id="hint"></small>
           <small>
             Blank prices use the main price. Each option tracks its own stock. Leave units
@@ -231,8 +198,49 @@
           </small>
           <div id="variants"></div>
           <button type="button" class="link" onclick="optionRow()">+ Add option</button>
-        </section>
+        </details>
 
+        <details id="extraStock">
+          <summary>Brand, supplier and stock settings</summary>
+          <!-- These figures are only visible to the owner. -->
+          <div class="pair">
+            <label>
+              Brand
+              <select name="brand"></select>
+            </label>
+            <label>
+              Supplier
+              <select name="supplier"></select>
+            </label>
+          </div>
+          <div class="pair">
+            <label>
+              Purchase cost per unit (R)
+              <input
+                name="unitCost"
+                type="number"
+                placeholder="Unknown"
+                min="0"
+                max="9999999.99"
+                step=".01"
+              />
+            </label>
+            <label>
+              Low stock level
+              <input
+                name="threshold"
+                type="number"
+                min="0"
+                max="999999"
+                placeholder="Store default"
+              />
+            </label>
+          </div>
+          <small>
+            Cost and warning level apply to all options. Manage names in Brands and
+            Suppliers.
+          </small>
+        </details>
         <label class="check">
           <input type="checkbox" name="hidden" />
           Hide from storefront
@@ -280,10 +288,13 @@
       </form>
     </dialog>
     <script src="catalogue.js"></script>
+    <script src="delivery.js"></script>
     <script src="orders.js"></script>
     <script src="documents.js"></script>
     <script src="register.js"></script>
     <script src="manage-orders.js"></script>
+    <script src="manage-delivery.js"></script>
+    <script src="owner-summary.js"></script>
     <script src="dashboard.js"></script>
     <script src="inventory.js"></script>
     <script src="admin.js"></script>

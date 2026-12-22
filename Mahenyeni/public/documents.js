@@ -11,7 +11,7 @@ function orderPapers(order) {
       title: 'Order record',
       number: order.number,
       date: order.created_at,
-      state: orderStates[order.status],
+      state: orderStatus(order),
     },
   };
 
@@ -105,7 +105,7 @@ function paperHTML(order, key, css, owner = false, sample = false) {
         ? `<section class="client">
       <small>${key === 'record' ? 'Delivery details' : 'Prepared for'}</small>
       <strong>${esc(address.name)}</strong>
-      <p>${[address.street, address.suburb, address.city, address.province, address.postal].filter(Boolean).map(esc).join(', ')}</p>
+      <p>${[address.point, address.street, address.suburb, address.city, address.province, address.postal].filter(Boolean).map(esc).join(', ')}</p>
       ${key === 'record' ? '<p>' + [address.phone, address.email].filter(Boolean).map(esc).join(' · ') + '</p>' : ''}
     </section>`
         : ''
@@ -124,7 +124,7 @@ function paperHTML(order, key, css, owner = false, sample = false) {
     </table>
     <section class="amounts">
       <div><span>Subtotal</span> <b>${money(subtotal)}</b></div>
-      <div><span>Delivery</span> <b>${delivery === 0 ? 'Free' : money(delivery)}</b></div>
+      <div><span>${esc(serviceLabel(order.shipping))}</span> <b>${delivery === 0 ? 'Free' : money(delivery)}</b></div>
       <div><b>${cancelled ? 'Original total' : 'Total'} (ZAR)</b> <b>${money(total)}</b></div>
     </section>
     ${
@@ -132,7 +132,7 @@ function paperHTML(order, key, css, owner = false, sample = false) {
         ? `<section class="history"><h2>Order history</h2>
       ${order.history
         .map(
-          (item) => `<div><b>${orderStates[item.status]}</b>
+          (item) => `<div><b>${orderStatus(order, item.status)}</b>
         <time>${orderTime(item.at)}</time></div>`,
         )
         .join('')}

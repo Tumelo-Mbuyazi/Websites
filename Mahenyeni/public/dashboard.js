@@ -1,9 +1,8 @@
-// Dashboard navigation and inventory reports. The order system is separate,
-// so all totals here describe products and stock rather than completed sales.
+// Each view has one owner-facing title, description and icon.
 const sections = {
   summary: [
     'Overview',
-    'Your catalogue at a glance.',
+    'Orders and stock that need your attention.',
     'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   ],
   orders: [
@@ -57,9 +56,14 @@ const sections = {
     'Arrange homepage promotions in the order they should appear.',
     'M3 4h18v16H3zM3 16l6-6 6 6 3-3 3 3M15 8h1',
   ],
+  delivery: [
+    'Delivery',
+    'Choose what customers see at checkout.',
+    'M2 5h12v12H2zM14 9h5l3 4v4h-8M9 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0M20 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  ],
   settings: [
     'Store settings',
-    'Update customer details and store preferences.',
+    'Update contact details and store preferences.',
     'M3 6h5m4 0h9M3 12h11m4 0h3M3 18h5m4 0h9M8 4h4v4H8zM14 10h4v4h-4zM8 16h4v4H8z',
   ],
 };
@@ -109,22 +113,7 @@ function filterProducts(status = 'All statuses', dept = '') {
 function renderDashboard(stage = '') {
   const products = Object.values(records);
   const alerts = products.flatMap(alertsFor).sort((a, b) => a.units - b.units);
-  const groups = {
-    orders: 'Sales',
-    products: 'Catalogue',
-    inventory: 'Stock',
-    offers: 'Marketing',
-    settings: 'System',
-  };
-  el('sections').innerHTML = Object.entries(sections)
-    .map(
-      ([key, [name, , path]]) => `
-    ${groups[key] ? '<span class="menu-heading">' + groups[key] + '</span>' : ''}
-    <button onclick="go('${key}')" ${view === key ? 'aria-current="page"' : ''}>
-      ${navIcon(path)}${name}${key === 'stock' && alerts.length ? `<b>${alerts.length}</b>` : ''}
-    </button>`,
-    )
-    .join('');
+  ownerNavigation();
   el('viewTitle').textContent = sections[view][0];
   el('subtitle').textContent = sections[view][1];
   el('summary').hidden = view !== 'summary';
@@ -137,6 +126,7 @@ function renderDashboard(stage = '') {
   if (view === 'inventory') return renderStock(page);
   if (view === 'brands' || view === 'suppliers')
     return renderPartners(page, view === 'brands' ? 'brand' : 'supplier');
+  if (view === 'delivery') return renderDelivery(page);
   if (view === 'orders') return renderOrders(page, stage);
   if (view === 'quotations' || view === 'invoices') return renderRegister(page, view);
 
@@ -155,10 +145,16 @@ function renderDashboard(stage = '') {
         ['Business email', config.email],
         ['WhatsApp', config.whatsapp ? '+' + config.whatsapp : ''],
         ['Delivery information', config.delivery],
-        [
-          'Flat delivery fee',
-          config.deliveryFee === '' ? 'Quote per order' : orderMoney(config.deliveryFee),
-        ],
+        ...(config.shipping
+          ? []
+          : [
+              [
+                'Delivery fee',
+                config.deliveryFee === ''
+                  ? 'Quote per order'
+                  : orderMoney(config.deliveryFee),
+              ],
+            ]),
         ['Low stock warning', config.threshold + ' units'],
         ['Banner rotation', config.interval + ' seconds'],
       ]
@@ -184,59 +180,6 @@ function renderDashboard(stage = '') {
 
 function action(label, fn, cls = 'minor') {
   return `<button type="button" class="${cls}" onclick="${fn}">${label}</button>`;
-}
-
-function summaryView(products, alerts) {
-  const unavailable = products.filter(isHidden).length;
-  const metrics = [
-    ['All products', products.length, 'All statuses'],
-    ['Visible', products.length - unavailable, 'Visible'],
-    ['Missing price', products.filter((p) => !p.price).length, 'Missing price'],
-    ['Stock alerts', alerts.length, null],
-  ];
-  el('stats').innerHTML = metrics
-    .map(
-      ([title, total, filter]) => `
-    <button onclick="${filter ? `filterProducts('${filter}')` : "go('stock')"}">
-      <span>${title}</span><strong>${total}</strong>
-    </button>`,
-    )
-    .join('');
-
-  const counts = departments.map((name, i) => products.filter((p) => p.dept === i).length);
-  const max = Math.max(1, ...counts);
-  const untracked = products.filter((p) => p.stock === '').length;
-  el('insights').innerHTML = `
-    <div class="pane">
-      <div class="bar"><h2>Products by category</h2>${action('Manage', "go('categories')")}</div>
-      <div class="distribution">
-        ${counts
-          .map(
-            (total, i) => `
-          <button onclick="filterProducts('All statuses',${i})">
-            <span>${esc(departments[i])}</span><b>${total}</b>
-            <span class="track"><span style="width:${(100 * total) / max}%"></span></span>
-          </button>`,
-          )
-          .join('')}
-      </div>
-    </div>
-    <div class="sidepanes">
-      <div class="pane">
-        <div class="bar"><h2>Stock alerts</h2>${action('View all', "go('stock')")}</div>
-        ${alertRows(alerts.slice(0, 3))}
-        ${untracked ? action('Review untracked products (' + untracked + ')', "filterProducts('Untracked')") : ''}
-      </div>
-      <div class="pane promos">
-        <div class="bar"><h2>Homepage</h2>${action('Edit banners', "go('banners')")}</div>
-        <div class="mini-banners">${config.banners
-          .filter((b) => b.active)
-          .slice(0, 3)
-          .map((b) => `<img src="${esc(b.image)}" alt="${esc(b.title)}">`)
-          .join('')}</div>
-        <p>${config.banners.filter((b) => b.active).length} active · Every ${config.interval} seconds</p>
-      </div>
-    </div>`;
 }
 
 function alertRows(alerts) {
@@ -378,8 +321,13 @@ function manage(index = -1) {
       <label>WhatsApp number<input type="tel" name="whatsapp" value="${esc(source.whatsapp)}" placeholder="27…"></label>
       <small>Use the country code. Leave contact fields blank to hide them.</small>
       <label>Delivery information<textarea name="delivery" maxlength="360" rows="3">${esc(source.delivery)}</textarea></label>
-      <label>Flat delivery fee (R)<input name="deliveryFee" type="number" min="0" max="9999999" step="0.01" placeholder="Quote per order" value="${esc(source.deliveryFee)}"></label>
+      ${
+        config.shipping
+          ? ''
+          : `      <label>Flat delivery fee (R)<input name="deliveryFee" type="number" min="0" max="9999999" step="0.01" placeholder="Quote per order" value="${esc(source.deliveryFee)}"></label>
       <small>Leave blank to quote each delivery or use 0 for free delivery.</small>
+`
+      }
       <label>Low stock warning (units)<input type="number" name="threshold" min="0" max="9999" value="${source.threshold}" required></label>
       <label>Seconds between banners<input type="number" name="interval" min="3" max="15" value="${source.interval}" required></label>`;
   }
@@ -503,6 +451,7 @@ function bindManager() {
     const value = (name) => String(data.get(name) || '').trim();
     const { index, section } = editing;
     publish(async (draft) => {
+      if (section === 'delivery') return saveDelivery(draft, index, value, data);
       let entry;
       if (section === 'settings') {
         Object.assign(draft, {

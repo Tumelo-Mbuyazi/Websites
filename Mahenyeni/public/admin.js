@@ -55,7 +55,7 @@ function inventoryRow(product) {
       </div>
       <div class="cost">${price ? 'R ' + Number(price).toFixed(2) : 'On request'}${offer && price ? `<small>${offer.percent}% off · R ${salePrice(price, offer.percent)}</small>` : ''}</div>
       <div>${status}<small>${quantity}</small></div>
-      <div class="item-actions"><button onclick="edit(${id})">Edit</button><button class="danger-link" aria-label="Delete ${esc(name)}" onclick="deleteListing(${id})">Delete</button></div>
+      <div class="item-actions"><button onclick="edit(${id})">Edit</button></div>
     </div>`;
 }
 
@@ -135,6 +135,10 @@ function edit(id) {
   el('deleteProduct').hidden = !id;
   el('deleteProduct').onclick = () => deleteListing(id);
   fields.collection.value = p.collection || '';
+  el('extraStock').open = false;
+  el('extraPhotos').open = false;
+  el('clearPhotos').hidden = !p.gallery?.length;
+  el('optionGroup').open = !!p.variants?.length;
   el('variants').replaceChildren();
   (p.variants || []).forEach(optionRow);
   syncStock();
@@ -197,7 +201,6 @@ async function init(message = '') {
     await loadStore(true);
     if (!isOwner) throw Error();
     await loadInventoryInfo();
-    el('backend').textContent = inventoryBackend;
     departmentOptions();
     renderDashboard();
     el('panel').hidden = false;
@@ -211,7 +214,9 @@ async function init(message = '') {
 
 // With options, the server calculates total stock from the individual quantities.
 function syncStock() {
-  fields.stock.disabled = !!el('variants').children.length;
+  const count = el('variants').children.length;
+  el('optionCount').textContent = count ? '(' + count + ')' : '';
+  fields.stock.disabled = !!count;
   if (fields.stock.disabled) fields.stock.value = '';
   fields.stock.placeholder = fields.stock.disabled ? 'By option' : 'Untracked';
 }

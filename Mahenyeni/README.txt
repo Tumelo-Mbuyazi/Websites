@@ -1,4 +1,4 @@
-Mahenyeni | Phase 5 • Orders, quotations and invoices
+Mahenyeni | Delivery and owner dashboard
 
 Portable source edition
 -----------------------
@@ -17,8 +17,28 @@ When the session ends, sign back in before editing. Unsaved changes may be lost.
 
 Using the dashboard
 -------------------
-Overview shows real inventory counts. Select a count or a category bar to
-filter the product list. Use Orders to review totals and fulfilment. Payments are arranged separately.
+Overview shows unfilled orders, quote requests and stock alerts. Choose a
+count to open the matching list. Orders includes Quotations and Invoices.
+Products includes Categories and Brands. Inventory includes Stock alerts
+and Suppliers. Settings includes Discounts and Banners.
+
+Delivery
+Open Delivery and select Add option. Enter the name, service, estimated time
+and fee in rand. A standard and an express service can share a provider.
+Edit a row to change a price or clear Show at checkout to pause it.
+If no services are enabled, customers can still ask for a courier quote.
+Check all preview prices and delivery estimates with the owner before launch.
+
+Edit charges sets the minimum spend for free standard delivery. Leave it
+blank to switch off the offer. Optional extra fees by province apply to
+standard and express delivery. The qualifying subtotal uses product prices
+after discounts. Free standard delivery also covers the province fee.
+
+For pickup points, confirm the point and town before booking. Store collection
+is free and requires no home address. Arrange a time and location before
+marking an order ready for collection. Select Mark collected after handover.
+The shop records preferences. Book couriers separately and enter the
+reference on dispatch. No external messages or bookings are automatic.
 
 Categories
 Add, rename or hide a category. Hidden categories keep their stock records
@@ -66,7 +86,9 @@ If a second tab saves first, reload before editing the new version.
 
 Managing products
 -----------------
-Choose Add product or Edit. Enter a price in rand or leave it blank for enquiries.
+Choose Add product or Edit. Open the optional groups for sizes, colours,
+extra photos, homepage placement, purchase costs and suppliers.
+Enter a price in rand or leave it blank for enquiries.
 Leave quantity blank for untracked stock. Set it to zero for sold out.
 Use Hide from storefront to withdraw a listing. Filter by Hidden to restore it.
 For wigs, bundles or extensions select Hair & Wigs. Add texture, length, colour
@@ -76,7 +98,7 @@ unless you choose to clear them. Each photo may be up to 4 MB.
 
 Permanent deletion
 ------------------
-In Products choose Delete, review the name and remaining stock, type DELETE
+In Products open Edit and select Delete product. Check the name and type DELETE
 and select Delete permanently. This cannot be undone through the dashboard.
 An open order or quote blocks removal. Resolve it first or hide the listing.
 Deletion removes the listing, options and discounts specific to that item.
@@ -87,7 +109,7 @@ loaded, the store will not replace it with starter products.
 
 Order documents
 ---------------
-Under Sales, use Orders for fulfilment and new requests. Quotations lists
+Use Orders for fulfilment and new requests. Quotations lists
 published quotes. Choose Prepare quotes to see requests awaiting prices.
 Invoices lists confirmed sales, including quotations the customer accepted.
 A fully priced order with a known delivery fee gets an invoice immediately.
@@ -116,10 +138,10 @@ the required invoice format has been implemented and checked.
 
 Orders
 ------
-Add a product to the shopping bag and choose Checkout. Confirm the address
-and review the total. Blank product prices or a blank delivery fee trigger
-a quote request. Use Store settings to enter a flat delivery fee in rand,
-with 0 for free delivery. The customer can still prepare a manual enquiry.
+Add an item to the bag. Choose Checkout, compare services and review
+the total. Use Request another courier to ask for a custom delivery quote.
+A missing price also starts a quote request. Existing shops keep their
+original flat fee or quote setting until the first delivery option is saved.
 
 Open Orders in the dashboard, find the customer's order and select it.
 Enter missing final unit prices and any delivery fee. Publish the quote.
@@ -181,6 +203,8 @@ public/style.css contains shared layout, colour and responsive rules.
 public/catalogue.js supplies image paths, starter products and stock helpers.
 
 public/login.html, login.css and login.js implement the owner sign-in forms.
+public/manage-delivery.js handles delivery rates and collection options.
+public/owner-summary.js groups tools and displays open order counts.
 public/register.js filters invoices and quotations for the owner.
 public/documents.js and paper.css prepare standalone printable documents.
 public/admin.html defines the dashboard and its product form.
@@ -245,8 +269,8 @@ Separate development database
 -----------------------------
 Use a dedicated development project. Apply supabase/01-schema.sql,
 supabase/02-products.sql, supabase/03-owner-access.sql,
-supabase/04-store-management.sql, supabase/05-orders.sql and
-supabase/06-inventory.sql in order once.
+supabase/04-store-management.sql, supabase/05-orders.sql,
+supabase/06-inventory.sql and supabase/07-delivery.sql in order once.
 The SQL creates private inventory tables and one initially empty owner slot.
 It does not create users or grant permission to the first person who signs up.
 Copy .env.example to .env and add development values for SUPABASE_URL,

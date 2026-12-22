@@ -1,34 +1,4 @@
-/* Compact grouped navigation. Tablet and phone layouts use the wrapping menu. */
-.menu-heading {
-  padding: 13px 14px 5px;
-  font-size: 11px;
-  letter-spacing: 1.3px;
-  color: #ebca8f;
-  font-weight: bold;
-  text-transform: uppercase;
-}
-@media (min-width: 1101px) {
-  .rail {
-    padding-top: 17px;
-    max-height: calc(100svh - 32px);
-    overflow-y: auto;
-  }
-  .rail-label {
-    padding-bottom: 10px;
-  }
-  #sections {
-    gap: 3px;
-  }
-  #sections button {
-    padding-block: 10px;
-  }
-}
-@media (max-width: 1100px) {
-  .menu-heading {
-    display: none;
-  }
-}
-
+/* The main navigation is shared across all owner views. */
 /* Product management and explicit destructive actions */
 .item-actions,
 .stock-actions,

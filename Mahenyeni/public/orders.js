@@ -61,7 +61,7 @@ async function orderAction(button, run) {
   }
 }
 
-function orderSummary({ items, delivery, total }) {
+function orderSummary({ items, delivery, total, shipping }) {
   const subtotal = items.some((i) => i.price == null)
     ? null
     : items.reduce((s, i) => s + Math.round(i.price * 100) * i.qty, 0) / 100;
@@ -76,18 +76,22 @@ function orderSummary({ items, delivery, total }) {
       )
       .join('')}
     <div class="amount-row"><span>Subtotal</span><b>${orderMoney(subtotal)}</b></div>
-    <div class="amount-row"><span>Delivery</span><b>${delivery === 0 ? 'Free' : orderMoney(delivery)}</b></div>
+    <div class="amount-row"><span>${esc(serviceLabel(shipping))}${shipping?.eta ? '<small>' + esc(shipping.eta) + '</small>' : ''}</span><b>${feeText(delivery)}</b></div>
     <div class="amount-row balance"><b>Total</b><b>${orderMoney(total)}</b></div>
   </div>`;
 }
 
 function orderHistory(order) {
   return `<h3>Order history</h3><ol class="journey">
-    ${order.history.map((h) => `<li><b>${orderStates[h.status]}</b><time>${orderTime(h.at)}</time></li>`).join('')}
+    ${order.history.map((h) => `<li><b>${orderStatus(order, h.status)}</b><time>${orderTime(h.at)}</time></li>`).join('')}
   </ol>${order.tracking ? `<p>Courier reference <b>${esc(order.tracking)}</b></p>` : ''}`;
 }
 
 function addressBlock(c) {
-  return `<div class="destination"><b>${esc(c.name)}</b><br>${esc(c.phone)} ${c.email ? ' · ' + esc(c.email) : ''}<br>
-    ${[c.street, c.suburb, c.city, c.province, c.postal].map(esc).join(', ')}</div>`;
+  const address = [c.point, c.street, c.suburb, c.city, c.province, c.postal]
+    .filter(Boolean)
+    .map(esc)
+    .join(', ');
+  return `<div class="destination"><b>${esc(c.name)}</b><br>${esc(c.phone)} ${c.email ? ' · ' + esc(c.email) : ''}
+    ${address ? '<br>' + address : ''}${c.note ? '<br>Request · ' + esc(c.note) : ''}</div>`;
 }

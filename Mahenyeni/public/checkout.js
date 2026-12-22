@@ -5,17 +5,62 @@ function ordersLink() {
     : '';
 }
 
-const regions = [
-  'Eastern Cape',
-  'Free State',
-  'Gauteng',
-  'KwaZulu-Natal',
-  'Limpopo',
-  'Mpumalanga',
-  'Northern Cape',
-  'North West',
-  'Western Cape',
-];
+function deliveryChoices(selected, subtotal) {
+  const options = checkoutServices();
+  if (!options.length) return '';
+  const current = options.find((m) => m.id === selected) || options[0];
+  return `<fieldset class="delivery-options">
+      <legend>How would you like to receive your order?</legend>
+      ${freeDeliveryNote(subtotal)}
+      ${options
+        .map(
+          (m) => `<label class="delivery-option">
+        <input type="radio" name="method" value="${esc(m.id)}" ${m.id === current.id ? 'checked' : ''}>
+        <span>${esc(serviceLabel(m))}${m.eta ? `<small>${esc(m.eta)}</small>` : ''}</span>
+        <strong data-fee="${esc(m.id)}"></strong>
+      </label>`,
+        )
+        .join('')}
+    </fieldset>`;
+}
+
+// Disable irrelevant fields so switching to collection also clears the
+// address from the submitted form. Switching back keeps typed values.
+function bindDelivery(form, subtotal) {
+  const options = checkoutServices();
+  function updateChoice() {
+    const selected = options.find((m) => m.id === form.elements.method?.value);
+    const kind = selected?.kind;
+    for (const block of form.querySelectorAll('[data-for]')) {
+      const show = block.dataset.for.split(' ').includes(kind || 'standard');
+      block.hidden = !show;
+      block.querySelectorAll('input,select').forEach((input) => (input.disabled = !show));
+    }
+    const region = form.elements.province.value;
+    for (const service of options) {
+      const fee = deliveryPrice(service, region, subtotal);
+      const variable =
+        !region &&
+        ['standard', 'express'].includes(service.kind) &&
+        Object.values(config.shipping.zones).some((v) => Number(v) > 0) &&
+        !(
+          service.kind === 'standard' &&
+          config.shipping.freeFrom &&
+          subtotal != null &&
+          subtotal >= Number(config.shipping.freeFrom)
+        );
+      form.querySelector(`[data-fee="${service.id}"]`).textContent =
+        fee === null ? 'Quote' : (variable ? 'From ' : '') + feeText(fee);
+    }
+  }
+  form.addEventListener('change', updateChoice);
+  updateChoice();
+}
+
+function cartSubtotal() {
+  if (lines.some((l) => cost(l) === '')) return null;
+  return lines.reduce((sum, l) => sum + Math.round(Number(cost(l)) * 100) * l.qty, 0) / 100;
+}
 
 function beginCheckout(details = {}) {
   if (!lines.length || !ordering) return bag();
@@ -25,6 +70,7 @@ function beginCheckout(details = {}) {
       maxlength="${max}" value="${esc(details[name] || '')}" ${extra} ${type === 'email' ? '' : 'required'}></label>`;
   }
 
+  const subtotal = cartSubtotal();
   show(
     'Checkout',
     `<form id="contactForm" class="order-view">
@@ -34,16 +80,30 @@ function beginCheckout(details = {}) {
       ${field('phone', 'South African phone', 'tel', 24, 'tel', 'placeholder="082 123 4567"')}
       <div class="wide">${field('email', 'Email (optional)', 'email', 160, 'email')}</div>
     </div>
-    <h3>Delivery address</h3>
-    <div class="address-fields">
-      <div class="wide">${field('street', 'Street, unit or delivery location', 'address-line1', 160)}</div>
-      ${field('suburb', 'Suburb or village', 'address-line2', 100)}
-      ${field('city', 'Town or city', 'address-level2', 80)}
+    ${deliveryChoices(details.method, subtotal)}
+    <div data-for="standard express point quote">
       <label>Province<select required autocomplete="address-level1" name="province">
         <option value="">Select province</option>
         ${regions.map((p) => `<option ${details.province === p ? 'selected' : ''}>${p}</option>`).join('')}
       </select></label>
-      ${field('postal', 'Postal code', 'postal-code', 4, 'text', 'pattern="[0-9]{4}" inputmode="numeric"')}
+    </div>
+    <div data-for="point">
+      ${field('point', 'Pickup point name or code and town', 'off', 120)}
+      <small>Mahenyeni will confirm the pickup point with you.</small>
+    </div>
+    <div data-for="quote">
+      <label>Preferred courier or special request (optional)
+        <input name="note" maxlength="160" value="${esc(details.note || '')}">
+      </label>
+    </div>
+    <div data-for="standard express quote">
+      <h3>Delivery address</h3>
+      <div class="address-fields">
+        <div class="wide">${field('street', 'Street, unit or delivery location', 'address-line1', 160)}</div>
+        ${field('suburb', 'Suburb or village', 'address-line2', 100)}
+        ${field('city', 'Town or city', 'address-level2', 80)}
+        ${field('postal', 'Postal code', 'postal-code', 4, 'text', 'pattern="[0-9]{4}" inputmode="numeric"')}
+      </div>
     </div>
     <p class="order-note">Mahenyeni uses these details to contact you and arrange delivery. No payment is taken online.</p>
     <div role="alert"></div>
@@ -51,6 +111,7 @@ function beginCheckout(details = {}) {
     <button type="button" class="order-link" onclick="bag()">Back to bag</button>
   </form>`,
   );
+  bindDelivery($('contactForm'), subtotal);
   $('contactForm').onsubmit = (e) => {
     e.preventDefault();
     const customer = Object.fromEntries(new FormData(e.target));
@@ -61,12 +122,14 @@ function beginCheckout(details = {}) {
       e.target.elements.phone.focus();
       return;
     }
-    reviewOrder(customer);
+    const service = checkoutServices().find((m) => m.id === customer.method);
+    delete customer.method;
+    reviewOrder(customer, service);
   };
 }
 
 let pendingOrder;
-function reviewOrder(customer) {
+function reviewOrder(customer, service) {
   const items = lines.map((line) => ({
     id: line.id,
     label: line.label,
@@ -74,19 +137,21 @@ function reviewOrder(customer) {
     name: records[line.id].name,
     price: cost(line) === '' ? null : Number(cost(line)),
   }));
-  const delivery = config.deliveryFee === '' ? null : Number(config.deliveryFee);
-  const needsQuote = delivery == null || items.some((i) => i.price == null);
+  const subtotal = cartSubtotal();
+  const delivery = deliveryPrice(service, customer.province, subtotal);
+  const needsQuote = delivery == null || subtotal == null;
   const total = needsQuote
     ? null
-    : delivery + items.reduce((sum, i) => sum + i.price * i.qty, 0);
-  const cartKey = JSON.stringify([items, delivery]);
+    : (Math.round(delivery * 100) + Math.round(subtotal * 100)) / 100;
+  const choice = service ? { method: service.id, kind: service.kind, revision } : {};
+  const cartKey = JSON.stringify([items, delivery, choice]);
 
   show(
     'Review order',
     `<div class="order-view">
     <div class="order-step">2 of 2 &nbsp; / &nbsp; Review &amp; submit</div>
-    ${orderSummary({ items, delivery, total })}
-    <div class="amount-row"><h3>Deliver to</h3><button class="order-link" id="editDelivery">Edit</button></div>
+    ${orderSummary({ items, delivery, total, shipping: service })}
+    <div class="amount-row"><h3>${service?.kind === 'collection' ? 'Collecting customer' : 'Deliver to'}</h3><button class="order-link" id="editDelivery">Edit</button></div>
     ${addressBlock(customer)}
     ${config.delivery ? '<p>' + esc(config.delivery) + '</p>' : ''}
     <p class="order-note">${
@@ -100,7 +165,7 @@ function reviewOrder(customer) {
     <button class="order-link" onclick="bag()">Edit bag</button>
   </div>`,
   );
-  $('editDelivery').onclick = () => beginCheckout(customer);
+  $('editDelivery').onclick = () => beginCheckout({ ...customer, method: service?.id });
   $('placeOrder').onclick = (e) =>
     orderAction(e.currentTarget, async () => {
       // Reuse the private key on a retry after a lost response, even after reload.
@@ -115,7 +180,13 @@ function reviewOrder(customer) {
       try {
         sessionStorage.setItem('mah.pending', JSON.stringify(pendingOrder));
       } catch {}
-      const order = await sendOrder('checkout', { ticket, customer, items, delivery });
+      const order = await sendOrder('checkout', {
+        ticket,
+        customer,
+        items,
+        delivery,
+        ...choice,
+      });
       pendingOrder = null;
       try {
         sessionStorage.removeItem('mah.pending');
@@ -211,10 +282,15 @@ function showOrder(order, ticket, receipt = false) {
     delivered: 'Your order has been marked as delivered.',
     cancelled: 'This order has been cancelled.',
   };
+  if (order.shipping?.kind === 'collection') {
+    messages.shipped =
+      'Ready for collection. Confirm the time and location with Mahenyeni before travelling.';
+    messages.delivered = 'Your order has been collected.';
+  }
   show(
     receipt ? 'Thank you' : 'Order details',
     `<div class="order-view">
-    <div class="order-heading"><b>${esc(number)}</b><span class="order-stage">${orderStates[status]}</span></div>
+    <div class="order-heading"><b>${esc(number)}</b><span class="order-stage">${orderStatus(order)}</span></div>
     <p>${messages[status]}</p>
     <div class="private-code">
       <b>Save your private order code</b>
