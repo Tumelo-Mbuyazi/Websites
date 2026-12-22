@@ -61,6 +61,27 @@ with sync_playwright() as pw:
         page.click('#resetQ')
         page.click('#next')
         assert '11–20' in page.inner_text('#range')
+        # A timely first reply does not mean the promised update was sent.
+        page.select_option('#timing','on')
+        page.select_option('#followup','overdue')
+        page.fill('#ticketSearch','Outlook')
+        assert 'outlook' not in page.url.lower()
+        page.click('[data-ticket="1"]')
+        assert '15 min overdue' in page.inner_text('#dueStatus')
+        assert '14:30' in page.inner_text('#message')
+        assert page.inner_text('#tried')
+        page.keyboard.press('Escape')
+        page.reload()
+        page.wait_for_selector('#ticketRows .overdue')
+        assert page.input_value('#followup') == 'overdue'
+        assert page.input_value('#ticketSearch') == ''
+        assert not page.locator('#ticketRows .late').count()
+        page.goto(base+'QueueLens/?week=12&ticket=359#tickets')
+        page.wait_for_selector('#handover[open]')
+        assert '#359' in page.inner_text('#caseMeta')
+        page.keyboard.press('Escape')
+        assert '21–30' in page.inner_text('#range')
+        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
         for app in ('StockRun','WaterDiary'):
             visit(app)
             page.click('#demo')

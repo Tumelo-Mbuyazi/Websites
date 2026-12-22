@@ -56,3 +56,25 @@ assert.equal(
   81,
 );
 console.log("Stock allocation, outage periods and support report checks passed.");
+
+// Response-time performance must stay independent of promised updates.
+import { clock, followUp, handover, snapshot } from "../QueueLens/handover.js";
+assert.equal(clock(snapshot), "14:45");
+assert.equal(followUp(null).status, "unset");
+assert.equal(followUp(snapshot - 1).status, "overdue");
+assert.equal(followUp(snapshot).label, "Due now");
+assert.equal(followUp(snapshot + 30).status, "soon");
+assert.equal(followUp(snapshot + 31).status, "later");
+assert.ok(tickets[0].minutes < tickets[0].target);
+assert.equal(handover(tickets[0]).status, "overdue");
+for (const ticket of tickets) {
+  const h = handover(ticket);
+  assert.ok(h.owner && h.tried && h.message && h.next && h.subject);
+  if (h.time) {
+    assert.ok(h.lastAt < h.time && h.message.includes(h.time));
+  } else {
+    assert.equal(h.status, "unset");
+    assert.doesNotMatch(h.message, /\d\d:\d\d/);
+  }
+}
+console.log("Handover and follow-up checks passed.");

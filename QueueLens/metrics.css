@@ -466,3 +466,231 @@ dialog::backdrop {
     font-size: 9px;
   }
 }
+
+/* A reply target and a promised follow-up are independent commitments. */
+.lead p a, .issue button, #copyQueue {
+  color: var(--blue);
+}
+.lead p a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#tickets .hint {
+  font-size: 14px;
+}
+#copyQueue {
+  margin-left: auto;
+}
+#ticketRows table {
+  margin-top: 0;
+}
+#ticketRows td {
+  padding-block: 9px;
+}
+#ticketRows tr:hover td {
+  background: #f9faff;
+}
+.issue button {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  text-align: left;
+  white-space: normal;
+  padding: 7px 3px;
+  background: none;
+  border: 0;
+  font-weight: 600;
+  font-size: 15px;
+}
+.issue button span {
+  min-width: 38px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.due strong {
+  margin-right: 9px;
+  font-weight: 600;
+}
+.flag {
+  display: inline-block;
+  min-width: 115px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 9px;
+  border-radius: 5px;
+}
+.overdue { background: #ffebe7; color: #9e2e19; }
+.soon { background: #fff1cf; color: #7b4a00; }
+.later { background: #e4f4ec; color: #135d43; }
+.unset { background: #eef1f6; color: #516079; }
+#handover {
+  width: min(94vw, 574px);
+  padding: 24px 28px;
+  max-height: 95vh;
+  max-height: 95dvh;
+  color: #172337;
+  box-shadow: 0 22px 84px #0c15264d;
+  font-variant-numeric: tabular-nums;
+}
+body:has(#handover[open]) {
+  overflow: hidden;
+}
+#handover h2 {
+  font-size: clamp(21px, 3vw, 27px);
+  line-height: 1.15;
+  margin: 9px 0 5px;
+}
+#handover h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+#handover h3 span, #handover small, #caseOwner {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+#handover h3 span {
+  display: inline-block;
+  margin-left: 6px;
+}
+#handover p {
+  margin: 0;
+  line-height: 1.42;
+}
+#handover section {
+  margin-top: 18px;
+}
+#handover .deck {
+  gap: 8px;
+}
+#handover form button {
+  padding: 6px 10px;
+}
+#promise {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  justify-content: space-between;
+  border-left: 4px solid;
+  padding: 13px 16px;
+  border-radius: 6px;
+}
+#promise strong {
+  font-size: 23px;
+  line-height: 1.1;
+}
+#promise b {
+  font-size: 15px;
+  font-weight: 600;
+}
+#handover #message {
+  color: #27395a;
+  padding-left: 13px;
+  border-left: 2px solid #b8c5fc;
+}
+.case-actions {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-top: 20px;
+}
+@media (max-width: 900px) {
+  #tickets .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #ticketSearch {
+    grid-column: 1 / -1;
+    width: 100%;
+    margin: 0;
+  }
+  #tickets select, #copyQueue {
+    min-width: 0;
+    width: 100%;
+    font-size: 14px;
+    padding-inline: 7px;
+  }
+  #ticketRows table, #ticketRows tbody {
+    display: block;
+  }
+  #ticketRows thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  #ticketRows tr {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid var(--line);
+    padding: 11px 0;
+    gap: 8px 4px;
+    align-items: center;
+  }
+  #ticketRows tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  #ticketRows td {
+    display: block;
+    border: 0;
+    padding: 0;
+    text-align: left;
+    font-size: 14px;
+  }
+  #ticketRows .issue, #ticketRows .due {
+    grid-column: 1 / -1;
+  }
+  .issue button {
+    padding: 4px 0;
+    min-height: 34px;
+    gap: 8px;
+  }
+  #ticketRows .issue button span { min-width: auto; }
+  #ticketRows td::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  #ticketRows td:first-child::before { display: none; }
+  #ticketRows .due {
+    display: flex;
+    align-items: center;
+    padding: 5px 0;
+    grid-row: 2;
+    gap: 4px;
+  }
+  #ticketRows .due::before { margin-right: auto; }
+  #ticketRows td[data-label="Queue"], #ticketRows td[data-label="Week"] {
+    grid-row: 3;
+    display: flex;
+    gap: 5px;
+    align-items: baseline;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  #ticketRows td[data-label="Queue"] { grid-column: 1 / 3; }
+  #ticketRows td[data-label="Week"] { grid-column: 3; }
+}
+@media (max-width: 520px) {
+  #handover { padding: 16px; }
+  #handover .kicker { font-size: 11px; letter-spacing: 0.5px; }
+  #handover p { font-size: 14px; }
+  #handover section { margin-top: 13px; }
+  #promise { padding: 10px 12px; gap: 5px; }
+  #promise strong { font-size: 19px; }
+  #promise b, #handover #promise h3 { font-size: 13px; }
+  #handover .case-actions { margin-top: 14px; padding-top: 12px; }
+  #copyCase { padding-inline: 10px; }
+  #handover small { font-size: 12px; }
+  .due strong { margin-right: 3px; }
+  .flag { min-width: auto; font-size: 12px; padding-inline: 6px; }
+}
+@media (max-width: 365px) {
+  #handover h3 span { margin-left: 0; display: block; }
+  #tickets select, #copyQueue { font-size: 13px; padding-inline: 2px; }
+  #ticketRows .due { flex-wrap: wrap; }
+}

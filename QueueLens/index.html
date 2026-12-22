@@ -47,7 +47,7 @@
           <span class="kicker">IT support &nbsp; / &nbsp; 360 simulated tickets</span>
           <h1>First response times</h1>
           <p>
-            Find slow replies by team, then inspect the tickets that missed their deadline.
+            Compare first replies by team and <a href="#tickets">review promised updates</a> before taking over a ticket.
           </p>
         </div>
         <div class="actions">
@@ -83,10 +83,14 @@
           <h2>Ticket details</h2>
           <button id="exportTickets">Export tickets ↓</button>
         </div>
+        <p class="hint">
+          Select a ticket for its handover. Each snapshot shows
+          <strong id="snapshot"></strong> on the day of the ticket.
+        </p>
         <div class="filters">
           <input
             aria-label="Find a ticket"
-            placeholder="Ticket number or queue"
+            placeholder="Number, issue or queue"
             type="search"
             id="ticketSearch"
           />
@@ -96,6 +100,14 @@
             <option value="on">On time only</option>
           </select>
           <select id="week" aria-label="Ticket week"></select>
+          <select id="followup" aria-label="Next update">
+            <option value="">All follow-ups</option>
+            <option value="overdue">Overdue updates</option>
+            <option value="soon">Due within 30 min</option>
+            <option value="later">Due later</option>
+            <option value="unset">No time set</option>
+          </select>
+          <button id="copyQueue">Copy filtered link</button>
         </div>
         <div id="ticketRows"></div>
         <div class="pager">
@@ -104,6 +116,37 @@
           <button id="next">Next</button>
         </div>
       </section>
+      <dialog id="handover" aria-labelledby="caseTitle">
+        <div class="deck">
+          <span class="kicker" id="caseMeta"></span>
+          <form method="dialog"><button aria-label="Close handover">Close ×</button></form>
+        </div>
+        <h2 id="caseTitle"></h2>
+        <p id="caseOwner"></p>
+        <section id="promise">
+          <div>
+            <h3>Next promised update</h3>
+            <strong id="dueTime"></strong>
+          </div>
+          <b id="dueStatus"></b>
+        </section>
+        <section>
+          <h3>Already tried</h3>
+          <p id="tried"></p>
+        </section>
+        <section>
+          <h3>Last message to the user <span id="lastAt"></span></h3>
+          <p id="message"></p>
+        </section>
+        <section>
+          <h3>Next step <span>Internal note</span></h3>
+          <p id="nextStep"></p>
+        </section>
+        <div class="deck case-actions">
+          <small id="asOf"></small>
+          <button class="accent" id="copyCase">Copy ticket link</button>
+        </div>
+      </dialog>
       <details id="methodology">
         <summary>How these figures are calculated</summary>
         <p>
@@ -111,6 +154,12 @@
           access, 90 for network and software, and 120 for hardware. A response on the
           deadline counts as on time. The average uses total minutes divided by tickets across
           the selected period.
+        </p>
+        <p>
+          Handover examples use fictional notes and times. A promised update is overdue
+          after the stated time. Due soon includes the next 30 minutes and the exact
+          deadline. Unscheduled updates stay separate. Follow-up filters narrow the
+          ticket list and its export while the charts still show first replies.
         </p>
         <a href="https://github.com/Tumelo-Mbuyazi/Websites/blob/main/database/portfolio.sql">
           Inspect the SQL view

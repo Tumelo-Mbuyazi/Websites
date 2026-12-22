@@ -21,7 +21,7 @@ My web projects include a South African general store, a local jobs marketplace,
 | --- | --- | --- |
 | [StockRun](https://tumelo-mbuyazi.github.io/Websites/StockRun/) | Plan a R500 supplier trip, record a purchase and check the new stock and remaining cash. | [Buying rules](StockRun/) |
 | [WaterDiary](https://tumelo-mbuyazi.github.io/Websites/WaterDiary/) | Total the time without water, find missing reference numbers and download a follow-up letter. | [Timeline](WaterDiary/) |
-| [QueueLens](https://tumelo-mbuyazi.github.io/Websites/QueueLens/) | Compare IT response times, choose a week and export the tickets behind the chart. Uses 360 simulated tickets. | [Report](QueueLens/) · [SQL](database/portfolio.sql) |
+| [QueueLens](https://tumelo-mbuyazi.github.io/Websites/QueueLens/) | Compare first replies across 360 simulated tickets. [Open a handover](https://tumelo-mbuyazi.github.io/Websites/QueueLens/?week=1&ticket=1#tickets) to check a promised update. | [Report](QueueLens/) · [SQL](database/portfolio.sql) |
 
 ## Project gallery
 

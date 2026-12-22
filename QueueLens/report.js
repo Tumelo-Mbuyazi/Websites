@@ -1,4 +1,5 @@
 import { sampleTickets, totals, validate } from "./data.js";
+import { clock, snapshot, handover } from "./handover.js";
 import { download } from "../shared/js/ledger.js";
 const el = (id) => document.getElementById(id);
 const sum = (list, key) => list.reduce((n, x) => n + x[key], 0);
@@ -12,6 +13,7 @@ const period = el("period"),
   category = el("category"),
   week = el("week"),
   timing = el("timing"),
+  followup = el("followup"),
   search = el("ticketSearch");
 // Use ticket counts as weights so small queues do not skew the comparison.
 function comparison(rows, scope) {
@@ -102,26 +104,90 @@ function report() {
   filterTickets();
 }
 
-function filterTickets(n = 0) {
+function ticketRow(t) {
+  const h = t.handoff;
+  const late = t.minutes > t.target;
+  return `<tr>
+    <td class="issue">
+      <button data-ticket="${t.ticket}" aria-haspopup="dialog">
+        <span>#${t.ticket}</span> ${h.subject}
+      </button>
+    </td>
+    <td data-label="Queue">${t.category}</td>
+    <td data-label="Week">${t.week}</td>
+    <td data-label="Wait">${t.minutes} min</td>
+    <td data-label="Target">${t.target} min</td>
+    <td data-label="First reply"><b class="${late ? "late" : "met"}">${late ? "Late" : "On time"}</b></td>
+    <td class="due" data-label="Next update">
+      ${h.time ? '<strong>' + h.time + '</strong>' : ""}
+      <span class="flag ${h.status}">${h.label}</span>
+    </td>
+  </tr>`;
+}
+
+function withHandovers(records) {
+  return records.map((t) => ({ ...t, handoff: handover(t) }));
+}
+
+const sheet = el("handover");
+const sampleTime = clock(snapshot) + " SAST";
+el("snapshot").textContent = sampleTime;
+function showHandover(t) {
+  const h = t.handoff;
+  el("caseMeta").textContent = "Ticket #" + t.ticket + " · " + t.category;
+  el("caseTitle").textContent = h.subject;
+  el("caseOwner").textContent = "Assigned to " + h.owner + " · Week " + t.week;
+  el("promise").className = h.status;
+  el("dueTime").textContent = h.time ? h.time + " SAST" : "No time set";
+  el("dueStatus").textContent = h.time ? h.label : "Confirm with user";
+  el("tried").textContent = h.tried;
+  el("lastAt").textContent = h.lastAt + " SAST";
+  el("message").textContent = "“" + h.message + "”";
+  el("nextStep").textContent = h.next;
+  el("asOf").textContent = "Demo · " + sampleTime;
+  el("copyCase").onclick = () => {
+    const link = new URL(location.href);
+    link.search = "";
+    link.searchParams.set("week", t.week);
+    link.searchParams.set("ticket", t.ticket);
+    link.hash = "tickets";
+    copyLink(el("copyCase"), link.href);
+  };
+  sheet.dataset.ticket = t.ticket;
+  if (!sheet.open) sheet.showModal();
+  sheet.scrollTop = 0;
+}
+
+el("ticketRows").onclick = (event) => {
+  const button = event.target.closest("[data-ticket]");
+  if (button) showHandover(tickets[Number(button.dataset.ticket) - 1]);
+};
+
+const pageSize = 10;
+function visibleTickets() {
   const q = search.value.trim().toLowerCase().replace(/^#/, "");
-  const filtered = selected.filter(
+  return selected.filter(
     (t) =>
       (!week.value || t.week === Number(week.value)) &&
       (!timing.value || timing.value === (t.minutes > t.target ? "late" : "on")) &&
-      (String(t.ticket).includes(q) || t.category.toLowerCase().includes(q)),
+      (!followup.value || t.handoff.status === followup.value) &&
+      (String(t.ticket).includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        t.handoff.subject.toLowerCase().includes(q)),
   );
-  const size = 10;
+}
+
+function filterTickets(n = 0) {
+  const filtered = visibleTickets();
+  const size = pageSize;
   page = Math.min(Math.max(0, n), Math.max(0, Math.ceil(filtered.length / size) - 1));
   const start = page * size;
   el("ticketRows").innerHTML = filtered.length
     ? `<table>
- <thead><tr><th>Ticket</th><th>Queue</th><th>Week</th><th>Wait</th><th>Target</th><th>Result</th></tr></thead>
+ <thead><tr><th>Ticket</th><th>Queue</th><th>Week</th><th>Wait</th><th>Target</th><th>First reply</th><th>Next update · SAST</th></tr></thead>
  <tbody>${filtered
    .slice(start, start + size)
-   .map(
-     (t) =>
-       `<tr><td>#${t.ticket}</td><td>${t.category}</td><td>${t.week}</td><td>${t.minutes} min</td><td>${t.target} min</td><td><b class="${t.minutes > t.target ? "late" : "met"}">${t.minutes > t.target ? "Late" : "On time"}</b></td></tr>`,
-   )
+   .map(ticketRow)
    .join("")}</tbody></table>`
     : "<p>No tickets match these filters.</p>";
   el("range").textContent = filtered.length
@@ -132,7 +198,10 @@ function filterTickets(n = 0) {
   el("exportTickets").disabled = !filtered.length;
   el("exportTickets").onclick = () =>
     download("queuelens-tickets", [
-      ["Ticket", "Week", "Queue", "Minutes", "Target", "Result"],
+      [
+        "Ticket", "Week", "Queue", "Minutes", "Target", "Result",
+        "Next update (SAST)", "Follow-up at " + sampleTime,
+      ],
       ...filtered.map((t) => [
         t.ticket,
         t.week,
@@ -140,6 +209,8 @@ function filterTickets(n = 0) {
         t.minutes,
         t.target,
         t.minutes > t.target ? "Late" : "On time",
+        t.handoff.time ?? "",
+        t.handoff.label,
       ]),
     ]);
   const weekly = week.value ? rows.filter((r) => r.week === Number(week.value)) : rows;
@@ -161,7 +232,7 @@ function filterTickets(n = 0) {
     .forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.week === week.value)));
   // Filter links contain only known demo parameters. Free text stays on the device.
   const params = new URLSearchParams();
-  for (const field of [period, category, week, timing])
+  for (const field of [period, category, week, timing, followup])
     if (field.value) params.set(field.id, field.value);
   history.replaceState(null, "", "?" + params + location.hash);
 }
@@ -170,18 +241,18 @@ function setOption(field, value) {
   if ([...field.options].some((o) => o.value === value)) field.value = value;
 }
 const initial = new URLSearchParams(location.search);
-for (const field of [period, category, timing]) setOption(field, initial.get(field.id));
+for (const field of [period, category, timing, followup]) setOption(field, initial.get(field.id));
 period.onchange = category.onchange = () => {
   week.value = "";
   search.value = "";
   report();
 };
-week.onchange = timing.onchange = search.oninput = () => filterTickets();
+week.onchange = timing.onchange = followup.onchange = search.oninput = () => filterTickets();
 el("next").onclick = () => filterTickets(page + 1);
 el("prev").onclick = () => filterTickets(page - 1);
 el("resetQ").onclick = () => {
   period.value = "12";
-  category.value = week.value = timing.value = search.value = "";
+  category.value = week.value = timing.value = followup.value = search.value = "";
   report();
 };
 el("output").onclick = (e) => {
@@ -201,16 +272,23 @@ el("method").onclick = () => {
   el("methodology").open = true;
   el("methodology").scrollIntoView();
 };
-el("shareQ").onclick = async () => {
-  const url = location.href.split("#")[0];
+async function copyLink(button, url) {
   try {
     await navigator.clipboard.writeText(url);
-    el("shareQ").textContent = "Link copied";
-    setTimeout(() => (el("shareQ").textContent = "Copy report link"), 1800);
+    const label = button.textContent;
+    button.disabled = true;
+    button.textContent = "Link copied";
+    setTimeout(() => {
+      button.textContent = label;
+      button.disabled = false;
+    }, 1800);
   } catch {
-    window.prompt("Copy this report link", url);
+    window.prompt("Copy this link", url);
   }
-};
+}
+el("shareQ").onclick = () => copyLink(el("shareQ"), location.href.split("#")[0]);
+el("copyQueue").onclick = () =>
+  copyLink(el("copyQueue"), location.href.split("#")[0] + "#tickets");
 el("export").onclick = () =>
   download("queuelens", [
     ["week", "category", "tickets", "total_minutes", "late"],
@@ -218,11 +296,21 @@ el("export").onclick = () =>
   ]);
 
 // Start with the exact SQL fixtures. If Supabase responds, preserve the visitor's filters.
-tickets = sampleTickets();
+tickets = withHandovers(sampleTickets());
 data = totals(tickets);
 report();
 setOption(week, initial.get("week"));
 filterTickets();
+// A ticket link only contains its demo ID and week. Closing leaves a clean report.
+const linkedTicket = tickets.find((t) => String(t.ticket) === initial.get("ticket"));
+if (linkedTicket) {
+  const index = visibleTickets().indexOf(linkedTicket);
+  if (index >= 0) {
+    filterTickets(Math.floor(index / pageSize));
+    el("ticketRows").querySelector('[data-ticket="' + linkedTicket.ticket + '"]').focus();
+    showHandover(linkedTicket);
+  }
+}
 el("export").disabled = false;
 el("state").textContent = "Sample data · Connecting to PostgreSQL…";
 async function connect() {
@@ -237,9 +325,11 @@ async function connect() {
       JSON.stringify(incoming.map((t) => [t.category, t.minutes])) !==
       JSON.stringify(tickets.map((t) => [t.category, t.minutes]))
     ) {
-      tickets = incoming;
+      tickets = withHandovers(incoming);
       data = totals(tickets);
+      const active = sheet.open ? sheet.dataset.ticket : null;
       report();
+      if (active) showHandover(tickets[Number(active) - 1]);
     }
   } catch {
     el("state").innerHTML = "Local sample · <button>Refresh data</button>";
