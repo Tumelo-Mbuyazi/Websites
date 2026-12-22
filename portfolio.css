@@ -313,52 +313,16 @@ h3 {
 }
 /* Visual summaries for the two native applications. */
 .farm {
-  background: #355343;
+  background: #deedce;
 }
-.farm > div {
-  height: 54cqw;
-}
-.phone {
-  background: #fcfbf5;
-  color: #244c31;
-  border: 1.15cqw solid #171d1c;
-  border-radius: 5cqw;
-  box-shadow: 1cqw 1cqw 3cqw #11271a4a;
-  width: 39cqw;
-  height: 63cqw;
-  padding: 1.8cqw 2.4cqw;
-  transform: rotate(5deg);
-}
-.receiver {
-  width: 10cqw;
-  height: 1.4cqw;
-  border-radius: 2cqw;
-  background: #181c1c;
-  margin: 0 auto 2cqw;
-}
-.phone b {
-  font-size: 3cqw;
-  letter-spacing: -0.12cqw;
-}
-.phone small {
+.farm img {
   display: block;
-  color: #61665d;
-  margin: 1.5cqw 0;
-  font-size: 1.85cqw;
+  width: 100%;
+  border-radius: 0;
+  box-shadow: none;
 }
-.tomato {
-  background: #e7e6cd;
-  border-radius: 2cqw;
-  padding: 2cqw 3cqw;
-}
-.phone strong,
-.phone span {
-  display: block;
-  margin-top: 2cqw;
-  font-size: 2.55cqw;
-}
-.phone span {
-  font-size: 2.05cqw;
+.farm:hover img {
+  transform: scale(1.035);
 }
 .fuel {
   place-items: center;

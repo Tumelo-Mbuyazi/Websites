@@ -9,7 +9,7 @@ My web projects include a South African general store, a local jobs marketplace,
 | Project | Try it | Source |
 | --- | --- | --- |
 | [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | Browse products and save favourites. The public catalogue has checkout disabled. The full store supports quotes, stock reservations, deliveries and supplier records. | [Store](Mahenyeni/) · [Inventory](Mahenyeni/supabase/06-inventory.sql) |
-| [FarmLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Follow an order from a student placing it through a farmer preparing it for collection. | [Android project](https://github.com/Tumelo-Mbuyazi/FarmLink) |
+| [FarmLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Follow a sample order or [explore nine Android design previews](https://tumelo-mbuyazi.github.io/Websites/FarmLink/). | [Android project](https://github.com/Tumelo-Mbuyazi/FarmLink) |
 | [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Estimate pay after transport and materials. Signed-in users can post local jobs and manage applications. | [Job board](HustleFix/board.js) |
 | [Fuel Management](https://tumelo-mbuyazi.github.io/Websites/#work) | Try a fuel quote with your own litres, price and discount. | [JavaFX project](https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application) |
 | [Delicious Discoveries](https://tumelo-mbuyazi.github.io/Websites/Delicious-Discoveries/) | Plan a week’s meals and turn the ingredients into a shopping list. | [Meal planner](Delicious-Discoveries/planner.js) |
@@ -36,6 +36,10 @@ My web projects include a South African general store, a local jobs marketplace,
 | ![Stock and supplier list](docs/screenshots/1366-StockRun.jpg) | ![Interruption timeline and letter](docs/screenshots/1366-WaterDiary.jpg) |
 | **QueueLens** | **Mobile previews** |
 | ![IT response times](docs/screenshots/1366-QueueLens.jpg) | [Portfolio](docs/screenshots/375-home.jpg) · [Mahenyeni](docs/screenshots/375-Mahenyeni.jpg) · [Recipes](docs/screenshots/375-Delicious-Discoveries.jpg) · [StockRun](docs/screenshots/375-StockRun.jpg) · [WaterDiary](docs/screenshots/375-WaterDiary.jpg) · [QueueLens](docs/screenshots/375-QueueLens.jpg) |
+
+### FarmLink
+
+[![FarmLink Android design previews for the farmer dashboard, sign-in and market](FarmLink/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/FarmLink/)
 
 ## Code organisation
 
