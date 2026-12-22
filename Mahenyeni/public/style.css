@@ -954,55 +954,11 @@ a:hover {
   opacity: 1;
 }
 
-.dots {
-  z-index: 4;
-  left: 5%;
-}
-
-.dots button[data-n] {
-  transition:
-    width 400ms ease,
-    background-color 400ms ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dots button[data-n] {
-    transition: none;
-  }
-}
-
 #copy .primary,
 .more {
   display: flex;
   width: fit-content;
   margin-top: 26px;
-}
-
-.dots {
-  position: absolute;
-  bottom: 5%;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.dots button {
-  width: 10px;
-  height: 10px;
-  border-radius: 20px;
-  background: #09233944;
-}
-
-.dots button[aria-pressed='true'] {
-  width: 26px;
-  background: #092339;
-}
-
-.dots #pause {
-  background: none;
-  width: 24px;
-  height: 24px;
-  font-size: 14px;
 }
 
 .categories a {
@@ -1208,9 +1164,6 @@ dialog:has(.zoom) {
     margin-top: 16px;
     padding: 12px 20px;
   }
-  .dots {
-    bottom: 2%;
-  }
   .categories a {
     font-size: 14px;
   }
@@ -1282,14 +1235,6 @@ dialog:has(.zoom) {
       var(--tone) calc(100% - 49vw),
       transparent calc(100% - 42vw)
     );
-  }
-  .dots {
-    left: auto;
-    right: 12px;
-    bottom: 10px;
-    background: #ffffffbb;
-    border-radius: 30px;
-    padding: 4px 10px;
   }
   .categories a {
     font-size: 14px;

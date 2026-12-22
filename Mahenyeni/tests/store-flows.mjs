@@ -83,14 +83,52 @@ export async function testStoreFlows({ db, openPage, until, request }) {
   await saveSetting();
 
   const home = openPage(false, 'index.html');
+
+  // Drive the storefront clock and record the fades without waiting in real time.
+  const { w: browser } = home;
+  Object.defineProperty(browser.document, 'hidden', { value: false });
+  let tick;
+  let interval;
+  browser.setInterval = (callback, delay) => {
+    tick = callback;
+    interval = delay;
+    return 1;
+  };
+  browser.matchMedia = () => ({ matches: false });
+  browser.HTMLImageElement.prototype.decode = async () => {};
+  const fades = [];
+  browser.Element.prototype.animate = function (frames, options) {
+    if (this.classList.contains('promoArt')) {
+      fades.push([frames[0].opacity, frames[1].opacity, options.duration]);
+    }
+    return { finished: Promise.resolve() };
+  };
+
   await until(() => home.get('#banner'));
   assert.match(home.get('#copy').textContent, /Travel collection/);
   assert.ok(home.get('#copy a[href="index.html?dept=6"]'));
   assert.match(home.get('#menuList').textContent, /Travel gear/);
-  assert.equal(home.get('#pause').getAttribute('aria-label'), 'Pause slideshow');
-  home.get('#pause').click();
-  assert.equal(home.get('#pause').getAttribute('aria-label'), 'Play slideshow');
   assert.match(home.get('#content').textContent, /Weekend deal|20% off/);
+  assert.equal(home.get('#banner button, #pause, .dots'), null);
+  assert.equal(interval, 5000);
+
+  // A focused shopping link stays still. After focus leaves, loop back to slide one.
+  const link = home.get('#banner .current a');
+  link.focus();
+  tick();
+  await Promise.resolve();
+  assert.equal(home.get('#banner .current a'), link);
+  link.blur();
+  const panels = [...browser.document.querySelectorAll('#banner .promotion')];
+  assert.ok(panels.length > 1);
+  for (let i = 1; i <= panels.length; i++) {
+    tick();
+    const next = panels[i % panels.length];
+    await until(() => next.classList.contains('current') && !home.get('.outgoing'));
+    assert.equal(next.inert, false);
+    assert.deepEqual(fades[i - 1], [0, 1, 1500]);
+  }
+  assert.equal(fades.length, panels.length);
   home.w.close();
 
   const results = openPage(false, 'index.html?q=weekend+blue');

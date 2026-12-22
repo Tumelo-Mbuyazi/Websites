@@ -179,18 +179,12 @@ function loadPromotions() {
     ]);
 }
 
-let slideNo = 0,
-  timer = null,
-  transitioning = false,
-  queuedSlide = null;
+let slideNo = 0;
+let transitioning = false;
 
-// Queue the latest request while the next image decodes and fades in.
+// Skip a tick if the previous image is still loading or fading in.
 async function slide(i) {
-  if (transitioning) {
-    queuedSlide = i;
-    return;
-  }
-  if (i === slideNo) return;
+  if (transitioning || i === slideNo) return;
   transitioning = true;
   const panels = $('copy').children;
   const old = panels[slideNo],
@@ -202,7 +196,6 @@ async function slide(i) {
   } catch {
     if (!image.naturalWidth) {
       transitioning = false;
-      queuedSlide = null;
       return;
     }
   }
@@ -213,9 +206,6 @@ async function slide(i) {
   next.classList.add('current');
   next.inert = false;
   slideNo = i;
-  document
-    .querySelectorAll('.dots button[data-n]')
-    .forEach((b) => b.setAttribute('aria-pressed', +b.dataset.n === i));
   const fade = art.animate([{ opacity: 0 }, { opacity: 1 }], {
     duration,
     easing: 'ease-in-out',
@@ -233,36 +223,15 @@ async function slide(i) {
   await fade.finished.catch(() => {});
   old.classList.remove('outgoing');
   transitioning = false;
-  const pending = queuedSlide;
-  queuedSlide = null;
-  if (pending !== null && pending !== slideNo) slide(pending);
 }
 
 // Pause automatic changes while the shopper is interacting with the banner or a dialog.
 function schedule() {
-  clearInterval(timer);
-  timer = setInterval(() => {
+  setInterval(() => {
     if (!document.hidden && !modal.open && !$('copy').contains(document.activeElement)) {
       slide((slideNo + 1) % slides.length);
     }
   }, slideInterval);
-}
-
-function pickSlide(i) {
-  slide(i);
-  if (timer !== null) schedule();
-}
-
-function rotate() {
-  if (timer !== null) {
-    clearInterval(timer);
-    timer = null;
-  } else schedule();
-  $('pause').textContent = timer !== null ? 'Ⅱ' : '▶';
-  $('pause').setAttribute(
-    'aria-label',
-    timer !== null ? 'Pause slideshow' : 'Play slideshow',
-  );
 }
 
 function bannerPanels() {
@@ -297,18 +266,6 @@ function homePage() {
   let picks = products.filter((p) => p.collection === 'Featured');
   if (!picks.length) picks = products.slice(0, 8);
 
-  const controls = slides
-    .map(
-      (slide, index) => `
-    <button
-      aria-label="${slide[3]}"
-      data-n="${index}"
-      aria-pressed="${index === 0}"
-      onclick="pickSlide(${index})"
-    ></button>`,
-    )
-    .join('');
-
   // Omit empty collections instead of displaying headings with no items.
   const collections = ['New arrivals', 'Best sellers', 'Special offers']
     .map((name) => {
@@ -322,10 +279,6 @@ function homePage() {
   $('content').innerHTML = `
     <section class="hero" id="banner">
       <div id="copy">${bannerPanels()}</div>
-      <div class="dots">
-        ${controls}
-        <button id="pause" aria-label="Play slideshow" onclick="rotate()">▶</button>
-      </div>
     </section>
 
     <section id="department">
@@ -341,8 +294,7 @@ function homePage() {
     ${collections}
     ${recentBlock()}
     <a class="primary more" href="index.html?dept=-1">Explore all products</a>`;
-  if (slides.length > 1) rotate();
-  else document.querySelector('.dots').remove();
+  if (slides.length > 1) schedule();
 }
 
 function recentBlock(except) {

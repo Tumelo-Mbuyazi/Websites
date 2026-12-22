@@ -31,6 +31,15 @@ with sync_playwright() as pw:
   p.screenshot(path=f'home{width}.png')
   go('Mahenyeni/public/')
   p.wait_for_selector('.demo-note')
+  p.wait_for_selector('#banner .promotion.current')
+  assert p.locator('#banner .dots, #banner button').count()==0
+  if p.locator('#banner .promotion').count()>1:
+   initial=p.locator('#banner .current h1').text_content()
+   p.wait_for_function("""title => {
+    const banner = document.querySelector('#banner');
+    return !banner.querySelector('.outgoing') &&
+      banner.querySelector('.current h1').textContent !== title;
+   }""",arg=initial,timeout=12000)
   assert 'Orders are disabled' in p.inner_text('.demo-note')
   p.get_by_role('button',name='Choose Travel Tumblers',exact=True).click()
   assert 'Prepare enquiry' in p.inner_text('dialog')
