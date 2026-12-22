@@ -3,9 +3,11 @@ const workspaceGroups = {
   summary: ['summary'],
   orders: ['orders', 'quotations', 'invoices'],
   products: ['products', 'categories', 'brands'],
-  inventory: ['inventory', 'stock', 'suppliers'],
+  inventory: ['inventory', 'suppliers'],
+  stock: ['stock'],
+  offers: ['offers'],
   delivery: ['delivery'],
-  settings: ['settings', 'offers', 'banners'],
+  settings: ['settings', 'banners'],
 };
 
 function ownerNavigation() {

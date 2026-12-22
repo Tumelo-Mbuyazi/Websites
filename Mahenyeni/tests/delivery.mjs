@@ -81,15 +81,45 @@ export async function testDelivery({
     'requested',
     'shipped',
   ]);
-  assert.equal(admin.w.document.querySelectorAll('#sections button').length, 6);
+  // Both shortcuts should open their own pages without requiring a parent tab.
+  const sidebar = () => [...admin.w.document.querySelectorAll('#sections button')];
+  assert.deepEqual(
+    sidebar().map((button) => button.textContent.trim()),
+    [
+      'Overview',
+      'Orders',
+      'Products',
+      'Inventory',
+      'Stock alerts',
+      'Discounts',
+      'Delivery',
+      'Settings',
+    ],
+  );
+  for (const title of ['Stock alerts', 'Discounts']) {
+    sidebar()
+      .find((button) => button.textContent.trim() === title)
+      .click();
+    assert.equal(a('#viewTitle').textContent, title);
+    assert.equal(a('#sections [aria-current="page"]').textContent.trim(), title);
+    assert.ok(a('#related').hidden);
+    if (title === 'Stock alerts') {
+      assert.match(a('#management').textContent, /Change threshold/);
+    } else {
+      a('#management .solid').click();
+      assert.ok(a('#manager').open && a('#manageFields [name=percent]'));
+      a('#cancelManager').click();
+    }
+  }
   for (const [area, link] of [
     ['orders', 'Invoices'],
-    ['inventory', 'Stock alerts'],
+    ['inventory', 'Suppliers'],
     ['products', 'Categories'],
     ['settings', 'Banners'],
   ]) {
     a(`#sections button[onclick="go('${area}')"]`).click();
     assert.ok(a('#related').textContent.includes(link));
+    assert.doesNotMatch(a('#related').textContent, /Discounts|Stock alerts/);
   }
   admin.w.go('delivery');
   assert.equal(admin.w.document.querySelectorAll('.rate-row').length, 6);

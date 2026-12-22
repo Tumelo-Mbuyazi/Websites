@@ -36,22 +36,39 @@ returns jsonb language sql stable security invoker set search_path = '' as $$
 $$;
 
 -- One atomic edit covers the settings and any added or renamed departments.
-create function public.mahenyeni_configure(expected integer, settings jsonb)
+create or replace function public.mahenyeni_configure(expected integer, settings jsonb)
 returns boolean language plpgsql security invoker set search_path = '' as $$
+declare
+  categories jsonb := settings->'categories';
 begin
+  if jsonb_typeof(categories) is distinct from 'array' then
+    raise exception 'A category list is required';
+  end if;
+
+  -- The revision check also serialises edits from different dashboard tabs.
   update mahenyeni.store_settings
   set config = settings, revision = revision + 1, updated_at = now()
   where singleton and revision = expected;
   if not found then return false; end if;
 
-  if jsonb_array_length(settings->'categories') < (select count(*) from mahenyeni.departments)
-    then raise exception 'Cannot remove existing category IDs'; end if;
+  if exists (
+    select 1 from mahenyeni.departments d
+    where nullif(btrim(categories->(d.id::integer)->>'name'), '') is null
+  ) then
+    raise exception 'Cannot remove existing category IDs';
+  end if;
 
-  -- Free old names inside this transaction so two categories can exchange names.
-  update mahenyeni.departments set name = '__changing_' || id || '_' || gen_random_uuid();
-  insert into mahenyeni.departments(id,name)
-    select (n-1)::smallint, category->>'name'
-    from jsonb_array_elements(settings->'categories') with ordinality as entries(category,n)
+  -- Ordinary settings, delivery and discount edits leave departments untouched.
+  -- Temporarily free only changed names so two categories can swap names.
+  update mahenyeni.departments as d
+  set name = '__changing_' || d.id || '_' || gen_random_uuid()
+  where d.name is distinct from (categories->(d.id::integer)->>'name');
+
+  insert into mahenyeni.departments (id, name)
+    select (n - 1)::smallint, entry->>'name'
+    from jsonb_array_elements(categories) with ordinality as incoming(entry, n)
+    left join mahenyeni.departments d on d.id = n - 1
+    where d.name is distinct from (entry->>'name')
     on conflict (id) do update set name = excluded.name;
   return true;
 end;

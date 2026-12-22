@@ -552,9 +552,11 @@ dialog .check input {
   }
 }
 
-/* Six main views, with a short list of related tasks inside each one. */
+/* Keep the eight main tools accessible on short screens and narrow displays. */
 .workspace .rail {
   padding: 23px 12px 18px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
 }
 .workspace #sections button {
   padding-block: 14px;
@@ -628,18 +630,20 @@ dialog .check input {
 }
 @media (max-width: 1100px) {
   .workspace .rail {
+    max-height: none;
+    overflow: visible;
     padding: 7px;
   }
   .workspace #sections {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .workspace #sections button {
     padding: 12px 3px;
   }
 }
-@media (max-width: 900px) {
+@media (max-width: 510px) {
   .workspace #sections {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 @media (max-width: 550px) {

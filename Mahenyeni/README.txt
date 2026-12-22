@@ -1,5 +1,10 @@
 Mahenyeni | Delivery and owner dashboard
 
+Quick local practice
+--------------------
+See START-HERE.txt for the shop and dashboard preview. Run npm ci and
+npm run preview in the extracted folder. Changes in this mode are temporary.
+
 Portable source edition
 -----------------------
 The hosted developer preview address and identity are excluded here. Access
@@ -19,8 +24,9 @@ Using the dashboard
 -------------------
 Overview shows unfilled orders, quote requests and stock alerts. Choose a
 count to open the matching list. Orders includes Quotations and Invoices.
-Products includes Categories and Brands. Inventory includes Stock alerts
-and Suppliers. Settings includes Discounts and Banners.
+Open Stock alerts and Discounts directly from the sidebar.
+Products includes Categories and Brands. Suppliers are under Inventory.
+Open Settings to manage homepage banners.
 
 Delivery
 Open Delivery and select Add option. Enter the name, service, estimated time

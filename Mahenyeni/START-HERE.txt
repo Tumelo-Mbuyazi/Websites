@@ -1,0 +1,34 @@
+Mahenyeni | Store and admin preview
+
+To try the shop and dashboard together, use a recent Node.js 24 release
+(24.2 or later). Open the extracted Mahenyeni folder in VS Code and choose
+Terminal > New Terminal. Run each command on its own line.
+
+npm ci
+npm run preview
+
+The terminal prints two links. Open the practice store and the private
+practice dashboard in separate tabs. Keep the terminal running. The admin
+link changes each time the server starts. Keep that link private.
+
+Try a sale
+1. Add a product to the bag. Compare the couriers or choose collection.
+2. Use sample details and place the order. Keep the private order code.
+3. Open Orders in the dashboard. Check the invoice and the delivery choice.
+4. For a custom courier, request a quote. Publish it under Orders and
+   return to My orders as the shopper to accept it.
+5. Open Discounts or Stock alerts directly from the sidebar. Edit Settings,
+   save, then reload the storefront to see the result.
+
+The practice database runs in memory on this computer. Stop it with
+Control+C to discard test edits, orders and uploads. The browser may still
+remember the bag, favourites and old order codes. Use a private window for
+a clean session. This mode uses no live accounts or production credentials.
+No payments, courier bookings, emails or client invitations are sent.
+
+For a quick catalogue view, open index.html. Checkout and admin require a
+server. The public GitHub Pages demo is limited to browsing and the bag.
+
+Read README.md and README.txt for a connected Supabase installation.
+Use a new development database for sample-shop.sql. Keep secrets in .env.
+Review provisional product prices and delivery rates before launch.

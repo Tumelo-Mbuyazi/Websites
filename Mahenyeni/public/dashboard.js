@@ -319,7 +319,7 @@ function manage(index = -1) {
       `
       <label>Business email<input type="email" name="email" value="${esc(source.email)}" maxlength="120"></label>
       <label>WhatsApp number<input type="tel" name="whatsapp" value="${esc(source.whatsapp)}" placeholder="27…"></label>
-      <small>Use the country code. Leave contact fields blank to hide them.</small>
+      <small>Enter a South African number or include the country code. Leave blank to hide.</small>
       <label>Delivery information<textarea name="delivery" maxlength="360" rows="3">${esc(source.delivery)}</textarea></label>
       ${
         config.shipping
@@ -415,7 +415,9 @@ async function publish(change) {
     renderDashboard();
     el('status').textContent = 'Changes saved.';
   } catch (error) {
-    target.textContent = error.message;
+    target.textContent = error.message.startsWith('Service unavailable')
+      ? 'The store could not confirm this change. Your entries are still here. Check your connection and try again.'
+      : error.message;
   } finally {
     publishing = false;
     el('publish').disabled = false;
@@ -459,7 +461,9 @@ function bindManager() {
           delivery: value('delivery'),
           deliveryFee: value('deliveryFee'),
           email: value('email'),
-          whatsapp: value('whatsapp').replace(/[ +()-]/g, ''),
+          whatsapp: value('whatsapp')
+            .replace(/[ +()-]/g, '')
+            .replace(/^0(?=[1-9][0-9]{8}$)/, '27'),
           threshold: Number(value('threshold')),
           interval: Number(value('interval')),
         });

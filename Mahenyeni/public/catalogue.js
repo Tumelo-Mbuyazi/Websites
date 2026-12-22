@@ -90,6 +90,47 @@ function customerPrices(p) {
   }));
 }
 
+// Provisional ZAR prices for GitHub Pages and local catalogue previews.
+// Connected stores use PostgreSQL for all prices, including items sold by quote.
+const previewPrices = {
+  1: '149.00',
+  2: '899.00',
+  3: '249.00',
+  4: '179.00',
+  5: '149.00',
+  6: '349.00',
+  7: '49.00',
+  8: '449.00',
+  9: '249.00',
+  10: '299.00',
+  11: '2599.00',
+  12: '249.00',
+  13: '699.00',
+  14: '499.00',
+  15: '449.00',
+  16: '149.00',
+  17: '25.00',
+  18: '349.00',
+  19: '149.00',
+  20: '1099.00',
+  21: '299.00',
+  22: '199.00',
+  23: '89.00',
+  24: '1299.00',
+  25: '599.00',
+  26: '249.00',
+  27: '899.00',
+  28: '649.00',
+  29: '199.00',
+  30: '129.00',
+  32: '449.00',
+  33: '119.00',
+  34: '299.00',
+  35: '89.00',
+  36: '299.00',
+  37: '399.00',
+};
+
 const seed = [
   [29, 'Travel Tumblers', 0, 'Drinkware', 'cups mugs straw handle flask'],
   [7, 'Sports Socks', 1, 'Clothing', 'Nike white black'],
@@ -214,7 +255,18 @@ async function loadStore(admin = false) {
   records = Object.fromEntries(
     seed.map(([id, name, dept, type, keywords]) => [
       id,
-      { id, name, dept, type, keywords, notes: '', stock: '', price: '', revision: 0 },
+      {
+        id,
+        name,
+        dept,
+        type,
+        keywords,
+        notes: '',
+        stock: '',
+        price: payload.authoritative ? '' : (previewPrices[id] ?? ''),
+        hidden: !payload.authoritative && id === 38,
+        revision: 0,
+      },
     ]),
   );
   // Online, the starter catalogue supplies only keywords and image IDs for existing rows.

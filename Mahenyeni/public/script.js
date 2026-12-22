@@ -540,7 +540,7 @@ function productPage(id) {
           : chosen.stock + ' available';
     $('units').textContent = qty;
     $('less').disabled = qty === 1;
-    $('plus').disabled = qty >= Number(chosen.stock || 999);
+    $('plus').disabled = qty >= Math.min(999, Number(chosen.stock || 999));
     $('add').disabled = $('ask').disabled = chosen.stock === '0';
     document
       .querySelectorAll('.choice')
@@ -579,8 +579,16 @@ function quick(id) {
 // A bag line is identified by both product ID and option label.
 function add(id, label, qty) {
   const line = lines.find((l) => l.id === id && l.label === label);
-  const cap = option({ id, label }).stock;
-  if (cap !== '' && (line?.qty || 0) + qty > Number(cap)) {
+  // Match checkout limits here so a shopper never fills an invalid bag.
+  if (!line && lines.length >= 50) {
+    show(
+      'Bag limit',
+      '<p>Check out up to 50 different items at a time.</p><button class="primary" onclick="bag()">View bag</button>',
+    );
+    return;
+  }
+  const cap = Math.min(999, Number(option({ id, label }).stock || 999));
+  if ((line?.qty || 0) + qty > cap) {
     show(
       'Quantity limit',
       '<p>Only ' +
@@ -720,11 +728,19 @@ async function start() {
     await loadStore();
     loadPromotions();
     storeFooter();
-    likes = likes.filter(visible);
-    recent = recent.filter(visible);
-    lines = lines.filter((l) => visible(l.id) && option(l) && option(l).stock !== '0');
-    for (const l of lines)
-      if (option(l).stock !== '') l.qty = Math.min(l.qty, Number(option(l).stock));
+    likes = Array.isArray(likes) ? likes.filter(visible) : [];
+    recent = Array.isArray(recent) ? recent.filter(visible) : [];
+    if (!Array.isArray(lines)) lines = [];
+    lines = lines.filter(
+      (l) =>
+        l &&
+        visible(l.id) &&
+        option(l) &&
+        option(l).stock !== '0' &&
+        Number.isInteger(l.qty) &&
+        l.qty > 0,
+    );
+    for (const l of lines) l.qty = Math.min(l.qty, 999, Number(option(l).stock || 999));
     $('magnify').innerHTML = icon('search');
     $('menuList').innerHTML = ['Shop all', ...departments]
       .map((d, i) =>

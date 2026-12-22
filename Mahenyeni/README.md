@@ -1,6 +1,6 @@
 # Mahenyeni
 
-[Browse the catalogue demo](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/). Try search, favourites, product options and the bag. The public demo runs locally in the browser. Checkout, order history and owner access require the separate backend.
+[Browse the catalogue demo](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/). Try search, favourites, product options and the bag. The catalogue shows provisional rand prices for 36 visible products. The public demo runs locally in the browser. Checkout, order history and owner access require the separate backend.
 
 A South African online shop for homeware, clothing, hair, gadgets, beauty products and more. Customers can check out as guests, request a quote when prices are missing, and return to track their orders.
 
@@ -10,7 +10,7 @@ Customers compare shop prices for standard and express delivery, pickup points o
 
 Use **Delivery** to add, hide, edit or remove services. Each service has its own name, type, rate and optional estimate. **Edit charges** sets a free standard delivery threshold and optional extra fees by province. Only door delivery uses these extra fees. The threshold uses the discounted product subtotal and waives the full standard fee. The database checks rates before reserving stock. Existing orders keep their service details.
 
-The six main areas are **Overview**, **Orders**, **Products**, **Inventory**, **Delivery** and **Settings**. The overview loads counts for open work. Categories and brands are under Products. Stock alerts and suppliers are under Inventory. Discounts and banners are under Settings.
+Open **Stock alerts** or **Discounts** directly from the sidebar. The other main sections are **Overview**, **Orders**, **Products**, **Inventory**, **Delivery** and **Settings**. Categories and brands are under Products, suppliers are under Inventory and banners are under Settings.
 
 ## Order documents
 
@@ -43,11 +43,24 @@ The database already stores the order lines, delivery charge and status history.
 
 The public order number is for correspondence. The separate private code authorises access to an individual guest order. Save the code securely. On a shared device, choose **Forget** after copying it. No automatic emails, card charges or courier bookings are made.
 
-## Run locally
+## Practice checkout and admin together
+
+Use a recent Node.js 24 release (24.2 or newer). From the Mahenyeni folder run
+
+```sh
+npm ci
+npm run preview
+```
+
+Open the two links printed in the terminal. The dashboard link is private to the running practice session. Use fictional details. This local preview uses an in-memory PostgreSQL database, a temporary photo store, provisional product prices and delivery options. Stop it with Control+C to discard the practice data. It never reads the live Supabase account. See [START-HERE.txt](START-HERE.txt) for a walkthrough.
+
+## Run the standalone server
 
 From the Websites repository, run `cd Mahenyeni` first. Use Node.js 24 or newer. Run `node local.mjs` and open [the local store](http://127.0.0.1:8787/). Without Supabase, the catalogue and enquiry features work with local data. Checkout and owner access need a configured backend.
 
 For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 07 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
+
+For the same sample prices and delivery options on a fresh development database, run `supabase/sample-shop.sql` once after scripts 01–07. The file rejects existing orders, prices and settings. A connected store always reads its prices from Supabase. The static demo uses a separate snapshot in `public/catalogue.js`.
 
 ## Source layout
 

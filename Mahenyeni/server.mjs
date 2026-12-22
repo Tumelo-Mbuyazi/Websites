@@ -641,6 +641,7 @@ export async function route(req, env, asset) {
     }
 
     if (path === '/') path = '/index.html';
+    if (path === '/favicon.ico') path = '/mark.svg';
     if (path === '/admin/')
       return new Response(null, { status: 302, headers: { Location: '/admin' } });
     if (path === '/admin' || path === '/admin.html') {
@@ -661,6 +662,7 @@ export async function route(req, env, asset) {
       js: 'text/javascript',
       jpg: 'image/jpeg',
       png: 'image/png',
+      svg: 'image/svg+xml',
     }[path.split('.').pop()];
     if (!type) return fail('Not found', 404);
 

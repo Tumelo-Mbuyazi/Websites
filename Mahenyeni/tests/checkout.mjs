@@ -26,7 +26,17 @@ for (const file of [
   await db.exec(readFileSync('supabase/' + file + '.sql', 'utf8'));
 }
 await db.exec('update mahenyeni.products set stock=4 where id=13; set role service_role;');
+// Use an in-memory photo bucket for upload and gallery checks.
+const photos = new Map();
 const env = {
+  BUCKET: {
+    async put(key, body, options) {
+      photos.set(key, { body, ...options });
+    },
+    async get(key) {
+      return photos.get(key);
+    },
+  },
   SUPABASE_URL: 'https://test.supabase.co',
   SUPABASE_SECRET_KEY: 'example',
   SUPABASE_PUBLISHABLE_KEY: 'example',
@@ -107,10 +117,10 @@ async function until(fn) {
   throw Error('Timed out waiting for ' + String(fn));
 }
 const read = (file) => readFileSync('public/' + file, 'utf8');
-function openPage(owner) {
-  const file = owner ? 'admin.html' : 'product.html';
+function openPage(owner, path = owner ? 'admin.html' : 'product.html?id=13') {
+  const file = path.split('?')[0];
   const dom = new JSDOM(read(file), {
-    url: origin + '/' + file + '?id=13',
+    url: origin + '/' + path,
     runScripts: 'dangerously',
   });
   const w = dom.window;
@@ -124,10 +134,19 @@ function openPage(owner) {
     this.open = false;
     this.dispatchEvent(new w.Event('close'));
   };
-  w.fetch = (url, init) =>
-    url === 'paper.css'
+  w.fetch = (url, init) => {
+    // Node and the simulated browser have different FormData implementations.
+    if (init?.body instanceof w.FormData) {
+      const converted = new FormData();
+      for (const [field, value] of init.body) {
+        if (typeof value === 'string') converted.append(field, value);
+      }
+      init = { ...init, body: converted };
+    }
+    return url === 'paper.css'
       ? Promise.resolve(new Response(read(url)))
       : request(url, init, owner);
+  };
   for (const src of w.document.querySelectorAll('script[src]')) {
     const tag = w.document.createElement('script');
     tag.textContent = read(src.getAttribute('src'));
@@ -135,6 +154,11 @@ function openPage(owner) {
   }
   return { w, get: (q) => w.document.querySelector(q) };
 }
+
+const { testStoreFlows } = await import('./store-flows.mjs');
+await testStoreFlows({ db, openPage, until, request });
+const { testSettingsSave } = await import('./settings-save.mjs');
+await testSettingsSave({ db, openPage, until });
 
 // Submit a quote request and ensure address data never reaches the guest API.
 const { w, get } = openPage(false);

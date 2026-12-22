@@ -67,7 +67,7 @@ createServer(async (req, res) => {
       duplex: 'half',
     });
     const response = await route(request, env, (path) => {
-      if (!/^\/(images\/)?[a-z0-9-]+\.(html|js|css|png|jpg)$/.test(path)) return null;
+      if (!/^\/(images\/)?[a-z0-9-]+\.(html|js|css|png|jpg|svg)$/.test(path)) return null;
       return fs.existsSync('public' + path) ? fs.readFileSync('public' + path) : null;
     });
     res.writeHead(response.status, Object.fromEntries(response.headers));
