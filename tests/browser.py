@@ -16,19 +16,39 @@ with sync_playwright() as pw:
    p.wait_for_selector('main')
    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.url
   go()
-  assert p.locator('article').count()==9
-  p.click('[data-kind=web]')
-  assert p.locator('article:visible').count()==7
-  assert p.locator('article:visible').filter(has_text='Mahenyeni').count()==1
-  p.click('[data-kind=java]')
-  assert p.locator('article:visible').count()==2
-  p.click('[data-kind=all]')
-  assert p.locator('article:visible').count()==6
-  p.click('[data-kind=tools]')
-  assert p.locator('article:visible').count()==3
-  assert p.locator('article:visible').filter(has_text='StockRun').count()==1
-  p.click('[data-kind=all]')
+  p.wait_for_selector('article:visible')
+  assert p.locator('article').count()==14
+  assert p.locator('article:visible h3').all_text_contents()==['Mahenyeni','FarmLink','QueueLens','LabWorks']
+  for group,count in [('web',7),('mobile',3),('support',4),('network',1),('analysis',7),('labs',2),('all',14),('featured',4)]:
+   p.click('[data-kind='+group+']')
+   assert p.locator('article:visible').count()==count
+   assert p.get_attribute('[data-kind='+group+']','aria-pressed')=='true'
+  p.click('[data-id=QueueLens] .case')
+  assert '90 requests' in p.inner_text('dialog[open]')
+  p.keyboard.press('Escape')
+  p.click('#theme')
+  assert p.get_attribute('html','data-theme')=='light'
+  p.click('#theme')
+  with p.expect_download(timeout=15000) as cv:
+   p.click('.actions a[download]')
+  assert cv.value.path().read_bytes().startswith(b'%PDF')
   p.screenshot(path=f'home{width}.png')
+  go('LabWorks/')
+  p.click('#p')
+  p.click('.action')
+  assert 'Backup' in p.inner_text('#result')
+  go('CloudPlan/')
+  assert len(p.locator('.bars span').all())==24
+  p.fill('#peak','30')
+  assert 'Peak demand' in p.inner_text('#out')
+  go('AccessDesk/')
+  for idx,answer in enumerate(['Remove','Keep','Escalate','Remove','Keep']):
+   p.locator('select').nth(idx).select_option(answer)
+  p.click('#check')
+  assert '5 / 5' in p.inner_text('#score')
+  go('FinLink/')
+  p.get_by_role('button',name='Goals').click()
+  assert p.get_attribute('#phone','src')=='goals.png'
   go('Mahenyeni/public/')
   p.wait_for_selector('.demo-note')
   p.wait_for_selector('#banner .promotion.current')

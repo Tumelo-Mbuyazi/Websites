@@ -1,679 +1,99 @@
 <!doctype html>
 <html lang="en-ZA">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Tumelo Mbuyazi | Software developer in Mbombela</title>
-    <meta
-      name="description"
-      content="Explore Tumelo Mbuyazi’s web, Android and Java projects, including Mahenyeni, FarmLink and HustleFix."
-    />
-    <link rel="icon" href="assets/studio.svg" />
-    <link
-      rel="preload"
-      href="assets/fonts/dm-sans.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link rel="stylesheet" href="portfolio.css" />
-    <script src="portfolio.js" defer></script>
-  </head>
-  <body id="top">
-    <a href="#work" class="skip">Skip to projects</a>
-    <header>
-      <a class="signature" href="#top" aria-label="Tumelo Mbuyazi home">
-        <img width="49" height="42" src="assets/studio.svg" alt="" />
-      </a>
-      <nav aria-label="Main">
-        <a href="#work">Work</a>
-        <a href="#about">About</a>
-        <a href="https://github.com/Tumelo-Mbuyazi">
-          GitHub
-          <svg
-            aria-hidden="true"
-            width="0.8em"
-            height="0.8em"
-            viewBox="0 0 16 16"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-          >
-            <path d="M2 14 14 2M3 2h11v11" />
-          </svg>
-        </a>
-        <a class="contact" href="#contact">Contact</a>
-      </nav>
-    </header>
-    <main>
-      <section class="intro" aria-labelledby="name">
-        <div>
-          <p class="eyebrow">
-            <span></span>
-            Software developer
-          </p>
-          <h1 id="name">
-            Tumelo
-            <br />
-            <em>Mbuyazi</em>
-          </h1>
-          <p class="lead">
-            I build websites and Android apps in Mbombela, South Africa. My work ranges from a
-            local shop’s order system to a marketplace for farmers and students.
-          </p>
-          <div class="actions">
-            <a class="cta" href="#work">
-              View my work
-              <span>↓</span>
-            </a>
-            <a href="mailto:tumelombuyazi96@gmail.com">
-              Email me
-              <svg
-                aria-hidden="true"
-                width="0.8em"
-                height="0.8em"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-              >
-                <path d="M2 14 14 2M3 2h11v11" />
-              </svg>
-            </a>
-          </div>
-        </div>
-        <figure>
-          <img
-            class="portrait"
-            src="assets/tumelo-mbuyazi.webp"
-            width="1122"
-            height="1402"
-            fetchpriority="high"
-            alt="Portrait of Tumelo Mbuyazi"
-          />
-        </figure>
-      </section>
-
-      <section id="work">
-        <div class="work-head">
-          <h2>Selected work</h2>
-          <div class="filters" role="group" aria-label="Filter projects">
-            <button aria-pressed="true" data-kind="all">Featured</button>
-            <button aria-pressed="false" data-kind="web">Web apps</button>
-            <button aria-pressed="false" data-kind="java">Java &amp; Android</button>
-            <button aria-pressed="false" data-kind="tools">Tools</button>
-          </div>
-        </div>
-        <div role="status" class="sr" id="filterStatus"></div>
-        <div class="work">
-          <article data-type="web">
-            <a href="Mahenyeni/" class="cover" aria-label="Open Mahenyeni">
-              <img
-                width="1366"
-                height="872"
-                loading="lazy"
-                src="docs/screenshots/1366-Mahenyeni.jpg"
-                alt="Mahenyeni preview"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                Online store
-                <span>/</span>
-                JavaScript · Supabase · PostgreSQL
-              </div>
-              <h3>Mahenyeni</h3>
-              <p>
-                A customer can request a quote before a price is set. When an order is
-                confirmed, the store reserves the right size or colour and records the stock
-                change.
-              </p>
-              <div class="links">
-                <a href="Mahenyeni/">
-                  Browse catalogue
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-                <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/Mahenyeni">
-                  Source code
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="java">
-            <a
-              href="FarmLink/"
-              class="cover farm"
-              aria-label="View the FarmLink screen designs"
-            >
-              <img
-                src="FarmLink/screens/cover.webp"
-                width="1782"
-                height="1080"
-                alt="FarmLink farmer dashboard, sign-in and crop market design previews"
-                loading="lazy"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                Android marketplace
-                <span>/</span>
-                Java · Firebase
-              </div>
-              <h3>FarmLink</h3>
-              <p>
-                A student orders fresh produce on one phone. The farmer accepts the order on
-                another and the student can follow it through to collection.
-              </p>
-              <div class="links">
-                <a href="FarmLink/">View screens</a>
-                <a href="https://github.com/Tumelo-Mbuyazi/FarmLink">
-                  Android source
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="web">
-            <a href="HustleFix/" class="cover" aria-label="Open HustleFix">
-              <img
-                width="1366"
-                height="872"
-                loading="lazy"
-                src="docs/screenshots/1366-HustleFix.jpg"
-                alt="HustleFix preview"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                Local services
-                <span>/</span>
-                JavaScript · Supabase Auth
-              </div>
-              <h3>HustleFix</h3>
-              <p>
-                Compare nearby jobs, subtract travel and material costs and work out what an
-                hour of work would pay. Job owners can review applications privately.
-              </p>
-              <div class="links">
-                <a href="HustleFix/">
-                  Explore jobs
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-                <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/HustleFix">
-                  Source code
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="java">
-            <a
-              href="https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application"
-              class="cover fuel"
-              aria-label="Open Fuel Management source"
-            >
-              <div aria-hidden="true">
-                <div class="ticket">
-                  <small>Fuel quote</small>
-                  <span>
-                    20.00 L
-                    <i>R22.50 / L</i>
-                  </span>
-                  <span>
-                    Discount
-                    <i>−R30.00</i>
-                  </span>
-                  <strong>R420.00</strong>
-                  <div></div>
-                </div>
-              </div>
-            </a>
-            <div class="description">
-              <div class="tech">
-                Desktop application
-                <span>/</span>
-                JavaFX · FXML
-              </div>
-              <h3>Fuel Management</h3>
-              <p>
-                Enter the litres and unit price, apply a discount in rand and check the total
-                before payment. The browser calculator shows the same steps as the desktop
-                app.
-              </p>
-              <div class="links">
-                <a href="https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application">
-                  Desktop source
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="web">
-            <a
-              href="Delicious-Discoveries/"
-              class="cover"
-              aria-label="Open Delicious Discoveries"
-            >
-              <img
-                width="1366"
-                height="872"
-                loading="lazy"
-                src="docs/screenshots/1366-Delicious-Discoveries.jpg"
-                alt="Delicious Discoveries preview"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                Recipe planner
-                <span>/</span>
-                JavaScript · CSS · Supabase
-              </div>
-              <h3>Delicious Discoveries</h3>
-              <p>
-                Choose a recipe, change the portion count and plan meals for the week. A
-                combined shopping list adds up ingredients across those meals.
-              </p>
-              <div class="links">
-                <a href="Delicious-Discoveries/">
-                  Plan a meal
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-                <a
-                  href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/Delicious-Discoveries"
-                >
-                  Source code
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="web">
-            <a href="Helping%20Paws/" class="cover" aria-label="Open Helping Paws">
-              <img
-                width="1366"
-                height="872"
-                loading="lazy"
-                src="docs/screenshots/1366-Helping-Paws.jpg"
-                alt="Helping Paws preview"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                Adoption directory
-                <span>/</span>
-                JavaScript · PostgreSQL
-              </div>
-              <h3>Helping Paws</h3>
-              <p>
-                Shortlist dogs by size and activity level, compare their needs and prepare an
-                enquiry using fictional shelter profiles.
-              </p>
-              <div class="links">
-                <a href="Helping%20Paws/">
-                  Meet the dogs
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-                <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/Helping%20Paws">
-                  Source code
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="web" data-tool hidden>
-            <a href="StockRun/" class="cover" aria-label="Open StockRun">
-              <img
-                width="1366"
-                height="872"
-                loading="lazy"
-                src="docs/screenshots/1366-StockRun.jpg"
-                alt="StockRun preview"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                Shop purchasing
-                <span>/</span>
-                JavaScript · Offline storage
-              </div>
-              <h3>StockRun</h3>
-              <p>
-                A shop owner enters a budget, shelf counts and pack prices. The shopping list
-                shows what fits in the budget and what has to wait.
-              </p>
-              <div class="links">
-                <a href="StockRun/">
-                  Plan a stock run
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-                <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/StockRun">
-                  Source code
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="web" data-tool hidden>
-            <a href="WaterDiary/" class="cover" aria-label="Open WaterDiary">
-              <img
-                width="1366"
-                height="872"
-                loading="lazy"
-                src="docs/screenshots/1366-WaterDiary.jpg"
-                alt="WaterDiary preview"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                Household records
-                <span>/</span>
-                JavaScript · Offline storage
-              </div>
-              <h3>WaterDiary</h3>
-              <p>
-                Record when the taps run dry, total the hours without water and prepare a
-                follow-up with your municipal reference numbers.
-              </p>
-              <div class="links">
-                <a href="WaterDiary/">
-                  Log an outage
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-                <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/WaterDiary">
-                  Source code
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-          <article data-type="web" data-tool hidden>
-            <a href="QueueLens/" class="cover" aria-label="Open QueueLens">
-              <img
-                width="1366"
-                height="872"
-                loading="lazy"
-                src="docs/screenshots/1366-QueueLens.jpg"
-                alt="QueueLens preview"
-              />
-            </a>
-            <div class="description">
-              <div class="tech">
-                IT support analytics
-                <span>/</span>
-                PostgreSQL · JavaScript
-              </div>
-              <h3>QueueLens</h3>
-              <p>
-                A team can reply on time and still miss a promised update. Compare 360
-                simulated tickets and open a handover to see what the user was told.
-              </p>
-              <div class="links">
-                <a href="QueueLens/">
-                  View report
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-                <a href="QueueLens/?week=1&amp;ticket=1#tickets">Try a handover</a>
-                <a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/QueueLens">
-                  Source code
-                  <svg
-                    aria-hidden="true"
-                    width="0.8em"
-                    height="0.8em"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                  >
-                    <path d="M2 14 14 2M3 2h11v11" />
-                  </svg>
-                </a>
-              </div>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="about">
-        <h2>About me</h2>
-        <div>
-          <p>
-            I study ICT Applications Development at the University of Mpumalanga. I also help
-            first-year students debug their programs. Working through a problem together has
-            taught me to explain what the code is doing, one decision at a time.
-          </p>
-          <p>
-            I’m interested in backend development and application security, especially how to
-            keep private information in the right hands when several people use the same
-            system.
-          </p>
-          <h3>Tools I work with</h3>
-          <p>
-            Java, Android Studio, JavaFX, JavaScript, Python, PostgreSQL, Firebase, Supabase
-            and Git.
-          </p>
-        </div>
-      </section>
-    </main>
-    <footer class="end" id="contact">
-      <div class="inner">
-        <div class="contact-row">
-          <div>
-            <h2>Get in touch</h2>
-            <p>I’m open to graduate and junior developer roles.</p>
-          </div>
-          <div>
-            <a class="email" href="mailto:tumelombuyazi96@gmail.com">
-              tumelombuyazi96@gmail.com
-              <svg
-                aria-hidden="true"
-                width="0.8em"
-                height="0.8em"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-              >
-                <path d="M2 14 14 2M3 2h11v11" />
-              </svg>
-            </a>
-            <button data-copy>Copy email address</button>
-          </div>
-        </div>
-        <nav aria-label="Footer">
-          <a href="#work">Projects</a>
-          <a href="#work" id="openTools">Tools</a>
-          <a href="https://github.com/Tumelo-Mbuyazi">
-            GitHub
-            <svg
-              aria-hidden="true"
-              width="0.8em"
-              height="0.8em"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M2 14 14 2M3 2h11v11" />
-            </svg>
-          </a>
-          <a href="https://github.com/Tumelo-Mbuyazi/Websites/actions">
-            Tests
-            <svg
-              aria-hidden="true"
-              width="0.8em"
-              height="0.8em"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-            >
-              <path d="M2 14 14 2M3 2h11v11" />
-            </svg>
-          </a>
-          <button data-info>Privacy &amp; data</button>
-          <a href="#top">Back to top ↑</a>
-        </nav>
-      </div>
-    </footer>
-    <dialog id="privacy" aria-label="Privacy and data">
-      <h2>Privacy &amp; data</h2>
-      <p>
-        This page has no contact form or analytics. The email link opens your own email app.
-        Individual projects explain how they store your information. Use sample details when
-        exploring the demos.
-      </p>
-      <form method="dialog"><button>Close</button></form>
-    </dialog>
-  </body>
-</html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tumelo Mbuyazi | Software Developer &amp; IT Support</title>
+<meta name="description" content="Explore Tumelo Mbuyazi’s work in Mbombela, South Africa. Try web apps, a network lab and IT support tools, see Android designs and download a CV.">
+<meta name="theme-color" content="#0a1017">
+<meta property="og:title" content="Tumelo Mbuyazi | Software Developer &amp; IT Support">
+<meta property="og:description" content="Web and Android projects, service desk reporting and interactive networking labs from Mbombela, South Africa.">
+<meta property="og:image" content="https://tumelo-mbuyazi.github.io/Websites/docs/screenshots/1366-home.jpg">
+<link rel="icon" href="portfolio/mark.svg">
+<link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/tumelo-mbuyazi.webp" as="image">
+<script>try{if(localStorage.getItem('tm-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
+<link rel="stylesheet" href="portfolio.css?v=3">
+<script src="portfolio/work.js?v=3" defer></script>
+<script src="portfolio.js?v=3" defer></script>
+</head>
+<body id="top">
+<svg aria-hidden="true" class="defs" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17M5 13l7 7 7-7"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 2v13M6.5 10l5.5 5.5 5.5-5.5M4 15v5c0 1 .5 1 1 1h14q1 0 1-1v-5"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.5 1.5m12.6 12.6 1.5 1.5M4.2 19.8l1.5-1.5M18.3 5.7l1.5-1.5"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9.4 9.4 0 0 1 10 3a9.4 9.4 0 1 0 11 11Z"/></symbol>
+<symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.6 11.6 0 0 0-3.7 22.6c.6.1.8-.3.8-.6v-2.2c-3.2.7-3.9-1.4-3.9-1.4-.6-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.7.4-1.2.7-1.5-2.6-.3-5.3-1.3-5.3-5.8 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11.2 11.2 0 0 1 5.9 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.5-2.8 5.5-5.4 5.8.4.4.8 1.1.8 2.2v3.1c0 .3.2.7.8.6A11.6 11.6 0 0 0 12 .7Z"/></symbol>
+<symbol id="linkedin" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M3.4 1h17.2A2.4 2.4 0 0 1 23 3.4v17.2a2.4 2.4 0 0 1-2.4 2.4H3.4A2.4 2.4 0 0 1 1 20.6V3.4A2.4 2.4 0 0 1 3.4 1M4.7 9h3v10.3h-3zM6.2 4a1.8 1.8 0 1 0 0 3.6 1.8 1.8 0 0 0 0-3.6M10 9h3v1.4h.1c.5-.9 1.5-1.7 3.1-1.7 3 0 3.7 2 3.7 4.7v5.9h-3.1v-5.2c0-1.3 0-2.7-1.8-2.7-1.7 0-1.9 1.3-1.9 2.7v5.2H10Z"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
+<symbol id="star" viewBox="0 0 32 32"><path fill="currentColor" stroke="none" d="M16 0C17 12 20 15 32 16 20 17 17 20 16 32 15 20 12 17 0 16 12 15 15 12 16 0"/></symbol>
+<clipPath id="profile-cut" clipPathUnits="objectBoundingBox">
+<path transform="scale(.001302083333 .001041666667)" d="M0 903Q8 876 16 842Q22 814 39 789L74 747L154 707L244 665L279 612L282 612L279 553Q262 521 253 487Q235 490 228 452Q216 400 240 405L243 380Q209 262 281 208Q324 168 375 163Q434 163 480 207Q543 252 514 393L516 408Q536 402 528 456Q525 497 503 491L489 536L493 571Q512 573 523 599L564 641Q658 682 724 723L768 754V960H0Z"/>
+</clipPath></defs></svg>
+<a class="skip" href="#work">Skip to projects</a>
+<header class="header">
+<div class="wrap bar">
+<a class="signature" aria-label="Tumelo Mbuyazi home" href="#top"><img src="portfolio/mark.svg" width="54" height="36" alt=""></a>
+<nav aria-label="Main" id="mainNav"><a href="#top" aria-current="location">Home</a><a href="#work">Projects</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#notes">Notes</a></nav>
+<div class="switches"><button id="theme" class="iconbtn" aria-label="Switch to light mode"><svg class="sun"><use href="#sun"/></svg><svg class="moon"><use href="#moon"/></svg></button><a class="talk" href="#contact">Let's talk <svg><use href="#up"/></svg></a><button id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav"><i></i><i></i></button></div>
+</div></header>
+<main>
+<section class="hero" aria-labelledby="name">
+<div class="wrap intro">
+<div class="introText">
+<div class="available"><i></i>Open to work</div>
+<h1 id="name">Tumelo<br><span>Mbuyazi<span>.</span></span></h1>
+<h2>Software Developer <span>&amp;</span> IT Support</h2>
+<p>I build web and Android apps, troubleshoot networks and turn support data into tools people can use.</p>
+<div class="actions"><a class="btn primary" href="#work">View projects <svg><use href="#down"/></svg></a><a class="btn" href="portfolio/Tumelo_Mbuyazi_CV.pdf" download>Download CV <svg><use href="#download"/></svg></a></div>
+<div class="social"><a aria-label="GitHub profile" href="https://github.com/Tumelo-Mbuyazi"><svg><use href="#git"/></svg></a><a aria-label="LinkedIn profile" href="https://www.linkedin.com/in/thabiso-junior-501435337/"><svg><use href="#linkedin"/></svg></a><span><svg><use href="#pin"/></svg> Mbombela, South Africa</span></div>
+</div>
+<div class="visual">
+<div class="sky" aria-hidden="true"><div class="ring outer"></div><div class="ring inner"></div><i class="orbit"><b></b></i><i class="orbit alt"><b></b></i><div class="orb"></div>
+<svg class="flare f1"><use href="#star"/></svg><svg class="flare f2"><use href="#star"/></svg><svg class="flare f3"><use href="#star"/></svg></div>
+<div class="portrait-mask"><img class="portrait" src="assets/tumelo-mbuyazi.webp" alt="Tumelo Mbuyazi" width="1122" height="1402" fetchpriority="high"></div>
+<div aria-hidden="true" class="tile code"><svg viewBox="0 0 36 36"><path d="m11 10-8 8 8 8M25 10l8 8-8 8M21 5l-6 26"/></svg></div>
+<div aria-hidden="true" class="tile data"><svg viewBox="0 0 36 36"><ellipse cx="18" cy="8" rx="12" ry="5"/><path d="M6 8v20a12 5 0 0 0 24 0V8M6 18a12 5 0 0 0 24 0"/></svg></div>
+<div aria-hidden="true" class="tile android"><svg viewBox="0 0 36 36"><path d="m10 13-4-7m20 7 4-7"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1 27a17 17 0 0 1 34 0Zm8-7a1.6 1.6 0 1 0 3.2 0A1.6 1.6 0 0 0 9 20m15 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 0 0-3.2 0"/></svg></div>
+</div></div></section>
+<section class="wrap section work" id="work">
+<div class="split"><h2 id="work-title">Featured projects<span>.</span></h2><button class="textlink" id="expand">View all projects <svg><use href="#up"/></svg></button></div>
+<div id="filters" class="filters" aria-label="Filter projects" role="group"></div><div class="sr" role="status" id="filterStatus"></div>
+<div id="cards" class="grid"></div>
+<noscript><p><a href="Mahenyeni/">Mahenyeni</a> · <a href="FarmLink/">FarmLink</a> · <a href="QueueLens/">QueueLens</a> · <a href="LabWorks/">LabWorks</a></p></noscript>
+</section>
+<section id="about" class="section border"><div class="wrap bio">
+<div><h2>About me<span>.</span></h2>
+<p>I’m Tumelo Thabiso Mbuyazi, an ICT graduate based in Mbombela. Two problems have shaped how I work. A first-year student needed to find a bug. A shop owner needed to see why a stock count had changed.</p>
+<p>Both taught me to ask what someone has already tried. Today I’m looking for junior development and IT support roles where I can keep working directly with the people using the software.</p>
+<a class="textlink" href="portfolio/Tumelo_Mbuyazi_CV.pdf" download>Download my CV <svg><use href="#download"/></svg></a></div>
+<div class="timeline">
+<div><small>November 2026 – Present</small><h3>Freelance web developer</h3><strong>Mahenyeni (Pty) Ltd · Client project</strong><p>I’m developing the online store, including delivery quotes, inventory history and a guide for the owner.</p></div>
+<div><small>February – November 2025</small><h3>Student mentor</h3><strong>University of Mpumalanga</strong><p>I guided first-year students through debugging, from reproducing an error to checking their own fixes.</p></div>
+<div><small>2024 – 2026 · Completed</small><h3>Diploma in ICT (Applications Development)</h3><strong>University of Mpumalanga · NQF Level 6</strong><p>Nine distinctions, including Basic Statistics (90%) and Application Development 311 (82%).</p></div>
+</div></div></section>
+<section class="section wrap" id="skills"><h2>Skills &amp; training<span>.</span></h2>
+<div class="skillGrid">
+<div><h3>Software development</h3><p>Java, Kotlin, JavaScript, PHP, Python, HTML, CSS, Android Studio, Flutter, JavaFX</p></div>
+<div><h3>Databases &amp; tools</h3><p>PostgreSQL, MySQL, SQLite, Firebase, Supabase, Git, GitHub, Microsoft Office</p></div>
+<div><h3>IT support &amp; networking</h3><p>Windows, troubleshooting, software installation, VLANs, DHCP, IP addressing, Cisco Packet Tracer</p></div>
+<div><h3>Business analysis</h3><p>Requirements gathering, process mapping, software testing, user guides and technical documentation</p></div>
+</div>
+<h3 class="subhead">Certifications</h3>
+<ul class="credentials"><li><strong>Full Stack Development</strong> FNB App Academy · IT Varsity · 2025</li><li><strong>Python Essentials 1</strong> Cisco Networking Academy</li><li><strong>Introduction to Cybersecurity</strong> Cisco Networking Academy</li><li><strong>Cybersecurity Fundamentals</strong> IBM SkillsBuild</li></ul>
+</section>
+<section id="notes" class="section border"><div class="wrap"><h2>Technical notes<span>.</span></h2><div id="posts"></div></div></section>
+</main>
+<footer class="end" id="contact"><div class="wrap">
+<div class="contactPanel"><div class="available"><i></i>Open to work</div>
+<h2>Let’s talk<span>.</span></h2>
+<p>Interested in working together? Reach me by email or on LinkedIn.</p>
+<div class="address"><a class="email" href="mailto:tumelombuyazi96@gmail.com">tumelombuyazi96@gmail.com <svg><use href="#up"/></svg></a><button data-copy>Copy email</button></div>
+<div class="networks"><a href="https://www.linkedin.com/in/thabiso-junior-501435337/">LinkedIn <svg><use href="#up"/></svg></a><a href="https://github.com/Tumelo-Mbuyazi">GitHub <svg><use href="#up"/></svg></a><a href="portfolio/Tumelo_Mbuyazi_CV.pdf" download>Download CV <svg><use href="#download"/></svg></a></div></div>
+<nav aria-label="Footer"><span>© 2026 Tumelo Mbuyazi</span><a href="#work">Projects</a><a href="#about">About</a><button data-info>Privacy &amp; data</button><a href="#top">Back to top ↑</a></nav>
+</div></footer>
+<dialog id="privacy" aria-label="Privacy and data"><form method="dialog"><button class="dismiss">Close</button></form><h2>Privacy &amp; data</h2><p>This page has no analytics or contact form. Theme preference is saved on this device. Email opens in your mail app. Linked projects explain their own storage. Please use fictional details when exploring demos.</p></dialog>
+<dialog id="detail" aria-labelledby="detail-title"></dialog>
+</body></html>

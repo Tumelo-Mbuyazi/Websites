@@ -1,0 +1,64 @@
+@font-face{font-family:DM;src:url(../assets/fonts/dm-sans.woff2);font-weight:100 1000}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fa;color:#11263f;font:16px/1.55 DM,Arial,sans-serif;--color:#195ac7;--night:#10273f;--highlight:#95dcff}
+body.finance{--color:#007774;--night:#023e45;--highlight:#7ff4e0}
+body.access{--color:#6044b3;--night:#242145;--highlight:#cbb5ff}
+.wrap{width:min(1080px,90%);margin:auto}
+header{background:var(--night);color:white}
+header .wrap,.row,.controls,.buttons{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+header .wrap{padding:18px 0}
+header strong{font-size:23px;letter-spacing:-.04em}
+header span{color:var(--highlight)}
+a{color:inherit;text-underline-offset:4px}
+header a{font-size:14px}
+main{padding:42px 0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(34px,4vw,53px);letter-spacing:-.05em;line-height:1.1}
+h2{font-size:22px;letter-spacing:-.03em}
+p{color:#445a70;margin:.6em 0;max-width:74ch}
+small,.muted{font-size:14px;color:#475971}
+button,select,input{color:inherit;font:inherit}
+button,select{cursor:pointer}
+button{border-radius:9px;padding:10px 17px;font-weight:650;color:#fff;background:var(--color);border:1px solid var(--color)}
+button:disabled{cursor:default;opacity:.5}
+button:not(:disabled):hover{filter:brightness(.89)}
+button.outline{background:white;color:var(--color);border:1px solid #c2cfdd}
+button[aria-pressed=false]{background:#eef3f6;color:#253549;border-color:#dee6f0}
+input,select{border:1px solid #b0c0d4;border-radius:8px;width:100%;padding:9px 11px;margin-top:5px;background:white}
+input:invalid{border-color:#ad4141}
+:is(a,input,select,button):focus-visible{outline:3px solid #298ac9;outline-offset:3px}
+.panel{padding:clamp(17px,2.4vw,30px);border:1px solid #dce4ec;background:#fff;border-radius:17px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:25px}
+.columns>*{min-width:0}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding-top:16px}
+label{font-weight:600;font-size:15px;min-width:0;display:block}
+input,select{font-weight:450;font-size:16px}
+.metrics{background:var(--night);color:white;border-radius:15px;padding:24px;margin-top:23px}
+.metrics p,.metrics small{color:#e0e9fa}
+.metrics strong,.metric{font-size:clamp(27px,3vw,36px);letter-spacing:-.04em;display:block;color:var(--highlight)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:124px;margin:8px 0;border-bottom:1px solid #b7cada}
+.bars span{flex:1;background:var(--color);border-radius:4px 4px 0 0}
+.bars .base{opacity:.45}
+.foot{border-top:1px solid #ccd8e2;margin-top:28px;padding-top:20px;font-size:14px;color:#465d72}
+summary{cursor:pointer;color:var(--color);font-weight:600}
+details{margin-top:23px}
+ul{padding-left:18px}
+li{margin-bottom:9px}
+.entry{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;gap:14px;border-bottom:1px solid #dee5ef;padding:18px 0}
+.entry small{display:block}
+.entry select{margin-top:0}
+.entry .feedback{grid-column:1/-1;margin:0;color:var(--color);font-size:15px}
+.buttons{gap:8px;justify-content:flex-start}
+.buttons button{padding:8px 12px;font-size:14px}
+#phone{display:block;width:min(274px,97%);border-radius:24px;border:5px solid #10273f;max-width:100%;margin:20px auto 0;box-shadow:0 10px 34px #14374e25}
+#gallery{background:linear-gradient(125deg,#d1efe7,#a5d9dd)}
+#gallery .buttons{justify-content:center}
+#gallery .buttons button{min-width:80px}
+#budget label{margin:19px 0}
+#records{grid-template-columns:1.8fr 1fr}
+#records .panel:first-child{grid-row:1/3}
+#records aside{align-self:start}
+#records .buttons{margin-top:24px}
+@media(max-width:840px){.columns,#records{grid-template-columns:minmax(0,1fr)}.fields{gap:12px}main{padding:27px 0}.entry{grid-template-columns:1fr 1fr}.entry label{grid-column:1/-1}#gallery .buttons button{min-width:auto}}
+@media(max-width:450px){.fields{grid-template-columns:1fr}.fields label{display:flex;align-items:center;justify-content:space-between;gap:7px}.fields input{width:43%}.metrics{padding:17px}.buttons{gap:6px}.buttons button{padding:7px 9px}}
+

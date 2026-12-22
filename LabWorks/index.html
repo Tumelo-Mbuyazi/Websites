@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LabWorks · Campus routing lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f9;color:#102339;font:15px/1.5 "Segoe UI",Arial,sans-serif}
+main,header>div{max-width:1250px;margin:auto;padding:0 30px}
+header{background:white;border-bottom:1px solid #dae2e9}
+header>div,.row,.title{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{height:69px}.brand{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:-1px;font-weight:750}
+.logo{background:#0d2538;border-radius:9px;display:grid;place-items:center;width:37px;height:37px}
+.eyebrow,.small,.num{font:700 12px/1.5 "Courier New",monospace;letter-spacing:1.2px;color:#006e63;text-transform:uppercase}
+.small{color:#546980;letter-spacing:.8px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,3.2vw,39px);line-height:1.16;letter-spacing:-1.4px;margin:5px 0 8px}
+h2{font-size:18px;letter-spacing:-.4px}.title{margin:28px 0 24px}.muted,footer{color:#51647a}
+button,select{font:inherit;border:1px solid #c5d1dc;border-radius:8px;padding:10px 13px;background:white;color:inherit;cursor:pointer}
+button{font-weight:600}button:hover{border-color:#00796c;background:#f1fffa}
+button:focus-visible,select:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #3ba9f4;outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 327px;gap:18px;align-items:start}
+section,aside{min-width:0}aside,.panel{border:1px solid #dae2e9;background:#fff;border-radius:15px;padding:21px}
+.map{background:#0d1c31;border-radius:15px;overflow:hidden;color:#e3ecf7}
+.map>svg{display:block;width:100%}.map .row{padding:12px 20px 15px;border-top:1px solid #30415b;flex-wrap:wrap}
+.map .small{color:#bcd0e8}#route{font:14px/1.5 "Courier New",monospace;color:#87f0d6;font-weight:700}
+.test{display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:end;margin-top:14px}
+label{display:block;font-weight:600;font-size:14px}select{display:block;width:100%;margin-top:7px;font-weight:400;height:45px}
+.panel{margin-top:16px}.action{background:#006f63;color:white;border-color:#006f63;min-height:45px;padding-inline:22px}
+.action:hover{background:#025e53;color:white}
+.result{background:#f2f6f9;border-radius:9px;padding:15px;margin-top:17px;line-height:1.5;font-size:14px;overflow-wrap:anywhere}
+.result strong{display:block;font-size:16px;margin-bottom:2px}
+.result.ok{background:#e5f8ef;color:#0d5749}.result.block{background:#fff1d9;color:#70460a}
+.controls{margin:12px 0 22px}.toggle{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e4e9f0;cursor:pointer}
+.toggle span{margin-right:auto}.toggle small{font:13px monospace;color:#61758b}
+input{appearance:none;width:39px;height:23px;background:#8394a7;border-radius:20px;margin:0;cursor:pointer;position:relative}
+input:checked{background:#007e6c}input:before{content:"";position:absolute;top:3px;left:3px;border-radius:50%;background:white;width:17px;height:17px}
+input:checked:before{left:19px}
+#progress{color:#006e63;font-weight:700}progress{display:block;width:100%;margin:13px 0 18px;height:7px;accent-color:#008071;border:0;border-radius:8px}
+progress::-webkit-progress-bar{background:#e5ebf1;border-radius:8px}progress::-webkit-progress-value{background:#008071;border-radius:8px}
+ol{list-style:none;padding:0;margin:0}li{display:flex;gap:10px;align-items:flex-start;margin:15px 0;font-size:14px}
+li span{display:block;margin-top:2px}.num{display:grid;place-items:center;border:1px solid #c4d1dc;color:#51647a;border-radius:50%;min-width:24px;height:24px;letter-spacing:0}
+.done .num{background:#007563;color:white;border-color:#007563}.done{color:#136356}
+aside button{width:100%;font-size:14px;margin-top:7px}
+details{margin:16px 0 0;font-size:14px}summary{font-weight:600;cursor:pointer}details p{margin:12px 0;color:#465d72}
+.log{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font:13px/1.5 monospace;padding:10px 0;border-bottom:1px solid #dce4ec}
+footer{font-size:13px;margin:23px 0 30px}.mobile{display:none}
+@media(max-width:970px){.layout{grid-template-columns:1fr}.test{grid-template-columns:1fr 1fr auto}aside{display:grid;grid-template-columns:1fr 1fr;gap:22px}}
+@media(max-width:640px){main,header>div{padding:0 14px}header>div{height:57px}.brand{font-size:20px}.title{align-items:start;margin:21px 0 17px}.title button{font-size:13px;padding:7px 9px}.title p{font-size:14px}
+.test,aside{display:block}.test>*{margin-top:13px}.test button{width:100%}.panel,aside{padding:16px}.map>svg{display:none}.mobile{display:block;padding:18px}.mobile b{display:block;border:1px solid #405979;border-radius:8px;padding:9px;text-align:center}.mobile .row{font:13px monospace;color:#8de7d6;border:0;justify-content:center;padding:12px 0}.map .row{gap:5px}header .small{font-size:10px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><div><div class="brand"><span class="logo"><svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true"><path stroke="#8ee9d1" fill="none" stroke-width="2" d="M6 23L16 7l10 16H6z"/><g fill="#8ee9d1"><circle cx="16" cy="7" r="4"/><circle cx="6" cy="23" r="4"/><circle cx="26" cy="23" r="4"/></g></svg></span>LabWorks</div><a href="../#work" style="font-size:14px;color:inherit">← Portfolio</a></div></header>
+<main>
+<div class="title"><div><div class="eyebrow">Home lab 01 &nbsp; / &nbsp; Routing</div><h1>Campus failover lab</h1>
+<p class="muted">Reach the Mbombela noticeboard from Siyabuswa as network conditions change.</p></div>
+<button id="reset">Reset</button></div>
+<div class="layout">
+<section aria-label="Network and test">
+<div class="map">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 320" role="img" aria-labelledby="ttl description">
+<title id="ttl">Mbombela and Siyabuswa network</title>
+<desc id="description">Cisco 2911 routers joined by primary and backup links. Each campus has a 2960 switch. The noticeboard server is in Mbombela.</desc>
+<defs>
+ <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".8" fill="#32435b"/></pattern>
+ <g id="router" stroke="#77e7cf" stroke-width="1.6">
+   <path d="M-33 -8v17a33 12 0 0 0 66 0V-8" fill="#124646"/>
+   <ellipse cy="-8" rx="33" ry="12" fill="#116660"/>
+   <path d="M-18 -12l11 4 -6 1m6 -1 -2 -4m27 9L7 -7l6 -1m-6 1 2 4M5 -10l13 -4 -2 4m2 -4 -7 0M-5 -5l-13 4 2 -4m-2 4 7 0" fill="none" stroke="#dcfff7" stroke-linejoin="round"/>
+ </g>
+ <g id="switch" stroke="#94bfff" stroke-width="1.6">
+   <path d="M-36 0l10 -11h55l7 11" fill="#345a8d"/>
+   <rect x="-36" y="-1" width="72" height="16" fill="#193557" rx="3"/>
+   <path d="M-29 7h38m8 0h11" stroke-width="5" stroke-dasharray="5 3" stroke="#bbd8ff"/>
+ </g>
+ <style>
+ svg text{font:15px 'Segoe UI',Arial,sans-serif;fill:#c3d0e2}
+ svg .section{font-size:20px;font-weight:700;fill:white}
+ svg .tag{font:bold 13px 'Segoe UI',Arial,sans-serif;letter-spacing:1.5px;fill:#7fe8d3}
+ svg .node{fill:#f3f8ff;font-weight:bold;font-size:16px}
+ svg .mono{font:15px 'Courier New',monospace;fill:#dbe6f7}
+ </style>
+</defs>
+<rect width="1000" height="320" rx="15" fill="#0d1c31"/>
+<rect width="1000" height="320" rx="15" fill="url(#grid)"/>
+<g stroke="#334b68" fill="#13263f">
+ <rect x="16" y="16" width="305" height="288" rx="11"/>
+ <rect x="679" y="16" width="305" height="288" rx="11"/>
+</g>
+<text x="36" y="50" class="section">Mbombela</text><text x="294" y="49" text-anchor="end" class="tag">MB</text>
+<text x="700" y="50" class="section">Siyabuswa</text><text x="961" y="49" text-anchor="end" class="tag">SY</text>
+<path fill="none" stroke="#84a5da" stroke-width="2" d="M231 112v87m538 -87v87M231 215v42M769 215v42"/>
+<g text-anchor="middle">
+ <g id="primary">
+  <path id="primaryLine" d="M263 90H737" stroke="#62e2c3" stroke-width="3"/>
+  <text id="primaryLabel" class="tag" x="500" y="49">PRIMARY  /  COST 10</text>
+  <text class="mono" x="500" y="73">172.16.2.80/30</text>
+  <text x="294" y="80">G0/1</text><text x="706" y="80">G0/1</text>
+ </g>
+ <g id="backup">
+  <path id="backupLine" d="M259 104L302 151H698L741 104" stroke="#f3c473" stroke-dasharray="7 5" stroke-width="2.5" fill="none"/>
+  <text x="293" y="176">G0/2</text><text x="707" y="176">G0/2</text>
+  <text class="mono" x="500" y="178">172.16.2.84/30</text>
+  <text id="backupLabel" class="tag" x="500" y="201" style="fill:#f3c473">BACKUP  /  COST 100</text>
+ </g>
+ <use xlink:href="#router" x="231" y="95"/><use xlink:href="#router" x="769" y="95"/>
+ <use xlink:href="#switch" x="231" y="204"/><use xlink:href="#switch" x="769" y="204"/>
+ <text x="500" y="256" class="tag" style="fill:#a9bfdf">OSPF  /  AREA 0</text>
+ <text id="routeNote" x="500" y="279" class="mono">172.16.0.0/21</text>
+</g>
+<text x="36" y="92" class="node">R-MB</text><text x="36" y="112">Cisco 2911</text>
+<text x="36" y="149">G0/0 → G0/1</text><text x="36" y="169">802.1Q trunk</text>
+<text x="36" y="204" class="node">SW-MB</text><text x="36" y="224">Catalyst 2960</text>
+<g text-anchor="end">
+ <text x="961" y="92" class="node">R-SY</text><text x="961" y="112">Cisco 2911</text>
+ <text x="961" y="149">G0/0 → G0/1</text><text x="961" y="169">802.1Q trunk</text>
+ <text x="961" y="204" class="node">SW-SY</text><text x="961" y="224">Catalyst 2960</text>
+</g>
+<g fill="#1d3756" stroke="#40628b">
+ <rect x="34" y="251" rx="6" width="269" height="36"/><rect x="697" y="251" rx="6" width="269" height="36"/>
+</g>
+<g text-anchor="middle"><text x="168" y="274">Noticeboard · 172.16.2.66</text><text x="831" y="274">IT · Sales · Staff · Guest</text></g>
+</svg>
+<div class="mobile"><b>Mbombela · 172.16.2.66</b><div class="row" id="mobileLinks"></div><b>Siyabuswa · R-SY</b></div>
+<div class="row"><span class="small">R-SY &nbsp; / &nbsp; Selected path</span><span id="route" aria-live="polite"></span></div></div>
+<div class="panel"><div class="row"><h2>Test connectivity</h2><span class="small">172.16.2.66</span></div>
+<form class="test" id="test">
+<label>Source client<select id="client"><option value="staff">Staff · VLAN 60</option><option value="guest">Guest · VLAN 70</option></select></label>
+<label>Traffic<select id="service"><option value="ping">Ping (ICMP)</option><option value="http">HTTP (TCP 80)</option></select></label>
+<button type="submit" class="action">Run test &nbsp; →</button></form>
+<div class="result" id="result" role="status"></div>
+<details><summary>How does the model decide?</summary>
+<p>The guest rule runs on entry to R-SY. It permits HTTP to this server and blocks guest echo requests. Staff can send both. For permitted traffic the router selects the available link with the lowest cost. A common LAN cost has no effect on that choice.</p>
+<p>This model assumes the server is running, addressing is correct and OSPF has converged. It sends no packets and does not model convergence time. Each run is a simulated prediction.</p></details>
+<details><summary id="logLabel">Run history (0)</summary><div id="log"></div></details>
+</div></section>
+<aside><div><h2>WAN links</h2>
+<div class="controls">
+<label class="toggle"><span>Primary</span><small>Cost 10</small><input id="p" type="checkbox" checked aria-label="Primary link up"></label>
+<label class="toggle"><span>Backup</span><small>Cost 100</small><input id="b" type="checkbox" checked aria-label="Backup link up"></label>
+</div></div>
+<div><div class="row"><h2>Challenges</h2><span id="progress" aria-live="polite">0 / 5</span></div>
+<progress id="bar" max="5" value="0" aria-label="Challenges complete"></progress>
+<ol id="tasks"></ol>
+<button id="save" disabled>Save run history</button></div></aside>
+</div><footer>LabWorks &nbsp; / &nbsp; Tumelo Mbuyazi &nbsp; · &nbsp; Educational network model. History lasts until reset or reload.</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const tasks = [
+  "Ping as staff with both links up.",
+  "Disable the primary link. Repeat the staff ping over the backup.",
+  "With a link up, open the page as a guest using HTTP.",
+  "Keep a link up and try a guest ping to the same server.",
+  "Take both links down and test as staff. Restore both links when done."
+];
+const checks = new Set();
+const runs = [];
+function snapshot(){
+  const p=$('p').checked, b=$('b').checked;
+  const path=p?'Primary':b?'Backup':'No route';
+  const via=p?'172.16.2.81':b?'172.16.2.85':'—';
+  return {p,b,path,via,guest:$('client').value==='guest',web:$('service').value==='http'};
+}
+function draw(){
+  const s=snapshot();
+  for(const [id,on,cost] of [['primary',s.p,10],['backup',s.b,100]]){
+    const active=id===s.path.toLowerCase();
+    $(id+'Label').textContent=id.toUpperCase()+' / '+(on?'COST '+cost:'DOWN');
+    $(id+'Line').setAttribute('stroke-width',active?'4':'2');
+    $(id+'Line').setAttribute('stroke-dasharray',active?'none':'7 5');
+    $(id).setAttribute('opacity',on?'1':'.48');
+  }
+  $('mobileLinks').textContent='Primary '+(s.p?'up':'down')+'  /  Backup '+(s.b?'up':'down');
+  $('routeNote').textContent=(Number(s.p)+Number(s.b))+' of 2 links up';
+  $('route').textContent=s.p||s.b?s.path+' · '+s.via:'No route to MB';
+  $('result').className='result';
+  $('result').textContent="Choose a client and traffic type, predict the outcome, then run the test.";
+  progress();
+}
+function progress(){
+  const count=checks.size;
+  $('tasks').replaceChildren();
+  tasks.forEach((task,i)=>{
+    const li=document.createElement('li'), number=document.createElement('b'), label=document.createElement('span');
+    const done=checks.has(i);
+    li.className=done?'done':'';
+    number.className='num';
+    number.textContent=done?'✓':i+1;
+    label.textContent=task;
+    li.append(number,label);$('tasks').append(li);
+  });
+  $('progress').textContent=count+' / '+tasks.length;
+  $('bar').value=count;
+  $('save').disabled=runs.length===0;
+  if(count===5 && $('p').checked && $('b').checked) $('progress').textContent='5 / 5 · Restored';
+}
+function simulate(s){
+  if(s.guest&&!s.web) return ['Blocked by guest ACL','R-SY drops the echo request on VLAN 70 before routing. Try HTTP to the same server.','ACL'];
+  if(!s.p&&!s.b) return ['No route','Neither WAN is available. Restore a link to reach Mbombela.','Unavailable'];
+  return [s.web?'HTTP 200 · Noticeboard loaded':'Echo reply received',s.path+' via '+s.via+'. '+(s.p?'The primary path has cost 10.':'The primary path is down. OSPF uses the backup with cost 100.'),s.path];
+}
+$('test').onsubmit = event=>{
+  event.preventDefault();
+  const s=snapshot(), [headline,reason,taken]=simulate(s);
+  if(s.p&&s.b&&!s.guest&&!s.web)checks.add(0);
+  if(!s.p&&s.b&&!s.guest&&!s.web)checks.add(1);
+  if((s.p||s.b)&&s.guest)checks.add(s.web?2:3);
+  if(!s.p&&!s.b&&!s.guest)checks.add(4);
+  const success=['Primary','Backup'].includes(taken);
+  $('result').className='result '+(success?'ok':'block');
+  const heading=document.createElement('strong');
+  heading.textContent=headline;
+  $('result').replaceChildren(heading,document.createTextNode(reason));
+  const row=[runs.length+1,s.guest?'Guest':'Staff',s.web?'HTTP':'Ping',s.p?'up':'down',s.b?'up':'down',taken,success?s.via:'—',headline];
+  runs.push(row);
+  const line=document.createElement('div');line.className='log';
+  line.textContent='#'+row[0]+' · '+row[1]+' / '+row[2]+' · '+taken+' · '+headline;
+  $('log').prepend(line);$('logLabel').textContent='Run history ('+runs.length+')';progress();
+};
+$('save').onclick=()=>{
+  const rows=[['Simulation run','Source','Traffic','Primary','Backup','Decision','Next hop','Predicted outcome'],...runs];
+  const data=rows.map(row=>row.join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([data],{type:'text/csv;charset=utf-8'}));
+  a.download='LabWorks-simulation.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+$('reset').onclick=()=>{
+  checks.clear();runs.length=0;$('test').reset();$('p').checked=$('b').checked=true;
+  $('log').replaceChildren();$('logLabel').textContent='Run history (0)';draw();
+};
+for(const id of ['p','b','client','service'])$(id).onchange=draw;
+draw();
+</script>
+</body>
+</html>

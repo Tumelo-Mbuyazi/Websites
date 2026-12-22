@@ -1,17 +1,29 @@
-# Tumelo Mbuyazi · Software development portfolio
+# Tumelo Mbuyazi · Software development and IT support
 
 [Visit the portfolio](https://tumelo-mbuyazi.github.io/Websites/) · [Browser tests](https://github.com/Tumelo-Mbuyazi/Websites/actions/workflows/browser.yml) · [Development notes](docs/development.md)
 
-My web projects include a South African general store, a local jobs marketplace, a meal planner and an adoption directory. The portfolio also includes a walkthrough of a FarmLink order and a working fuel calculator.
+I build web and Android applications and work on IT support and networking projects in Mbombela, South Africa. My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
 
-## Featured projects
+The four featured projects are Mahenyeni, FarmLink, QueueLens and LabWorks. Each case study covers the problem, my contribution and something to try. The design previews, client work and academic proposals are labelled separately.
+
+## Try the labs
+
+| Project | How to explore it |
+| --- | --- |
+| [LabWorks](https://tumelo-mbuyazi.github.io/Websites/LabWorks/) | Test a [two-campus model](LabWorks/). Switch the primary link off, compare staff and guest rules and export your five challenge results. No network packets are sent. |
+| [CloudPlan](https://tumelo-mbuyazi.github.io/Websites/CloudPlan/) | Compare two [capacity plans](CloudPlan/) over 30 days. Change the peak demand to see how much capacity is idle. Inputs are fictional rates, with no cloud deployment. |
+| [AccessDesk](https://tumelo-mbuyazi.github.io/Websites/AccessDesk/) | Review five [fictional access records](AccessDesk/) against the supplied policy. Check your decisions and export a CSV. No system accounts are connected. |
+| [FinLink](https://tumelo-mbuyazi.github.io/Websites/FinLink/) | Browse [original Flutter screenshots and an independent web budget calculator](FinLink/). No bank data is used. |
+| [LifeLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Select Business analysis and explore a proposed administrative handover. This is an academic proposal, with no live medical records. |
+
+## Web and mobile projects
 
 | Project | Try it | Source |
 | --- | --- | --- |
 | [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | Browse products and save favourites. The public catalogue has checkout disabled. The full store supports quotes, stock reservations, deliveries and supplier records. | [Store](Mahenyeni/) · [Inventory](Mahenyeni/supabase/06-inventory.sql) |
 | [FarmLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Follow a sample order or [explore nine Android design previews](https://tumelo-mbuyazi.github.io/Websites/FarmLink/). | [Android project](https://github.com/Tumelo-Mbuyazi/FarmLink) |
 | [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Estimate pay after transport and materials. Signed-in users can post local jobs and manage applications. | [Job board](HustleFix/board.js) |
-| [Fuel Management](https://tumelo-mbuyazi.github.io/Websites/#work) | Try a fuel quote with your own litres, price and discount. | [JavaFX project](https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application) |
+| [FuelSure](https://tumelo-mbuyazi.github.io/Websites/#work) | Choose Mobile & Java and try a fuel quote with your own litres, price and discount. | [JavaFX project](https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application) |
 | [Delicious Discoveries](https://tumelo-mbuyazi.github.io/Websites/Delicious-Discoveries/) | Plan a week’s meals and turn the ingredients into a shopping list. | [Meal planner](Delicious-Discoveries/planner.js) |
 | [Helping Paws](https://tumelo-mbuyazi.github.io/Websites/Helping%20Paws/) | Compare fictional dog profiles and save a private enquiry draft. | [Enquiries](Helping%20Paws/helping-paws.js) |
 
@@ -43,7 +55,7 @@ My web projects include a South African general store, a local jobs marketplace,
 
 ## Code organisation
 
-Each app has its own entry point and logic. The [recipe catalogue](Delicious-Discoveries/catalogue.js), [recipe browser](Delicious-Discoveries/recipes.js) and [meal planner](Delicious-Discoveries/planner.js) share the original images. Older recipe links redirect to the corresponding views.
+Each app has its own entry point and logic. Project entries and notes live in [portfolio/work.js](portfolio/work.js), with filters, walkthroughs and accessible dialogs in [portfolio.js](portfolio.js). The [recipe catalogue](Delicious-Discoveries/catalogue.js), [recipe browser](Delicious-Discoveries/recipes.js) and [meal planner](Delicious-Discoveries/planner.js) share the original images. Older recipe links redirect to the corresponding views.
 
 - [Shared JavaScript](shared/js) handles navigation, API requests and browser storage.
 - [Shared styles](shared/css) cover layouts and controls. Individual projects can extend them.
@@ -52,7 +64,7 @@ Each app has its own entry point and logic. The [recipe catalogue](Delicious-Dis
 
 ## Navigation and accessibility
 
-HustleFix and Helping Paws rotate featured photos every five seconds. Use the arrow controls to move manually or pause the slideshow. Reduced motion preferences turn autoplay off. The homepage opens with six featured projects. Select Tools to find StockRun, WaterDiary and QueueLens. Saved job shortcuts and recipe shopping lists stay in the browser. The cooking guide and fuel calculator are local interactions.
+HustleFix and Helping Paws rotate featured photos every five seconds. Use the arrow controls to move manually or pause the slideshow. Reduced motion preferences turn autoplay off. The homepage opens with four featured projects. Select All projects for the complete list. The light and dark themes persist locally, and animation follows the reduced motion setting. Saved job shortcuts and recipe shopping lists stay in the browser. The cooking guide and fuel calculator are local interactions.
 
 ## How it works
 

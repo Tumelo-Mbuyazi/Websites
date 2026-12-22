@@ -1,0 +1,29 @@
+<!doctype html><html lang="en-ZA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinLink | What’s left to spend?</title><link rel="stylesheet" href="../portfolio/lab.css">
+<link rel="icon" href="../portfolio/mark.svg"></head>
+<body class="finance"><header><div class="wrap"><strong>FinLink<span>.</span></strong><a href="../#work">← Portfolio</a></div></header>
+<main class="wrap"><h1>What’s left to spend?</h1><p>FinLink is a Flutter prototype for budgeting in rand. Browse the original app screens and try a separate browser calculation. Use fictional amounts. No banking connection or saved entries.</p><div class="columns"><div class="panel" id="gallery"><div class="buttons" role="group" aria-label="App screens">
+<button aria-pressed="true">Home</button><button aria-pressed="false">Insights</button><button aria-pressed="false">Goals</button></div>
+<img id="phone" src="home.png" alt="FinLink Home screen" width="780" height="1688" style="height:auto"></div>
+<form class="panel" id="budget"><div class="row"><h2>Sample month</h2><button class="outline" type="reset">Reset</button></div>
+<label>Income (R)<input type="number" min="0" max="10000000" step="0.01" required value="6500"></label>
+<label>Expenses (R)<input type="number" min="0" max="10000000" step="0.01" required value="3700"></label>
+<label>Reserved for goals (R)<input type="number" min="0" max="10000000" step="0.01" required value="1200"></label>
+<div class="metrics" id="available" aria-live="polite"></div>
+<p>Expenses and your savings target are deducted from income. A shortfall means the plan needs adjusting.</p></form></div>
+<div class="foot row"><span>Built for Tumelo Mbuyazi’s portfolio · Local demo</span><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/FinLink">Demo source ↗</a></div></main>
+<script>
+const $=s=>document.querySelector(s);
+const money=n=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(n);
+document.querySelectorAll('#gallery button').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('#gallery button').forEach(k=>k.setAttribute('aria-pressed',String(k===b)));
+ $('#phone').src=b.textContent.toLowerCase()+'.png';$('#phone').alt='FinLink '+b.textContent+' screen';
+});
+function refresh(){
+ const [income,expenses,goal]=[...document.querySelectorAll('input')].map(e=>Math.round(e.valueAsNumber*100));
+ const available=income-expenses-goal;
+ $('#available').innerHTML=$('#budget').checkValidity()?'<small>'+(available<0?'Shortfall':'Available after savings')+'</small><strong>'+money(Math.abs(available)/100)+'</strong>':'Enter valid non-negative amounts in rand.';
+}
+$('#budget').oninput=refresh;$('#budget').onsubmit=e=>e.preventDefault();$('#budget').onreset=()=>setTimeout(refresh);refresh();
+</script></body></html>

@@ -1,110 +1,147 @@
-// Keep the six main projects in view and let visitors explore the smaller tools.
-const filters = document.querySelectorAll("[data-kind]");
-const projects = document.querySelectorAll(".work article");
-function choose(kind) {
-  let count = 0;
-  filters.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.kind === kind)));
-  projects.forEach((card) => {
-    const tool = card.hasAttribute("data-tool");
-    const show =
-      kind === "all" ? !tool : kind === "tools" ? tool : card.dataset.type === kind;
-    card.hidden = !show;
-    if (show) count++;
-  });
-  document.getElementById("filterStatus").textContent = count + " projects shown";
+"use strict";
+const $ = s=>document.querySelector(s);
+const icon = id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
+const link = (url,label,cls="")=>`<a class="${cls}" href="${url}">${label} ${icon('up')}</a>`;
+const trigger=(key,label,cls="")=>`<button type="button" class="${cls}" data-view="${key}">${label}</button>`;
+const menu=$("#menu"),nav=$("#mainNav"),theme=$("#theme");
+function toggleMenu(open){
+ menu.setAttribute("aria-expanded",String(open));menu.setAttribute("aria-label",open?"Close menu":"Open menu");
+ nav.classList.toggle("show",open);
 }
-filters.forEach((b) => (b.onclick = () => choose(b.dataset.kind)));
-document.getElementById("openTools").onclick = () => choose("tools");
-document.querySelector("[data-info]").onclick = () =>
-  document.getElementById("privacy").showModal();
-document.querySelector("[data-copy]").onclick = async (e) => {
-  const address = document.querySelector(".email").href.slice(7),
-    button = e.currentTarget;
-  try {
-    await navigator.clipboard.writeText(address);
-    button.textContent = "Email copied";
-    setTimeout(() => (button.textContent = "Copy email address"), 1800);
-  } catch {
-    window.prompt("Copy the email address", address);
-  }
+menu.onclick=()=>toggleMenu(!nav.classList.contains("show"));
+document.addEventListener("click",e=>{if(!menu.contains(e.target)) toggleMenu(false)});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&nav.classList.contains("show")){toggleMenu(false);menu.focus()}});
+document.addEventListener("focusin",e=>{if(!e.target.closest(".bar"))toggleMenu(false)});
+function themeLabel(){
+ const light=document.documentElement.dataset.theme==="light";
+ theme.setAttribute("aria-label",light?"Switch to dark mode":"Switch to light mode");
+ $('meta[name="theme-color"]').content=light?"#f8fbfc":"#0a1017";
+}
+themeLabel();
+theme.onclick=()=>{
+ const mode=document.documentElement.dataset.theme==="light"?"dark":"light";
+ document.documentElement.dataset.theme=mode;
+ try{localStorage.setItem("tm-theme",mode)}catch{}
+ themeLabel();
+};
+const scrollLinks=Array.from(nav.querySelectorAll("a"));
+function active(){
+ let index=0;
+ scrollLinks.forEach((a,i)=>{if($(a.hash).getBoundingClientRect().top<=125)index=i});
+ if($("#contact").getBoundingClientRect().top<innerHeight*.7)index=-1;
+ scrollLinks.forEach((a,i)=>{if(i===index)a.setAttribute("aria-current","location");else a.removeAttribute("aria-current")});
+}
+let ticking=false;
+addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(()=>{active();ticking=false});ticking=true}},{passive:true});
+$("#filters").innerHTML=Object.entries(filters).map(([key,label])=>`<button data-kind="${key}" aria-pressed="false">${label}</button>`).join("");
+const detail=$("#detail");
+function picture(project){
+ const {id,name,id:slug}=project;
+ if(id==="FinLink")return `<div class="phones"><img loading="lazy" src="FinLink/insights.png" alt=""><img loading="lazy" src="FinLink/home.png" alt="FinLink home"><img loading="lazy" src="FinLink/goals.png" alt=""></div>`;
+ return `<img width="1366" height="850" loading="lazy" src="${project.image||'docs/screenshots/1366-'+slug+'.jpg'}" alt="${name||id} preview">`;
+}
+function destinations(project){
+ const {id,folder=id,code=rootCode+folder,extra,additional,action}=project;
+ const demo=["FuelSure","LifeLink"].includes(id)?trigger(id,action):link(folder+"/",action);
+ const extraLink=!extra?'':additional?link(additional,extra):trigger('order',extra);
+ return `<div class="links">${demo}${extraLink}${link(code,id==='FinLink'||id==='LifeLink'?'Demo code':'GitHub','src')}</div>`;
+}
+$("#cards").innerHTML=projects.map((p,i)=>`<article class="card" data-groups="${p.groups}" data-id="${p.id}" hidden>
+ <button class="cover ${p.id}" aria-label="View ${p.name||p.id} case study" data-view="case/${i}">${picture(p)}</button>
+ <div class="cardbody"><small>${p.status}</small>
+ <h3>${p.name||p.id}</h3>
+ <p>${p.summary}</p><div class="tags">${p.tags.split(' / ').map(tag=>'<span>'+tag+'</span>').join('')}</div>
+ <button class="case" data-view="case/${i}">Case study ${icon('up')}</button>
+ ${destinations(p)}</div></article>`).join("");
+const collection=Array.from($("#cards").children);
+function choose(kind){
+ if(!Object.hasOwn(filters,kind))kind="featured";
+ let count=0;
+ $("#filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(kind===b.dataset.kind)));
+ collection.forEach((card,i)=>{
+  const show=kind==="all"||kind==="featured"&&i<4||card.dataset.groups.split(" ").includes(kind);
+  card.hidden=!show;
+  if(show){card.style.setProperty('--n',Math.min(count,3));count++}
+ });
+ $("#filterStatus").textContent=`${count} projects shown`;
+ $("#work-title").innerHTML=(kind==="featured"?"Featured projects":kind==="all"?"All projects":filters[kind])+'<span>.</span>';
+ $("#expand").innerHTML=(kind==="all"?"Show featured":"View all projects")+" "+icon("up");
+ $("#expand").dataset.kind=kind==="all"?"featured":"all";
+ try{history.replaceState({...history.state,projects:kind},"")}catch{}
+ active();
+}
+$("#work").addEventListener('click',e=>{
+ const b=e.target.closest("[data-kind]");if(b){choose(b.dataset.kind)}
+});
+choose(history.state?.projects||"featured");
+$("#posts").innerHTML=articles.map((a,i)=>`<button data-view="note/${i}"><small>${a.category}</small><strong>${a.title}</strong>${icon('up')}</button>`).join("");
+function openDetail(title,kicker,content,setup){
+ detail.innerHTML=`<form class="close" method="dialog"><button class="dismiss">Close</button></form><small>${kicker}</small><h2 id="detail-title">${title}</h2>${content}`;
+ if(setup)setup();
+ if(!detail.open)detail.showModal();
+ detail.scrollTop=0;
+ detail.querySelector('.dismiss').focus({preventScroll:true});
+}
+function showItem(key){
+ const [type,num]=key.split('/');
+ if(type==='case'){
+   const p=projects[Number(num)];
+   openDetail(p.name||p.id,p.status,`<div class="casepic ${p.id}">${picture(p)}</div>
+    <small>${p.tags}</small><h3>The problem</h3><p>${p.problem}</p><h3>My approach</h3><p>${p.built}</p><h3>What to try</h3><p>${p.detail}</p>${destinations(p)}`);
+ }else if(type==="note"){
+   const a=articles[Number(num)];
+   openDetail(a.title,a.category,a.paragraphs.map(s=>'<p>'+s+'</p>').join('')+link(a.link,a.label,"textlink"));
+ }else if(type==="FuelSure"){
+   openDetail("Fuel quote","FuelSure · Browser demo",`<p>Example pricing in rand. Change the values to recalculate.</p>
+   <form class="fuel-form"><label>Litres<input type="number" min="0.01" max="1000" step="0.01" required value="20"></label>
+   <label>Price per litre (R)<input type="number" min="0.01" max="1000" step="0.01" required value="22.50"></label>
+   <label>Discount (R)<input type="number" min="0" max="1000000" step="0.01" required value="30"></label>
+   <output aria-live="polite"></output><button type="reset">Reset example</button></form>`,()=>{
+     const form=$(".fuel-form");
+     const update=()=>{
+       const [l,r,d]=Array.from(form.querySelectorAll("input"),i=>i.valueAsNumber);
+       const total=Math.round(Math.round(l*100)*Math.round(r*100)/100)-Math.round(d*100);
+       form.querySelector("output").textContent=!form.checkValidity()?"Check the quantities and prices.":total<0?"Discount exceeds the subtotal.":"Total  R"+(total/100).toFixed(2);
+     };
+     form.oninput=update;form.onreset=()=>setTimeout(update,0);form.onsubmit=e=>e.preventDefault();update();
+   });
+ }else{
+   const farm=type==="order";
+   const stages=farm?[
+    ["Student","Choose two kilograms of tomatoes and send the order to the farmer.","Place order"],
+    ["Farmer","The order is waiting in incoming orders.","Accept order"],
+    ["Farmer","Pack the tomatoes and update their status.","Mark ready"],
+    ["Student","Your order is ready for collection.","Start again"]
+   ]:[
+    ["Request received","A fictional hospital has submitted a request. A coordinator checks the required fields.","Check request"],
+    ["Check availability","The requested quantity is greater than the recorded stock for this example.","Flag shortage"],
+    ["Review required","The request goes to the designated coordinator. Record the handover and notify the requester.","Record handover"],
+    ["Awaiting a decision","The requester can see who is handling the request. A coordinator must review the next action.","Start again"]
+   ];
+   openDetail(farm?"FarmLink order":"LifeLink workflow",farm?"Illustrative walkthrough":"Academic proposal",`<p>${farm?'A sample buyer and seller journey. No order is sent.':'An administrative example using fictional data. No live requests are processed.'}</p>
+   <div class="stage" aria-live="polite"></div><button class="btn primary advance"></button>`,()=>{
+    let step=0;
+    function next(){
+      const [heading,desc,action]=stages[step];
+      $(".stage").innerHTML=`<small>Step ${step+1} of ${stages.length}</small><h3>${heading}</h3><p>${desc}</p>`;
+      $(".advance").textContent=action;step=(step+1)%stages.length;
+    }
+    $(".advance").onclick=next; next();
+   });
+ }
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("[data-view]");if(b)showItem(b.dataset.view);
+});
+$("[data-info]").onclick=()=>$("#privacy").showModal();
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{
+ if(e.target!==d)return;
+ const r=d.getBoundingClientRect();
+ if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+}));
+$("[data-copy]").onclick=async e=>{
+ const button=e.currentTarget, email=$(".email").href.slice(7);
+ try{await navigator.clipboard.writeText(email);button.textContent="Copied";setTimeout(()=>button.textContent="Copy email",2000)}
+ catch{window.prompt("Copy the email address",email)}
 };
 
-// The browser walkthroughs use example data and never write to a real order.
-const quote = document.querySelector(".fuel").closest("article");
-const farm = document.querySelector(".farm").closest("article");
-function previewButton(card, text, html) {
-  const button = document.createElement("button");
-  button.className = "preview";
-  button.textContent = text;
-  card.querySelector(".links").prepend(button);
-  const dialog = document.createElement("dialog");
-  dialog.setAttribute("aria-label", card.querySelector("h3").textContent);
-  dialog.innerHTML =
-    '<button aria-label="Close" class="dismiss" aria-label="Close">×</button>' + html;
-  dialog.querySelector(".dismiss").onclick = () => dialog.close();
-  document.body.append(dialog);
-  button.onclick = () => {
-    if (card === farm) {
-      step = 0;
-      advance();
-    }
-    dialog.showModal();
-  };
-  return dialog;
-}
-const fuelDemo = previewButton(
-  quote,
-  "Try a fuel quote",
-  `
-  <h2>Fuel quote</h2><p>A web example of the desktop calculation. Prices are illustrative.</p>
-  <form>
-  <label>Litres<input type="number" min="0.01" max="1000" step="0.01" required value="20"></label>
-  <label>Price per litre (R)<input type="number" min="0.01" max="1000" step="0.01" required value="22.50"></label>
-  <label>Discount (R)<input type="number" min="0" step="0.01" required value="30"></label>
-  <output aria-live="polite"></output><button type="reset">Reset example</button></form>`,
-);
-const form = fuelDemo.querySelector("form");
-function updateQuote() {
-  const [litres, price, discount] = Array.from(
-    form.querySelectorAll("input"),
-    (input) => input.valueAsNumber,
-  );
-  const amount = Math.round(litres * price * 100) - Math.round(discount * 100);
-  form.querySelector("output").textContent = !form.checkValidity()
-    ? "Check the quantities and prices."
-    : amount < 0
-      ? "Discount exceeds the subtotal."
-      : "Total  R" + (amount / 100).toFixed(2);
-}
-form.oninput = updateQuote;
-form.onreset = () => setTimeout(updateQuote, 0);
-form.onsubmit = (e) => e.preventDefault();
-updateQuote();
-const farmDemo = previewButton(
-  farm,
-  "Follow a sample order",
-  `
-  <h2>FarmLink order</h2><p>A walkthrough of the two roles in the Android app. No order will be sent.</p>
-  <small>Tomatoes · 2 kg</small><h3></h3><p aria-live="polite"></p>
-  <button class="advance"></button>`,
-);
-const stages = [
-  [
-    "Student",
-    "Choose produce from the marketplace and send the order to the farmer.",
-    "Place order",
-  ],
-  ["Farmer", "The order is waiting in the farmer’s incoming orders.", "Accept order"],
-  ["Farmer", "Pack the two kilograms of tomatoes and update the order status.", "Mark ready"],
-  ["Student", "The order tracker now shows the tomatoes are ready.", "Start again"],
-];
-let step = 0;
-function advance() {
-  const [role, description, action] = stages[step];
-  farmDemo.querySelector("h3").textContent = role;
-  farmDemo.querySelector("[aria-live]").textContent = description;
-  farmDemo.querySelector(".advance").textContent = action;
-  step = (step + 1) % stages.length;
-}
-farmDemo.querySelector(".advance").onclick = advance;
-advance();

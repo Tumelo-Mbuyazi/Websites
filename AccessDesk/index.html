@@ -1,0 +1,40 @@
+<!doctype html><html lang="en-ZA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AccessDesk | Staff access review</title><link rel="stylesheet" href="../portfolio/lab.css">
+<link rel="icon" href="../portfolio/mark.svg"></head>
+<body class="access"><header><div class="wrap"><strong>AccessDesk<span>.</span></strong><a href="../#work">← Portfolio</a></div></header>
+<main class="wrap"><h1>Staff access review</h1><p>Decide which permissions each person needs today. This is a defensive training exercise with fictional records. No accounts are connected or changed.</p><div class="columns" id="records"><div class="panel"><div class="row"><h2>Review queue</h2><button id="reset" class="outline">Reset</button></div>
+<div id="queue"></div><div class="buttons"><button id="check">Check decisions</button><button class="outline" id="csv" disabled>Export decisions</button></div></div>
+<aside class="panel"><h2>Role policy</h2><ul><li><b>Support</b> can update tickets.</li><li><b>Finance</b> can view invoices.</li><li><b>Learning</b> can edit courses.</li></ul>
+<p>Keep only the listed permission for the current role. Remove any others. Escalate when a role is missing.</p><div class="metrics" role="status" id="score"></div></aside></div>
+<div class="foot row"><span>Built for Tumelo Mbuyazi’s portfolio · Local demo</span><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/AccessDesk">Demo source ↗</a></div></main>
+<script>
+const $=s=>document.querySelector(s);
+const money=n=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(n);
+const roles={Support:'Update tickets',Finance:'View invoices',Learning:'Edit courses'};
+const records=[['Lerato','Support','View invoices'],['Sipho','Learning','Edit courses'],['Amina','Unconfirmed','Update tickets'],['Thando','Finance','Update tickets'],['Naledi','Finance','View invoices']];
+function answer([user,role,access]){return !roles[role]?'Escalate':roles[role]===access?'Keep':'Remove'}
+$('#queue').innerHTML=records.map(([name,role,access],i)=>'<div class="entry"><span><b>'+name+'</b><small>'+role+'</small></span><span>'+access+'</span><label><select aria-label="Decision for '+name+'"><option value="">Choose</option><option>Keep</option><option>Remove</option><option>Escalate</option></select></label><p hidden class="feedback"></p></div>').join('');
+const selects=[...document.querySelectorAll('select')],feedback=[...document.querySelectorAll('.feedback')];
+function review(assess){
+ let count=0,correct=0;
+ records.forEach((row,i)=>{
+  const actual=selects[i].value, expected=answer(row);
+  if(actual)count++;
+  if(actual===expected)correct++;
+  feedback[i].hidden=!assess;
+  feedback[i].textContent=!actual?'Select a decision.':actual===expected?'Matches the policy.':expected==='Escalate'?'A missing role needs review.':row[1]+' only needs “'+roles[row[1]]+'”. Check your decision.';
+ });
+ $('#score').innerHTML='<small>'+(assess?'Policy matches':'Decisions made')+'</small><strong>'+(assess?correct:count)+' / '+records.length+'</strong>';
+ $('#csv').disabled=!assess||count!==records.length;
+}
+$('#reset').onclick=()=>{selects.forEach(s=>s.value='');review(false)};
+$('#check').onclick=()=>review(true);
+$('#queue').onchange=()=>review(false);
+$('#csv').onclick=()=>{
+ const lines=['Example,Role,Permission,Decision,Policy decision',...records.map((r,i)=>[...r,selects[i].value,answer(r)].join(','))];
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([lines.join(String.fromCharCode(13,10))],{type:'text/csv'}));a.download='AccessDesk-review.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500);
+};
+review(false);
+</script></body></html>

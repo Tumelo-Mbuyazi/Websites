@@ -1,0 +1,36 @@
+<!doctype html><html lang="en-ZA"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CloudPlan | Cloud capacity planner</title><link rel="stylesheet" href="../portfolio/lab.css">
+<link rel="icon" href="../portfolio/mark.svg"></head>
+<body class="cloud"><header><div class="wrap"><strong>CloudPlan<span>.</span></strong><a href="../#work">← Portfolio</a></div></header>
+<main class="wrap"><h1>Cloud capacity planner</h1><p>How much compute time could you save by scaling down after a daily peak? Compare two plans for a 30-day month using illustrative rates in rand.</p><div class="columns"><form class="panel" id="plan">
+<div class="row"><h2>Daily demand</h2><button class="outline" type="reset">Reset</button></div>
+<div class="fields">
+<label>Base requests / second<input id="base" type="number" required min="0" max="1000000" value="85"></label>
+<label>Peak requests / second<input id="peak" type="number" required min="0" max="1000000" value="380"></label>
+<label>Peak hours / day<input id="hours" type="number" required min="1" max="23" value="6"></label>
+<label>Capacity per instance (rps)<input id="cap" type="number" required min="1" max="10000" value="100"></label>
+<label>Minimum instances<input id="floor" type="number" required min="1" max="1000" value="2"></label>
+<label>Hourly rate (R per instance)<input id="rate" type="number" step=".01" required min=".01" max="9999" value="1.50"></label>
+</div><details><summary>Calculation and assumptions</summary>
+<p>Instance count is the larger of the minimum and requests per second divided by capacity, rounded up. The fixed plan runs the peak count all day. The autoscaling example adds instances at noon and returns to base after the selected hours. The chart wraps at midnight.</p>
+<p>This assumes instant scaling and identical instances. Estimates only cover compute. Real prices, storage, data transfers, taxes and startup time vary.</p></details></form>
+<div class="panel" id="out" aria-live="polite"></div></div>
+<div class="foot row"><span>Built for Tumelo Mbuyazi’s portfolio · Local demo</span><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/CloudPlan">Demo source ↗</a></div></main>
+<script>
+const $=s=>document.querySelector(s);
+const money=n=>new Intl.NumberFormat('en-ZA',{style:'currency',currency:'ZAR'}).format(n);
+function recalc(){
+ const form=$('#plan'), out=$('#out');
+ const [base,peak,hours,cap,floor,rate]=[...form.querySelectorAll('input')].map(x=>x.valueAsNumber);
+ if(!form.checkValidity()||peak<base){out.textContent=peak<base?'Peak demand must be at least the base demand.':'Check all values. Hours must be 1 to 23 and rates positive.';return}
+ const low=Math.max(floor,Math.ceil(base/cap)), high=Math.max(floor,Math.ceil(peak/cap));
+ const fixed=high*24*30,auto=(low*(24-hours)+high*hours)*30;
+ const bars=Array.from({length:24},(_,i)=>{
+  const n=(i+12)%24<hours?high:low;
+  return '<span class="'+(n===low?'base':'')+'" title="'+i+':00 · '+n+' instances" style="height:'+100*n/high+'%"></span>'
+ }).join('');
+ out.innerHTML='<h2>Instances over 24 hours</h2><p>'+low+' at base demand, '+high+' at peak</p><div class="bars" aria-hidden="true">'+bars+'</div><div class="row muted"><span>00:00</span><span>12:00</span><span>24:00</span></div><div class="metrics"><small>Estimated monthly savings</small><strong>'+money((fixed-auto)*rate)+'</strong><p>'+ (fixed-auto)+' fewer instance-hours</p><div class="row"><span>Fixed capacity</span><b>'+money(fixed*rate)+'</b></div><div class="row"><span>Autoscaling</span><b>'+money(auto*rate)+'</b></div></div>';
+}
+$('#plan').oninput=recalc;$('#plan').onreset=()=>setTimeout(recalc);$('#plan').onsubmit=e=>e.preventDefault();recalc();
+</script></body></html>
