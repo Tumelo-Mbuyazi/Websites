@@ -22,6 +22,8 @@ for (const file of [
   '05-orders',
   '06-inventory',
   '07-delivery',
+  '08-returns',
+  '09-catalogue-access',
 ]) {
   await db.exec(readFileSync('supabase/' + file + '.sql', 'utf8'));
 }
@@ -356,6 +358,8 @@ assert.match(saved, /311.25/);
 assert.ok(!saved.includes(input.ticket));
 docs.w.close();
 console.log('Documents, privacy, issue dates, totals, filters, print and voids passed.');
+const { testReturns } = await import('./returns.mjs');
+await testReturns({ db, submit, guest, management, openPage, until, input, direct });
 const { testDelivery } = await import('./delivery.mjs');
 await testDelivery({ db, submit, guest, management, openPage, until, customer });
 const { testInventory } = await import('./inventory.mjs');

@@ -1,4 +1,4 @@
--- Optional example data for a fresh development store after scripts 01 to 07.
+-- Optional example data for a fresh development store after scripts 01 to 09.
 -- Do not run this on a live store. The rates and estimates are provisional.
 begin;
 

@@ -10,6 +10,11 @@ const sections = {
     'Prepare quotes, update dispatch and follow deliveries.',
     'M6 4h12l2 5v12H4V9zM4 9h16M9 13a3 3 0 0 0 6 0',
   ],
+  returns: [
+    'Returns',
+    'Review requests, record received items and share the outcome.',
+    'M9 5L3 11l6 6M3 11h12a6 6 0 0 1 0 12',
+  ],
   quotations: [
     'Quotations',
     'Find published quotes and see which customers have accepted.',
@@ -128,6 +133,7 @@ function renderDashboard(stage = '') {
     return renderPartners(page, view === 'brands' ? 'brand' : 'supplier');
   if (view === 'delivery') return renderDelivery(page);
   if (view === 'orders') return renderOrders(page, stage);
+  if (view === 'returns') return renderReturns(page);
   if (view === 'quotations' || view === 'invoices') return renderRegister(page, view);
 
   if (view === 'stock') {

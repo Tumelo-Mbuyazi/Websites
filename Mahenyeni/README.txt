@@ -276,7 +276,8 @@ Separate development database
 Use a dedicated development project. Apply supabase/01-schema.sql,
 supabase/02-products.sql, supabase/03-owner-access.sql,
 supabase/04-store-management.sql, supabase/05-orders.sql,
-supabase/06-inventory.sql and supabase/07-delivery.sql in order once.
+supabase/06-inventory.sql, supabase/07-delivery.sql, supabase/08-returns.sql
+and supabase/09-catalogue-access.sql in order once.
 The SQL creates private inventory tables and one initially empty owner slot.
 It does not create users or grant permission to the first person who signs up.
 Copy .env.example to .env and add development values for SUPABASE_URL,

@@ -197,17 +197,49 @@ function reviewOrder(customer, service) {
     });
 }
 
-// Only a number and private code are kept in browser history for this shop.
+// Remember new orders in this tab. A shopper can explicitly opt into
+// longer storage on a private device. Existing saved codes remain accessible.
 function rememberedOrders() {
   const saved = read('mah.orders', []);
-  return Array.isArray(saved)
-    ? saved.filter((o) => typeof o?.ticket === 'string' && typeof o.number === 'string')
-    : [];
-}
-function saveCodes(orders) {
+  let tab = [];
   try {
-    localStorage.setItem('mah.orders', JSON.stringify(orders));
+    tab = JSON.parse(sessionStorage.getItem('mah.tabOrders') || '[]');
   } catch {}
+  const valid = (list) =>
+    Array.isArray(list)
+      ? list.filter((o) => typeof o?.ticket === 'string' && typeof o?.number === 'string')
+      : [];
+  const result = valid(saved).map((o) => ({
+    ticket: o.ticket,
+    number: o.number,
+    remember: true,
+  }));
+  for (const o of valid(tab)) {
+    if (!result.some((saved) => saved.number === o.number))
+      result.push({ ticket: o.ticket, number: o.number, remember: false });
+  }
+  return result;
+}
+
+function saveCodes(orders) {
+  const values = (remember) =>
+    orders
+      .filter((o) => o.remember === remember)
+      .map(({ ticket, number }) => ({ ticket, number }));
+  let saved = true;
+  try {
+    const device = values(true);
+    if (device.length) localStorage.setItem('mah.orders', JSON.stringify(device));
+    else localStorage.removeItem('mah.orders');
+  } catch {
+    saved = false;
+  }
+  try {
+    sessionStorage.setItem('mah.tabOrders', JSON.stringify(values(false)));
+  } catch {
+    saved = false;
+  }
+  return saved;
 }
 
 function myOrders() {
@@ -217,11 +249,11 @@ function myOrders() {
     `<div class="order-view">
     ${
       saved.length
-        ? `<h3>Saved on this device</h3>
+        ? `<h3>Recent orders</h3>
       ${saved
         .map(
           (o, i) => `<div class="remembered">
-        <button data-open-order="${i}"><b>${esc(o.number)}</b> View order</button>
+        <button data-open-order="${i}"><b>${esc(o.number)}</b> View order<small>${o.remember ? 'Saved on device' : 'This tab only'}</small></button>
         <button class="order-link" data-remove-order="${i}">Forget</button>
       </div>`,
         )
@@ -230,9 +262,9 @@ function myOrders() {
     }
     <form id="lookup">
       <label>Private order code
-        <input name="code" required autocomplete="off" spellcheck="false" placeholder="Paste your full code" maxlength="50">
+        <input type="password" name="code" required autocomplete="off" spellcheck="false" placeholder="Paste your full code" maxlength="50">
       </label>
-      <p class="order-note">Use the code from your receipt to view a quote or track delivery. Keep it private. Orders opened here are saved on this device.</p>
+      <p class="order-note">Use the code from your receipt to view a quote, track delivery or request a return after delivery or collection. Keep it private. New codes stay in this tab unless you choose to remember them.</p>
       <div role="alert"></div>
       <button class="primary">Find order</button>
     </form>
@@ -263,7 +295,11 @@ function myOrders() {
       )
         return;
       saved.splice(Number(b.dataset.removeOrder), 1);
-      saveCodes(saved);
+      if (!saveCodes(saved)) {
+        $('lookup').querySelector('[role=alert]').textContent =
+          'Unable to clear saved orders. Check your browser settings.';
+        return;
+      }
       myOrders();
     };
   });
@@ -271,7 +307,14 @@ function myOrders() {
 
 function showOrder(order, ticket, receipt = false) {
   const { status, number } = order;
-  saveCodes([{ ticket, number }, ...rememberedOrders().filter((o) => o.number !== number)]);
+  const recent = rememberedOrders();
+  const remember = recent.some((o) => o.number === number && o.remember);
+  const storeCode = (keep) =>
+    saveCodes([
+      { ticket, number, remember: keep },
+      ...rememberedOrders().filter((o) => o.number !== number),
+    ]);
+  const stored = storeCode(remember);
   const messages = {
     requested: 'Return to My orders to check for a quote. Your items are not reserved yet.',
     quoted:
@@ -292,15 +335,21 @@ function showOrder(order, ticket, receipt = false) {
     `<div class="order-view">
     <div class="order-heading"><b>${esc(number)}</b><span class="order-stage">${orderStatus(order)}</span></div>
     <p>${messages[status]}</p>
+    ${deliveryProgress(order)}
     <div class="private-code">
       <b>Save your private order code</b>
-      <div><input readonly aria-label="Private order code" value="${esc(ticket)}"><button id="copyCode">Copy</button></div>
+      <div><input id="orderCode" readonly autocomplete="off" type="password" aria-label="Private order code" value="${esc(ticket)}">
+        <button id="toggleCode" aria-controls="orderCode">Show</button>
+        <button id="copyCode">Copy</button></div>
+      <label class="remember-code"><input id="rememberOrder" type="checkbox" ${remember ? 'checked' : ''}> Remember on this private device</label>
+      <small id="codeStatus" role="status">${stored ? '' : 'Browser storage unavailable. Copy your code now.'}</small>
       <small>Anyone with this code can view and manage your order. Keep a copy before leaving.</small>
     </div>
     ${orderSummary(order)}
     ${documentActions(order)}
-    ${orderHistory(order)}
     <div role="alert"></div>
+    ${returnPanel(order)}
+    ${orderHistory(order)}
     ${status === 'quoted' ? `<button class="primary" data-op="accept">Accept quote · ${orderMoney(order.total)}</button>` : ''}
     <div class="order-buttons">
       <button class="order-link" onclick="myOrders()">My orders</button>
@@ -309,13 +358,30 @@ function showOrder(order, ticket, receipt = false) {
     </div>
   </div>`,
   );
+  bindTracking(modal, order);
+  customerReturns(modal, order, ticket);
   bindPapers(modal, order, false, () => sendOrder('track', { ticket }));
+  const code = $('orderCode');
+  const reveal = (visible) => {
+    code.type = visible ? 'text' : 'password';
+    $('toggleCode').textContent = visible ? 'Hide' : 'Show';
+  };
+  $('toggleCode').onclick = () => reveal(code.type === 'password');
+  $('rememberOrder').onchange = function () {
+    $('codeStatus').textContent = storeCode(this.checked)
+      ? this.checked
+        ? 'Saved on this device.'
+        : 'Kept in this tab only.'
+      : 'Could not change browser storage. Copy your code and check browser settings.';
+  };
   $('copyCode').onclick = async function () {
-    this.previousElementSibling.select();
     try {
       await navigator.clipboard.writeText(ticket);
       this.textContent = 'Copied';
     } catch {
+      if (!code.isConnected) return;
+      reveal(true);
+      code.select();
       this.textContent = 'Selected';
     }
   };

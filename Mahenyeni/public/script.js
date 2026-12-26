@@ -706,7 +706,7 @@ async function start() {
     else homePage();
     update();
   } catch (e) {
-    console.error(e);
+    console.error('The shop could not load.');
     $('content').innerHTML =
       '<p>Unable to load the shop. <button onclick="location.reload()">Try again</button></p>';
   }
@@ -749,6 +749,7 @@ function storeFooter() {
         <h2>Customer care</h2>
         <button onclick="help()">How to order</button>
         <button onclick="deliveryHelp()">Delivery &amp; payment</button>
+        ${ordering ? '<button onclick="myOrders()">Track or return an order</button>' : ''}
         ${config.email ? `<a href="mailto:${esc(config.email)}">${esc(config.email)}</a>` : ''}
         ${config.whatsapp ? `<a href="https://wa.me/${config.whatsapp}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
       </nav>

@@ -77,6 +77,7 @@ export async function testDelivery({
   const summary = await (await submit(management, { op: 'summary' }, true)).json();
   assert.deepEqual(Object.keys(summary).sort(), [
     'confirmed',
+    'open_returns',
     'processing',
     'requested',
     'shipped',

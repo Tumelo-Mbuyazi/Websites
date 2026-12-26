@@ -7,12 +7,13 @@ const example = 'https://store.example';
 const preview = 'https://preview.example.invalid';
 const developer = 'developer@example.test';
 const email = 'owner@example.test';
-const password = 'illustrative-only';
+const password = crypto.randomUUID();
+const testCode = String((crypto.getRandomValues(new Uint32Array(1))[0] % 800000) + 100000);
 const env = {
   MAH_PREVIEW_HOST: new URL(preview).hostname,
   SUPABASE_URL: 'https://test.supabase.co',
   SUPABASE_PUBLISHABLE_KEY: 'test-publishable-key',
-  MAH_CATALOGUE_TOKEN: 'test-inventory-token',
+  MAH_CATALOGUE_TOKEN: crypto.randomUUID(),
 };
 const siteHeaders = {
   'oai-authenticated-user-id': 'example-id',
@@ -81,7 +82,7 @@ globalThis.fetch = async (url, options) => {
   }
   if (path === '/auth/v1/verify') {
     lastVerification = body.type;
-    if (body.token !== '123456') return Response.json({}, { status: 400 });
+    if (body.token !== testCode) return Response.json({}, { status: 400 });
     revoked = false;
     return Response.json({
       access_token: body.email === email ? 'test.owner.signature' : 'test.other.signature',
@@ -165,7 +166,7 @@ assert.equal((await post('preview', {}, siteHeaders, preview)).status, 403);
 
 // A successful Supabase login alone cannot authorise a second account.
 assert.equal((await post('login', guest)).status, 401);
-assert.equal((await post('login', { email, password: 'wrong' })).status, 401);
+assert.equal((await post('login', { email, password: crypto.randomUUID() })).status, 401);
 const signedIn = await post('login', credentials);
 const owner = session(signedIn);
 assert.doesNotMatch(await signedIn.text(), /signature|password|access_token/);
@@ -203,11 +204,14 @@ assert.equal((await save(example, owner)).status, 401);
 // Invitation and password recovery both need an approved session before changing credentials.
 assert.equal((await post('forgot', { email })).status, 200);
 assert.equal(recoveryRequests, 1);
-assert.equal((await post('reset', { ...credentials, code: '654321' })).status, 400);
-assert.equal((await post('activate', { ...guest, code: '123456' })).status, 400);
+assert.equal(
+  (await post('reset', { ...credentials, code: String(Number(testCode) + 1) })).status,
+  400,
+);
+assert.equal((await post('activate', { ...guest, code: testCode })).status, 400);
 assert.equal(passwordChanges, 0);
 for (const action of ['activate', 'reset']) {
-  assert.equal((await post(action, { ...credentials, code: '123456' })).status, 200);
+  assert.equal((await post(action, { ...credentials, code: testCode })).status, 200);
   assert.equal(lastVerification, action === 'activate' ? 'invite' : 'recovery');
   assert.equal(revoked, true);
 }

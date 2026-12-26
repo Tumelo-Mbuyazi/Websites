@@ -26,6 +26,8 @@ export async function practiceStore() {
     '05-orders',
     '06-inventory',
     '07-delivery',
+    '08-returns',
+    '09-catalogue-access',
     'sample-shop',
   ]) {
     await db.exec(read('supabase/' + name + '.sql').toString());

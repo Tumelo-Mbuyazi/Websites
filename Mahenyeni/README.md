@@ -12,6 +12,21 @@ Use **Delivery** to add, hide, edit or remove services. Each service has its own
 
 Open **Stock alerts** or **Discounts** directly from the sidebar. The other main sections are **Overview**, **Orders**, **Products**, **Inventory**, **Delivery** and **Settings**. Categories and brands are under Products, suppliers are under Inventory and banners are under Settings.
 
+## Tracking and returns
+
+Open **My orders** with the private code on your receipt. Copy it before closing the tab. New codes are masked and kept in the current tab unless you choose **Remember on this private device**. Select **Forget** to remove a saved code. Anyone with the code can view the order and act on it.
+
+- For an order in transit, copy the courier reference. Bob Go and The Courier Guy have tracking links. The shop never sends the private order code to a courier. The owner can add or correct the reference until delivery. Collection orders show pickup progress instead.
+- After delivery or collection, select **Request a return**. Select the item, quantity and reason. Send a separate request for each item. Check the response in **My orders** before sending anything back. You can withdraw a request while it awaits review.
+- Open **Orders → Returns** to approve a request with instructions or explain a decline. Confirm receipt only after receiving the goods. Enter the number fit for resale, leaving zero for damaged or untracked items. This creates a stock receipt for any units added. Record the outcome to close the request. All messages are visible to the shopper.
+- Returns preserve the original invoice and delivery history. Refunds and courier bookings are handled separately. No money moves automatically.
+
+## Storage and privacy
+
+In Supabase, choose the **mahenyeni** schema in Table Editor for the catalogue, settings, orders, returns and stock history. Returns are stored in the order’s **return_cases** field. Owner identities are under **Authentication → Users**. The hosted site serves bundled photos and stores new uploads in its object storage. The local practice store uses temporary data.
+
+Run `npm test` before publishing. It checks access rules, login behaviour, stock transitions and common credential patterns in source files and comments. Keep local configuration out of the repository and browser files. Use fictional data for testing.
+
 ## Order documents
 
 | Document | When it becomes available | What happens on cancellation |
@@ -58,9 +73,9 @@ Open the two links printed in the terminal. The dashboard link is private to the
 
 From the Websites repository, run `cd Mahenyeni` first. Use Node.js 24 or newer. Run `node local.mjs` and open [the local store](http://127.0.0.1:8787/). Without Supabase, the catalogue and enquiry features work with local data. Checkout and owner access need a configured backend.
 
-For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 07 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
+For a fully connected development store, create a **separate** development Supabase project, run SQL files 01 through 09 in order, and follow [the setup guide](README.txt) to configure the owner. Copy `.env.example` to `.env`, add development credentials and run `node --env-file=.env local.mjs`. Keep server secrets out of public files and version control.
 
-For the same sample prices and delivery options on a fresh development database, run `supabase/sample-shop.sql` once after scripts 01–07. The file rejects existing orders, prices and settings. A connected store always reads its prices from Supabase. The static demo uses a separate snapshot in `public/catalogue.js`.
+For the same sample prices and delivery options on a fresh development database, run `supabase/sample-shop.sql` once after scripts 01–09. The file rejects existing orders, prices and settings. A connected store always reads its prices from Supabase. The static demo uses a separate snapshot in `public/catalogue.js`.
 
 ## Source layout
 

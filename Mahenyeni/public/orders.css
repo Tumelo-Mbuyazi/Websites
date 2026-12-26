@@ -457,3 +457,136 @@ dialog > .order-link,
     font-size: 0.875rem;
   }
 }
+
+/* A short progress line complements the dated history on small screens. */
+.order-progress {
+  margin: 20px 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.order-progress li {
+  color: #506376;
+  border-top: 5px solid var(--line);
+  padding-top: 8px;
+  font-size: 0.82rem;
+  line-height: 1.35;
+}
+.order-progress .reached {
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.order-progress li[aria-current] {
+  font-weight: 700;
+}
+.parcel,
+.return-case,
+.return-form {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-block: 14px;
+  padding: 15px;
+}
+.parcel {
+  background: var(--mist);
+}
+.parcel > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+.parcel a {
+  display: inline-block;
+  padding: 6px 0;
+  text-decoration: underline;
+}
+.return-form summary {
+  font-weight: 650;
+  cursor: pointer;
+  color: var(--teal);
+}
+.return-form[open] summary {
+  margin-bottom: 14px;
+}
+.return-case .order-heading {
+  margin-top: 0;
+  font-size: 1rem;
+}
+.return-case ol {
+  margin: 14px 0 0;
+  list-style: none;
+  padding: 0;
+}
+.return-case li {
+  padding-block: 10px;
+  border-top: 1px solid var(--line);
+  color: #385363;
+  font-size: 0.91rem;
+}
+.return-note {
+  margin-top: 6px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+.return-case form,
+.return-form form {
+  min-width: 0;
+}
+.return-case form button,
+.return-form form button {
+  margin-top: 14px;
+}
+.order-view textarea {
+  display: block;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 6px;
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  color: inherit;
+  border: 1px solid #a7b8bc;
+  resize: vertical;
+}
+.order-view .private-code .remember-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.private-code input[type='checkbox'] {
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--teal);
+}
+.private-code input[readonly] {
+  flex: 1;
+  min-width: 0;
+}
+.private-code button {
+  flex-shrink: 0;
+}
+@media (max-width: 430px) {
+  .order-progress li {
+    font-size: 0.74rem;
+  }
+  .private-code div {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .private-code input[readonly] {
+    flex-basis: 100%;
+  }
+}
+@media print {
+  .returns,
+  .return-form,
+  .parcel button {
+    display: none !important;
+  }
+}

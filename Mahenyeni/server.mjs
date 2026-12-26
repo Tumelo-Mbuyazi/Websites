@@ -197,11 +197,8 @@ export async function api(req, env, owner) {
           rpc(env, 'settings', {}),
         ]);
       }
-    } catch (err) {
-      const safe = String(err.message)
-        .replace(/https?:[^ ]+|[0-9a-zA-Z_-]{25,}/g, '[redacted]')
-        .slice(0, 140);
-      console.error('Catalogue unavailable', err.name, safe);
+    } catch {
+      console.error('Catalogue unavailable');
       degraded = true;
     }
 
@@ -548,8 +545,8 @@ async function orderRequest(req, env, admin) {
   }
   const op = data?.op;
   const allowed = admin
-    ? ['list', 'summary', 'quote', 'advance', 'void']
-    : ['checkout', 'track', 'cancel', 'accept'];
+    ? ['list', 'summary', 'quote', 'advance', 'void', 'review-return', 'edit-tracking']
+    : ['checkout', 'track', 'cancel', 'accept', 'request-return', 'withdraw-return'];
   if (!allowed.includes(op)) return fail('Unknown action.', 403);
   const payload = {};
   if (!admin) {
@@ -599,6 +596,63 @@ async function orderRequest(req, env, admin) {
       return fail('Check all prices and the delivery fee.');
     payload.prices = data.prices;
     payload.delivery = data.delivery;
+  }
+  // Project only the fields allowed for this action. The store resolves prices,
+  // product options, quantities already returned and the current stage in SQL.
+  if (op === 'request-return' || op === 'review-return') {
+    if (
+      typeof data.note !== 'string' ||
+      data.note.length > 400 ||
+      /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(data.note)
+    )
+      return fail('Use up to 400 characters for the message.');
+    payload.note = data.note.trim();
+  }
+  const validIndex = (value) => Number.isInteger(value) && value >= 0 && value < 2147483647;
+  if (op === 'request-return') {
+    if (
+      !validIndex(data.version) ||
+      !validIndex(data.line) ||
+      data.line > 49 ||
+      !Number.isInteger(data.quantity) ||
+      data.quantity < 1 ||
+      data.quantity > 999 ||
+      !['damaged', 'wrong', 'size', 'unwanted', 'other'].includes(data.reason)
+    )
+      return fail('Choose an item, quantity and reason for your return.');
+    for (const key of ['version', 'line', 'quantity', 'reason']) payload[key] = data[key];
+  }
+  if (op === 'review-return' || op === 'withdraw-return') {
+    if (
+      !validIndex(data.index) ||
+      !['requested', 'approved', 'received'].includes(data.expected)
+    )
+      return fail('Check the return number and stage.');
+    payload.index = data.index;
+    payload.expected = data.expected;
+  }
+  if (op === 'review-return') {
+    if (!['approved', 'declined', 'received', 'resolved'].includes(data.decision))
+      return fail('Select a return action.');
+    payload.decision = data.decision;
+    if (data.decision === 'received') {
+      if (!validIndex(data.restock) || data.restock > 999)
+        return fail('Check the number of units to put back in stock.');
+      payload.restock = data.restock;
+    }
+  }
+  if (op === 'edit-tracking') {
+    if (
+      typeof data.previous !== 'string' ||
+      data.previous.length > 100 ||
+      typeof data.tracking !== 'string' ||
+      !data.tracking.trim() ||
+      data.tracking.length > 100 ||
+      /[\x00-\x1f]/.test(data.tracking)
+    )
+      return fail('Enter a courier reference of up to 100 characters.');
+    payload.previous = data.previous;
+    payload.tracking = data.tracking.trim();
   }
   if (op === 'advance') {
     if (
@@ -682,15 +736,9 @@ export async function route(req, env, asset) {
         headers['Content-Security-Policy'] += "; default-src 'self'; object-src 'none'";
     }
     return new Response(bytes, { headers });
-  } catch (error) {
-    console.error(
-      'Route unavailable',
-      new URL(req.url).pathname,
-      error.name,
-      String(error.message)
-        .replace(/https?:[^ ]+|[0-9a-zA-Z_-]{25,}/g, '[redacted]')
-        .slice(0, 90),
-    );
+  } catch {
+    // Never log request details or a provider error containing customer data.
+    console.error('Store request unavailable');
     return fail('Service unavailable. Please try again later.', 503);
   }
 }

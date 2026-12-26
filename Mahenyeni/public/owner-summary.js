@@ -1,7 +1,7 @@
 // Keep daily tasks visible. Related tools appear only in their parent area.
 const workspaceGroups = {
   summary: ['summary'],
-  orders: ['orders', 'quotations', 'invoices'],
+  orders: ['orders', 'quotations', 'invoices', 'returns'],
   products: ['products', 'categories', 'brands'],
   inventory: ['inventory', 'suppliers'],
   stock: ['stock'],
@@ -64,6 +64,10 @@ async function summaryView(products, alerts) {
     el('packing').textContent = count('processing');
     el('toQuote').textContent = count('requested');
     openWork += count('requested') + count('confirmed') + count('processing');
+    if (count('open_returns'))
+      tasks.push(
+        task('Review open returns (' + count('open_returns') + ')', "go('returns')"),
+      );
     if (count('shipped'))
       tasks.push(task('Check deliveries and collections', "go('orders','shipped')"));
   } catch {

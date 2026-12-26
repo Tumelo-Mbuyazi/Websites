@@ -7,7 +7,7 @@
   },
   "scripts": {
     "start": "node local.mjs",
-    "test": "node tests/admin.mjs && node tests/gateway.mjs && node tests/store-management.mjs && node tests/checkout.mjs && node tests/demo.mjs && node tests/preview.mjs",
+    "test": "node tests/privacy.mjs && node tests/admin.mjs && node tests/gateway.mjs && node tests/store-management.mjs && node tests/checkout.mjs && node tests/demo.mjs && node tests/preview.mjs",
     "build": "node build.mjs",
     "preview": "node preview.mjs"
   },

@@ -47,7 +47,9 @@ async function sendOrder(op, data, admin = false) {
 async function orderAction(button, run) {
   const box = button.closest('.order-view');
   if (box.ariaBusy === 'true') return;
-  const message = box.querySelector('[role=alert]');
+  const message =
+    button.closest('form, .return-case')?.querySelector('[role=alert]') ||
+    box.querySelector('[role=alert]');
   message.textContent = '';
   box.ariaBusy = 'true';
   button.disabled = true;
@@ -84,7 +86,7 @@ function orderSummary({ items, delivery, total, shipping }) {
 function orderHistory(order) {
   return `<h3>Order history</h3><ol class="journey">
     ${order.history.map((h) => `<li><b>${orderStatus(order, h.status)}</b><time>${orderTime(h.at)}</time></li>`).join('')}
-  </ol>${order.tracking ? `<p>Courier reference <b>${esc(order.tracking)}</b></p>` : ''}`;
+  </ol>`;
 }
 
 function addressBlock(c) {

@@ -20,6 +20,11 @@ Try a sale
 5. Open Discounts or Stock alerts directly from the sidebar. Edit Settings,
    save, then reload the storefront to see the result.
 
+6. Mark a test order as packed, shipped and delivered. In My orders,
+   refresh the order and request a return for one item.
+7. In Orders → Returns, approve the request, receive the item and record
+   the result. Check Inventory to see the quantity returned to stock.
+
 The practice database runs in memory on this computer. Stop it with
 Control+C to discard test edits, orders and uploads. The browser may still
 remember the bag, favourites and old order codes. Use a private window for
