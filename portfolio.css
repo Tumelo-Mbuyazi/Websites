@@ -74,25 +74,24 @@ h2 span{color:var(--accent)}
 .portrait-mask{position:absolute;inset:0;overflow:hidden;clip-path:circle(43.6% at 51% 51%)}
 .portrait{width:84%;max-width:none;position:absolute;height:auto;left:9.5%;top:-7.8%;clip-path:url(#profile-cut)}
 
-/* The rotating layer has the same diameter and centre as the inner ring.
-   Equal and opposite rotations keep all six logos upright on the way round. */
+/* One angle drives the ring and all six icons. Keep the photo stationary. */
 .tool-track {
-  --lap: 18s;
+  --angle: 0deg;
+  --lap: 16s;
   position: absolute;
   width: 85%;
   aspect-ratio: 1;
   left: 51%;
   top: 51%;
-  translate: -50% -50%;
   pointer-events: none;
-  animation: spin-tools var(--lap) linear infinite;
+  transform: translate(-50%, -50%) rotate(var(--angle));
 }
 
 .tile {
   position: absolute;
   width: 13.2%;
   aspect-ratio: 1;
-  translate: -50% -50%;
+  transform: translate(-50%, -50%) rotate(calc(var(--tilt) - var(--angle)));
   display: grid;
   place-items: center;
   color: var(--btn);
@@ -100,25 +99,33 @@ h2 span{color:var(--accent)}
   border-radius: 25%;
   background: linear-gradient(145deg, #23343e, #101821 88%);
   box-shadow: 0 9px 21px #01051448, inset 0 1px 1px #ffffff18;
-  animation: spin-tools var(--lap) linear infinite reverse;
 }
 
-@keyframes spin-tools {
-  from { transform: rotate(0turn); }
-  to { transform: rotate(1turn); }
+/* Start immediately, including while the page scripts are loading. */
+.tool-track:not(.scripted) { animation: circle-portrait var(--lap) linear infinite; }
+.tool-track:not(.scripted) .tile { animation: keep-upright var(--lap) linear infinite; }
+
+@keyframes circle-portrait {
+  from { transform: translate(-50%, -50%) rotate(0turn); }
+  to   { transform: translate(-50%, -50%) rotate(1turn); }
+}
+
+@keyframes keep-upright {
+  from { transform: translate(-50%, -50%) rotate(var(--tilt)); }
+  to   { transform: translate(-50%, -50%) rotate(calc(var(--tilt) - 1turn)); }
 }
 
 /* Six equally spaced points along the circle. */
-.tile.code     { left: 6.699%;  top: 25%;  rotate: -9deg; }
-.tile.firebase { left: 50%;     top: 0;    rotate: 4deg; }
-.tile.android  { left: 93.301%; top: 25%;  rotate: 9deg; color: #a2ec86; }
-.tile.editor   { left: 93.301%; top: 75%;  rotate: 7deg; }
-.tile.data     { left: 50%;     top: 100%; rotate: 5deg; color: #87baff; }
-.tile.git-tool { left: 6.699%;  top: 75%;  rotate: -7deg; }
+.tile.code     { left: 6.699%;  top: 25%;  --tilt: -9deg; }
+.tile.firebase { left: 50%;     top: 0;    --tilt: 4deg; }
+.tile.android  { left: 93.301%; top: 25%;  --tilt: 9deg; color: #a2ec86; }
+.tile.editor   { left: 93.301%; top: 75%;  --tilt: 7deg; }
+.tile.data     { left: 50%;     top: 100%; --tilt: 5deg; color: #87baff; }
+.tile.git-tool { left: 6.699%;  top: 75%;  --tilt: -7deg; }
 .tile svg:not(.defs), .tile img { width: 58%; height: 58%; stroke-width: 2.6; }
 .tile.firebase img { width: 63%; height: 63%; }
 
-.visual.still :is(.tile, .tool-track, .orbit) {
+.visual.still .orbit {
   animation-play-state: paused;
 }
 
@@ -330,9 +337,8 @@ dialog .links{margin-top:22px}
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
   *:not(.tool-track, .tile, .orbit), *::before, *::after { animation: none !important; }
 
-  /* Start still, even before JavaScript loads. Visitors can opt in with Play. */
-  .visual:not(.motion-on) :is(.tile, .tool-track, .orbit) {
-    animation-play-state: paused;
-  }
+  /* Keep the orbit gentler and omit the decorative moving dots. */
+  .tool-track { --lap: 24s; }
+  .orbit, .orbit.alt { animation: none; }
 }
 

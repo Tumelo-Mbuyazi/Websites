@@ -1,6 +1,35 @@
 from playwright.sync_api import sync_playwright
 import os
 base=os.environ.get("BASE_URL","http://127.0.0.1:8310/")
+
+def check_portrait_motion(page):
+    """Read the icon's position relative to the portrait, ignoring page scroll."""
+    page.wait_for_selector('#portrait-motion[aria-label="Pause orbit"]')
+    assert page.locator('.tool-track .tile').count() == 6
+
+    page.wait_for_function("""
+        () => new Promise(resolve => {
+            const icon = document.querySelector('.tool-track .tile');
+            const photo = document.querySelector('.portrait-mask');
+
+            function centre() {
+                const tile = icon.getBoundingClientRect();
+                const frame = photo.getBoundingClientRect();
+                return {
+                    x: tile.left + tile.width / 2 - frame.left,
+                    y: tile.top + tile.height / 2 - frame.top
+                };
+            }
+
+            const start = centre();
+            setTimeout(() => {
+                const end = centre();
+                resolve(Math.hypot(end.x - start.x, end.y - start.y) > 10);
+            }, 500);
+        })
+    """, timeout=5000)
+
+
 with sync_playwright() as pw:
  b=pw.chromium.launch()
  for width in [375,1366]:
@@ -17,6 +46,12 @@ with sync_playwright() as pw:
    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.url
   go()
   p.wait_for_selector('article:visible')
+  if not os.environ.get('BASE_URL'):
+   check_portrait_motion(p)
+   p.emulate_media(reduced_motion='reduce')
+   p.reload()
+   check_portrait_motion(p)
+   p.emulate_media(reduced_motion='no-preference')
   assert p.locator('article').count()==14
   assert p.locator('article:visible h3').all_text_contents()==['Mahenyeni','FarmLink','QueueLens','LabWorks']
   for group,count in [('web',7),('mobile',3),('support',4),('network',1),('analysis',7),('labs',2),('all',14),('featured',4)]:

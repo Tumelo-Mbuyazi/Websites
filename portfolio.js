@@ -1,4 +1,68 @@
 "use strict";
+
+// Start on each visit. Pause is a choice for the current page only.
+function startPortraitOrbit() {
+  const button = document.querySelector('#portrait-motion');
+  const track = document.querySelector('.tool-track');
+  if (!button || !track || !window.requestAnimationFrame) return;
+
+  const portrait = track.closest('.visual');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let angle = 0;
+  let previousTime = null;
+  let frame = null;
+  let paused = false;
+  let inView = true;
+
+  // Use elapsed time so the speed is independent of the screen refresh rate.
+  // The icons counter-rotate by this same angle to keep their logos upright.
+  function draw(time) {
+    const elapsed = previousTime === null ? 0 : Math.min(time - previousTime, 100);
+    previousTime = time;
+    const lap = reduced.matches ? 24000 : 16000;
+    angle = (angle + elapsed * 360 / lap) % 360;
+    track.style.setProperty('--angle', angle + 'deg');
+    frame = requestAnimationFrame(draw);
+  }
+
+  function sync() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    previousTime = null;
+    if (!paused && inView && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    portrait.classList.toggle('still', paused);
+    const label = paused ? 'Resume orbit' : 'Pause orbit';
+    button.setAttribute('aria-label', label);
+    button.title = label;
+    sync();
+  }
+
+  // CSS handles the orbit if scripts are unavailable. Hand it over once.
+  track.classList.add('scripted');
+  button.hidden = false;
+  button.addEventListener('click', () => setPaused(!paused));
+  setPaused(false);
+
+  // Stop requesting frames when the portrait is off screen.
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) setPaused(false);
+  });
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(portrait);
+  }
+}
+
+startPortraitOrbit();
+
 const $ = s=>document.querySelector(s);
 const icon = id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const link = (url,label,cls="")=>`<a class="${cls}" href="${url}">${label} ${icon('up')}</a>`;
@@ -24,29 +88,6 @@ theme.onclick=()=>{
  try{localStorage.setItem("tm-theme",mode)}catch{}
  themeLabel();
 };
-
-// Respect the device setting at first load and let visitors choose afterwards.
-const motionButton = $('#portrait-motion');
-if (motionButton) {
-  const portrait = motionButton.closest('.visual');
-  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  function setPortraitMotion(enabled) {
-    portrait.classList.toggle('motion-on', enabled);
-    portrait.classList.toggle('still', !enabled);
-    const label = enabled ? 'Pause orbit' : 'Play orbit';
-    motionButton.setAttribute('aria-label', label);
-    motionButton.title = label;
-  }
-
-  setPortraitMotion(!preference.matches);
-  motionButton.hidden = false;
-
-  motionButton.addEventListener('click', () => {
-    setPortraitMotion(portrait.classList.contains('still'));
-  });
-  preference.addEventListener('change', event => setPortraitMotion(!event.matches));
-}
 
 const scrollLinks=Array.from(nav.querySelectorAll("a"));
 function active(){
