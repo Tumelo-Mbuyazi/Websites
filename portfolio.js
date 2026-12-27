@@ -25,16 +25,27 @@ theme.onclick=()=>{
  themeLabel();
 };
 
-// Pause both the icons and the smaller points without resetting their positions.
+// Respect the device setting at first load and let visitors choose afterwards.
 const motionButton = $('#portrait-motion');
 if (motionButton) {
-  motionButton.hidden = false;
-  motionButton.addEventListener('click', () => {
-    const paused = motionButton.closest('.visual').classList.toggle('still');
-    const label = paused ? 'Resume orbit' : 'Pause orbit';
+  const portrait = motionButton.closest('.visual');
+  const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function setPortraitMotion(enabled) {
+    portrait.classList.toggle('motion-on', enabled);
+    portrait.classList.toggle('still', !enabled);
+    const label = enabled ? 'Pause orbit' : 'Play orbit';
     motionButton.setAttribute('aria-label', label);
     motionButton.title = label;
+  }
+
+  setPortraitMotion(!preference.matches);
+  motionButton.hidden = false;
+
+  motionButton.addEventListener('click', () => {
+    setPortraitMotion(portrait.classList.contains('still'));
   });
+  preference.addEventListener('change', event => setPortraitMotion(!event.matches));
 }
 
 const scrollLinks=Array.from(nav.querySelectorAll("a"));

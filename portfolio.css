@@ -65,8 +65,8 @@ h2 span{color:var(--accent)}
 .orb:after{content:"";position:absolute;inset:0;border-radius:inherit;background-image:radial-gradient(#143e5778 1px,transparent 1.25px);background-size:6px 6px;mask-image:linear-gradient(145deg,transparent 22%,#000 96%)}
 .ring,.orbit{width:85%;border:1px solid color-mix(in srgb,var(--accent) 36%,transparent)}
 .outer,.orbit.alt{width:98%;border-style:dashed;border-color:color-mix(in srgb,var(--accent2) 30%,transparent)}
-.orbit,.orbit.alt{border:0;animation:orbit 43s linear infinite}
-.orbit.alt{animation:orbit 60s linear reverse infinite}
+.orbit,.orbit.alt{border:0;animation:orbit 32s linear infinite}
+.orbit.alt{animation:orbit 41s linear reverse infinite}
 .orbit b,.orbit:after{position:absolute;content:"";background:var(--accent);width:9px;height:9px;border-radius:50%;left:50%;top:0;translate:-50% -50%;box-shadow:0 0 14px #23f5cd90}
 .orbit:after{top:100%;width:6px;height:6px}
 .alt b,.alt:after{background:var(--accent2);top:50%;left:0;width:7px;height:7px}
@@ -74,38 +74,53 @@ h2 span{color:var(--accent)}
 .portrait-mask{position:absolute;inset:0;overflow:hidden;clip-path:circle(43.6% at 51% 51%)}
 .portrait{width:84%;max-width:none;position:absolute;height:auto;left:9.5%;top:-7.8%;clip-path:url(#profile-cut)}
 
-/* The outer rotation moves each icon. The inner rotation keeps it readable. */
-.tile {
+/* The rotating layer has the same diameter and centre as the inner ring.
+   Equal and opposite rotations keep all six logos upright on the way round. */
+.tool-track {
+  --lap: 18s;
   position: absolute;
+  width: 85%;
+  aspect-ratio: 1;
   left: 51%;
   top: 51%;
-  width: 12.2%;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: spin-tools var(--lap) linear infinite;
+}
+
+.tile {
+  position: absolute;
+  width: 13.2%;
   aspect-ratio: 1;
   translate: -50% -50%;
   display: grid;
   place-items: center;
   color: var(--btn);
-  border: 1px solid #354957;
+  border: 1px solid #405562;
   border-radius: 25%;
   background: linear-gradient(145deg, #23343e, #101821 88%);
-  box-shadow: 0 12px 28px #01051448, inset 0 1px 1px #ffffff18;
-  transform: rotate(var(--start)) translateX(348.36%) rotate(calc(var(--tilt) - var(--start)));
-  animation: tool-orbit 32s linear infinite;
+  box-shadow: 0 9px 21px #01051448, inset 0 1px 1px #ffffff18;
+  animation: spin-tools var(--lap) linear infinite reverse;
 }
 
-@keyframes tool-orbit {
-  to {
-    transform: rotate(calc(var(--start) + 1turn)) translateX(348.36%)
-      rotate(calc(var(--tilt) - var(--start) - 1turn));
-  }
+@keyframes spin-tools {
+  from { transform: rotate(0turn); }
+  to { transform: rotate(1turn); }
 }
 
-.tile svg:not(.defs) { width: 57%; height: 57%; stroke-width: 2.6; }
-.code { --start: -147deg; --tilt: -10deg; }
-.android { --start: -27deg; --tilt: 12deg; color: #a2ec86; }
-.data { --start: 93deg; --tilt: 8deg; color: #87baff; }
+/* Six equally spaced points along the circle. */
+.tile.code     { left: 6.699%;  top: 25%;  rotate: -9deg; }
+.tile.firebase { left: 50%;     top: 0;    rotate: 4deg; }
+.tile.android  { left: 93.301%; top: 25%;  rotate: 9deg; color: #a2ec86; }
+.tile.editor   { left: 93.301%; top: 75%;  rotate: 7deg; }
+.tile.data     { left: 50%;     top: 100%; rotate: 5deg; color: #87baff; }
+.tile.git-tool { left: 6.699%;  top: 75%;  rotate: -7deg; }
+.tile svg:not(.defs), .tile img { width: 58%; height: 58%; stroke-width: 2.6; }
+.tile.firebase img { width: 63%; height: 63%; }
 
-.visual.still :is(.tile, .orbit) { animation-play-state: paused; }
+.visual.still :is(.tile, .tool-track, .orbit) {
+  animation-play-state: paused;
+}
 
 #portrait-motion {
   position: absolute;
@@ -280,6 +295,7 @@ dialog .links{margin-top:22px}
  .hero h2{font-size:clamp(18px,5.35vw,23px)}
  .visual{width:min(87%,350px)}
  .tile{border-radius:23%}
+ #portrait-motion { right: -3%; bottom: -2%; }
  .hero:before{background:radial-gradient(ellipse 80% 36% at 50% 76%,var(--spot),transparent)}
  .hero:after{mask-image:radial-gradient(ellipse 70% 33% at 50% 78%,#000,transparent)}
  .section{padding-block:43px}
@@ -310,8 +326,13 @@ dialog .links{margin-top:22px}
  .case{font-size:13px}
  .card small{font-size:12px}
 }
-@media(prefers-reduced-motion:reduce){
- #portrait-motion { display: none; }
- *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+  *:not(.tool-track, .tile, .orbit), *::before, *::after { animation: none !important; }
+
+  /* Start still, even before JavaScript loads. Visitors can opt in with Play. */
+  .visual:not(.motion-on) :is(.tile, .tool-track, .orbit) {
+    animation-play-state: paused;
+  }
 }
 

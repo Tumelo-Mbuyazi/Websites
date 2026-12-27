@@ -13,9 +13,9 @@
 <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/tumelo-mbuyazi.webp" as="image">
 <script>try{if(localStorage.getItem('tm-theme')==='light')document.documentElement.dataset.theme='light'}catch{}</script>
-<link rel="stylesheet" href="portfolio.css?v=4">
+<link rel="stylesheet" href="portfolio.css?v=5">
 <script src="portfolio/work.js?v=4" defer></script>
-<script src="portfolio.js?v=4" defer></script>
+<script src="portfolio.js?v=5" defer></script>
 </head>
 <body id="top">
 <svg aria-hidden="true" class="defs" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
@@ -46,7 +46,7 @@
 <div class="available"><i></i>Open to work</div>
 <h1 id="name">Tumelo<br><span>Mbuyazi<span>.</span></span></h1>
 <h2>Software Developer <span>&amp;</span> IT Support</h2>
-<p>I build web and Android apps, troubleshoot networks and turn support data into tools people can use.</p>
+<p>I build Android apps in Java and web apps with JavaScript and PostgreSQL. I’m currently developing an online store for Mahenyeni.</p>
 <div class="actions"><a class="btn primary" href="#work">View projects <svg><use href="#down"/></svg></a><a class="btn" href="portfolio/Tumelo_Mbuyazi_CV.pdf" download>Download CV <svg><use href="#download"/></svg></a></div>
 <div class="social"><a aria-label="GitHub profile" href="https://github.com/Tumelo-Mbuyazi"><svg><use href="#git"/></svg></a><a aria-label="LinkedIn profile" href="https://www.linkedin.com/in/thabiso-junior-501435337/"><svg><use href="#linkedin"/></svg></a><span><svg><use href="#pin"/></svg> Mbombela, South Africa</span></div>
 </div>
@@ -54,9 +54,15 @@
 <div class="sky" aria-hidden="true"><div class="ring outer"></div><div class="ring inner"></div><i class="orbit"><b></b></i><i class="orbit alt"><b></b></i><div class="orb"></div>
 <svg class="flare f1"><use href="#star"/></svg><svg class="flare f2"><use href="#star"/></svg><svg class="flare f3"><use href="#star"/></svg></div>
 <div class="portrait-mask"><img class="portrait" src="assets/tumelo-mbuyazi.webp" alt="Tumelo Mbuyazi" width="1122" height="1402" fetchpriority="high"></div>
-<div aria-hidden="true" class="tile code"><svg viewBox="0 0 36 36"><path d="m11 10-8 8 8 8M25 10l8 8-8 8M21 5l-6 26"/></svg></div>
-<div aria-hidden="true" class="tile data"><svg viewBox="0 0 36 36"><ellipse cx="18" cy="8" rx="12" ry="5"/><path d="M6 8v20a12 5 0 0 0 24 0V8M6 18a12 5 0 0 0 24 0"/></svg></div>
-<div aria-hidden="true" class="tile android"><svg viewBox="0 0 36 36"><path d="m10 13-4-7m20 7 4-7"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1 27a17 17 0 0 1 34 0Zm8-7a1.6 1.6 0 1 0 3.2 0A1.6 1.6 0 0 0 9 20m15 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 0 0-3.2 0"/></svg></div>
+<!-- Only this ring moves. The portrait stays on a separate layer. -->
+<div class="tool-track" aria-hidden="true">
+  <div class="tile code"><svg viewBox="0 0 36 36"><path d="m11 10-8 8 8 8M25 10l8 8-8 8M21 5l-6 26"/></svg></div>
+  <div class="tile firebase"><img src="portfolio/icons/firebase.svg" alt="" width="38" height="38"></div>
+  <div class="tile android"><svg viewBox="0 0 36 36"><path d="m10 13-4-7m20 7 4-7"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M1 27a17 17 0 0 1 34 0Zm8-7a1.6 1.6 0 1 0 3.2 0A1.6 1.6 0 0 0 9 20m15 0a1.6 1.6 0 1 0 3.2 0 1.6 1.6 0 0 0-3.2 0"/></svg></div>
+  <div class="tile editor"><img src="portfolio/icons/vscode.svg" alt="" width="38" height="38"></div>
+  <div class="tile data"><svg viewBox="0 0 36 36"><ellipse cx="18" cy="8" rx="12" ry="5"/><path d="M6 8v20a12 5 0 0 0 24 0V8M6 18a12 5 0 0 0 24 0"/></svg></div>
+  <div class="tile git-tool"><img src="portfolio/icons/git.svg" alt="" width="38" height="38"></div>
+</div>
 <button id="portrait-motion" type="button" aria-label="Pause orbit" title="Pause orbit" hidden>
   <svg class="pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3.5"/></svg>
   <svg class="play" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 5v14l11-7Z" fill="currentColor"/></svg>
@@ -70,8 +76,8 @@
 </section>
 <section id="about" class="section border"><div class="wrap bio">
 <div><h2>About me<span>.</span></h2>
-<p>I’m Tumelo Thabiso Mbuyazi, an ICT graduate based in Mbombela. Two problems have shaped how I work. A first-year student needed to find a bug. A shop owner needed to see why a stock count had changed.</p>
-<p>Both taught me to ask what someone has already tried. Today I’m looking for junior development and IT support roles where I can keep working directly with the people using the software.</p>
+<p>I’m Tumelo Thabiso Mbuyazi, an ICT graduate from the University of Mpumalanga. I work with a South African retailer, Mahenyeni, on a store that handles delivery quotes and keeps a history of stock changes.</p>
+<p>As a mentor, I helped first-year programmers trace bugs and test their own fixes. I’m looking for a junior development or IT support role where I can keep working directly with the people who use the software.</p>
 <a class="textlink" href="portfolio/Tumelo_Mbuyazi_CV.pdf" download>Download my CV <svg><use href="#download"/></svg></a></div>
 <div class="timeline">
 <div><small>November 2026 – Present</small><h3>Freelance web developer</h3><strong>Mahenyeni (Pty) Ltd · Client project</strong><p>I’m developing the online store, including delivery quotes, inventory history and a guide for the owner.</p></div>
