@@ -2,9 +2,9 @@
 
 [Visit the portfolio](https://tumelo-mbuyazi.github.io/Websites/) · [Browser tests](https://github.com/Tumelo-Mbuyazi/Websites/actions/workflows/browser.yml) · [Development notes](docs/development.md)
 
-I build web and Android applications and work on IT support and networking projects in Mbombela, South Africa. My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
+I build Android apps with Java and Firebase, develop web applications with JavaScript and design PostgreSQL databases. I also use SQL to analyse support tickets and build network simulations to test routing and access rules.
 
-The four featured projects are Mahenyeni, FarmLink, QueueLens and LabWorks. Each case study covers the problem, my contribution and something to try. The design previews, client work and academic proposals are labelled separately.
+My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). Each featured case study explains the problem, my contribution and what you can try. [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
 
 ## Try the labs
 
