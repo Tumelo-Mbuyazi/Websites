@@ -24,6 +24,19 @@ theme.onclick=()=>{
  try{localStorage.setItem("tm-theme",mode)}catch{}
  themeLabel();
 };
+
+// Pause both the icons and the smaller points without resetting their positions.
+const motionButton = $('#portrait-motion');
+if (motionButton) {
+  motionButton.hidden = false;
+  motionButton.addEventListener('click', () => {
+    const paused = motionButton.closest('.visual').classList.toggle('still');
+    const label = paused ? 'Resume orbit' : 'Pause orbit';
+    motionButton.setAttribute('aria-label', label);
+    motionButton.title = label;
+  });
+}
+
 const scrollLinks=Array.from(nav.querySelectorAll("a"));
 function active(){
  let index=0;

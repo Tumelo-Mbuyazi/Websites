@@ -4,6 +4,18 @@
 
 A South African online shop for homeware, clothing, hair, gadgets, beauty products and more. Customers can check out as guests, request a quote when prices are missing, and return to track their orders.
 
+## Campaign films
+
+[![Watch the 3D shop tour on desktop and mobile](films/posters/showcase.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#showcase)
+
+[**Watch the 30-second tour**](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#showcase) · [All six films](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/) · [Campaign poster](films/posters/coming-soon.webp)
+
+The tour follows a shopper from the catalogue to order tracking. The five vertical films introduce the brand and highlight individual products. The store is still in development.
+
+| [Hello, Mzansi](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#hello-mzansi) | [Colour Pop](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#colour-pop) | [Golden Hour](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#golden-hour) | [After Dark](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#after-dark) | [Everyday Finds](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#everyday-finds) |
+| --- | --- | --- | --- | --- |
+| [![Shopping bag](films/posters/hello-mzansi.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#hello-mzansi) | [![Tumblers](films/posters/colour-pop.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#colour-pop) | [![Fragrance](films/posters/golden-hour.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#golden-hour) | [![Headphones](films/posters/after-dark.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#after-dark) | [![Everyday accessories](films/posters/everyday-finds.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/#everyday-finds) |
+
 ## Delivery and collection
 
 Customers compare shop prices for standard and express delivery, pickup points or store collection. Choose **Request another courier** for a custom quote. The owner books each shipment directly and can record its reference in **Orders**.

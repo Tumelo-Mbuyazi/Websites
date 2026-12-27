@@ -20,7 +20,7 @@ The four featured projects are Mahenyeni, FarmLink, QueueLens and LabWorks. Each
 
 | Project | Try it | Source |
 | --- | --- | --- |
-| [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | Browse products and save favourites. The public catalogue has checkout disabled. The full store supports quotes, stock reservations, deliveries and supplier records. | [Store](Mahenyeni/) · [Inventory](Mahenyeni/supabase/06-inventory.sql) |
+| [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | [Watch the 30-second shop tour](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/) or browse products and save favourites. The public catalogue has checkout disabled. The full store supports quotes, stock reservations, deliveries and supplier records. | [Store](Mahenyeni/) · [Inventory](Mahenyeni/supabase/06-inventory.sql) |
 | [FarmLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Follow a sample order or [explore nine Android design previews](https://tumelo-mbuyazi.github.io/Websites/FarmLink/). | [Android project](https://github.com/Tumelo-Mbuyazi/FarmLink) |
 | [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Estimate pay after transport and materials. Signed-in users can post local jobs and manage applications. | [Job board](HustleFix/board.js) |
 | [FuelSure](https://tumelo-mbuyazi.github.io/Websites/#work) | Choose Mobile & Java and try a fuel quote with your own litres, price and discount. | [JavaFX project](https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application) |
@@ -39,7 +39,7 @@ The four featured projects are Mahenyeni, FarmLink, QueueLens and LabWorks. Each
 
 [![Tumelo Mbuyazi portfolio](docs/screenshots/1366-home.jpg)](https://tumelo-mbuyazi.github.io/Websites/)
 
-| Mahenyeni | HustleFix |
+| Mahenyeni · [Campaign films](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/) | HustleFix |
 | --- | --- |
 | [![Mahenyeni catalogue](docs/screenshots/1366-Mahenyeni.jpg)](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | ![Job and budget filters](docs/screenshots/1366-HustleFix.jpg) |
 | **Delicious Discoveries** | **Helping Paws** |

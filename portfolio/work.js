@@ -7,7 +7,10 @@ const filters = {
 const projects = [
  { id:"Mahenyeni",groups:"web analysis",status:"Client work · In development",tags:"JavaScript / PostgreSQL / Supabase",
  summary:"An online store for a South African start-up, with stock tracking and delivery quotes.",
- action:"Browse catalogue",problem:"A customer needs the total before confirming a purchase. For some orders, the owner needs the address before she can price delivery.",
+ action:"Browse catalogue",
+ extra:"Watch films",
+ additional:"Mahenyeni/films/",
+ problem:"A customer needs the total before confirming a purchase. For some orders, the owner needs the address before she can price delivery.",
  built:"I split the quote from the confirmation. The owner can enter a delivery fee, and the customer can review the total. I also built a stock history and wrote a short guide to updating it.",
  detail:"The catalogue lets you try filters and favourites. Checkout is disabled in the public demo. Look for an item in a price range and check whether there’s an in-stock option." },
  { id:"FarmLink",groups:"mobile",status:"Android app · Design preview",tags:"Java / Firebase / Android Studio",
