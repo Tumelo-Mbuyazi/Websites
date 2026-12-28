@@ -6,6 +6,16 @@ I build Android apps with Java and Firebase, develop web applications with JavaS
 
 My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). Each featured case study explains the problem, my contribution and what you can try. [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
 
+## Mobile screens
+
+Select a picture to open its gallery.
+
+| [FuelSure](https://tumelo-mbuyazi.github.io/Websites/FuelSure/) · JavaFX project, mobile concept | [FarmLink](https://tumelo-mbuyazi.github.io/Websites/FarmLink/) · Android design preview |
+| --- | --- |
+| [![FuelSure mobile concepts showing litre selection, a blue Polo and a quote for R420](FuelSure/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/FuelSure/) | [![FarmLink farmer dashboard, sign-in and crop market](FarmLink/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/FarmLink/) |
+| **[FinLink](https://tumelo-mbuyazi.github.io/Websites/FinLink/preview/) · Flutter screenshots** | **[HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/preview/) · Mobile concept for the job board** |
+| [![FinLink Flutter screens showing a spending chart, the available balance and savings goals](FinLink/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/FinLink/preview/) | [![HustleFix mobile concepts for estimating earnings, finding nearby work and reviewing a gardening job](HustleFix/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/HustleFix/preview/) |
+
 ## Try the labs
 
 | Project | How to explore it |
@@ -13,7 +23,7 @@ My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects,
 | [LabWorks](https://tumelo-mbuyazi.github.io/Websites/LabWorks/) | Test a [two-campus model](LabWorks/). Switch the primary link off, compare staff and guest rules and export your five challenge results. No network packets are sent. |
 | [CloudPlan](https://tumelo-mbuyazi.github.io/Websites/CloudPlan/) | Compare two [capacity plans](CloudPlan/) over 30 days. Change the peak demand to see how much capacity is idle. Inputs are fictional rates, with no cloud deployment. |
 | [AccessDesk](https://tumelo-mbuyazi.github.io/Websites/AccessDesk/) | Review five [fictional access records](AccessDesk/) against the supplied policy. Check your decisions and export a CSV. No system accounts are connected. |
-| [FinLink](https://tumelo-mbuyazi.github.io/Websites/FinLink/) | Browse [original Flutter screenshots and an independent web budget calculator](FinLink/). No bank data is used. |
+| [FinLink](https://tumelo-mbuyazi.github.io/Websites/FinLink/) | Explore the [Flutter screenshots](https://tumelo-mbuyazi.github.io/Websites/FinLink/preview/) and try a separate web budget calculator. No bank data is used. |
 | [LifeLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Select Business analysis and explore a proposed administrative handover. This is an academic proposal, with no live medical records. |
 
 ## Web and mobile projects
@@ -21,9 +31,9 @@ My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects,
 | Project | Try it | Source |
 | --- | --- | --- |
 | [Mahenyeni](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/) | [Watch the 30-second shop tour](https://tumelo-mbuyazi.github.io/Websites/Mahenyeni/films/) or browse products and save favourites. The public catalogue has checkout disabled. The full store supports quotes, stock reservations, deliveries and supplier records. | [Store](Mahenyeni/) · [Inventory](Mahenyeni/supabase/06-inventory.sql) |
-| [FarmLink](https://tumelo-mbuyazi.github.io/Websites/#work) | Follow a sample order or [explore nine Android design previews](https://tumelo-mbuyazi.github.io/Websites/FarmLink/). | [Android project](https://github.com/Tumelo-Mbuyazi/FarmLink) |
-| [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | Estimate pay after transport and materials. Signed-in users can post local jobs and manage applications. | [Job board](HustleFix/board.js) |
-| [FuelSure](https://tumelo-mbuyazi.github.io/Websites/#work) | Choose Mobile & Java and try a fuel quote with your own litres, price and discount. | [JavaFX project](https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application) |
+| [FarmLink](https://tumelo-mbuyazi.github.io/Websites/?projects=mobile#work) | Follow a sample order or [explore nine Android design previews](https://tumelo-mbuyazi.github.io/Websites/FarmLink/). | [Android project](https://github.com/Tumelo-Mbuyazi/FarmLink) |
+| [HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/) | [Preview six mobile designs](https://tumelo-mbuyazi.github.io/Websites/HustleFix/preview/) or estimate pay after transport and materials. Signed-in users can post jobs and manage applications. | [Job board](HustleFix/board.js) |
+| [FuelSure](https://tumelo-mbuyazi.github.io/Websites/FuelSure/) | Explore six mobile designs or [try a fuel quote](https://tumelo-mbuyazi.github.io/Websites/FuelSure/#quote) with your own litres, price and discount. | [JavaFX project](https://github.com/Tumelo-Mbuyazi/Fuel-Management-Application) |
 | [Delicious Discoveries](https://tumelo-mbuyazi.github.io/Websites/Delicious-Discoveries/) | Plan a week’s meals and turn the ingredients into a shopping list. | [Meal planner](Delicious-Discoveries/planner.js) |
 | [Helping Paws](https://tumelo-mbuyazi.github.io/Websites/Helping%20Paws/) | Compare fictional dog profiles and save a private enquiry draft. | [Enquiries](Helping%20Paws/helping-paws.js) |
 
@@ -48,10 +58,6 @@ My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects,
 | ![Stock and supplier list](docs/screenshots/1366-StockRun.jpg) | ![Interruption timeline and letter](docs/screenshots/1366-WaterDiary.jpg) |
 | **QueueLens** | **Mobile previews** |
 | ![IT response times](docs/screenshots/1366-QueueLens.jpg) | [Portfolio](docs/screenshots/375-home.jpg) · [Mahenyeni](docs/screenshots/375-Mahenyeni.jpg) · [Recipes](docs/screenshots/375-Delicious-Discoveries.jpg) · [StockRun](docs/screenshots/375-StockRun.jpg) · [WaterDiary](docs/screenshots/375-WaterDiary.jpg) · [QueueLens](docs/screenshots/375-QueueLens.jpg) |
-
-### FarmLink
-
-[![FarmLink Android design previews for the farmer dashboard, sign-in and market](FarmLink/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/FarmLink/)
 
 ## Code organisation
 

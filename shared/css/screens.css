@@ -1,0 +1,58 @@
+/* Use the same gallery layout and viewer as the original FarmLink page. */
+@import url("../../FarmLink/gallery.css");
+
+.fuelsure { --accent: #0956b4; --tint: #d8e8fa; --alternate: #e2e8f0; }
+.finlink { --accent: #006866; --tint: #d1ece7; --alternate: #e1eadf; }
+.hustlefix { --accent: #095343; --tint: #fae7c5; --alternate: #d7eae2; }
+
+.eyebrow, .intro a, h3 span, button, a:hover { color: var(--accent); }
+:focus-visible { outline-color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.intro a:hover, button:hover { color: #151b1f; }
+figure a { background: var(--tint); }
+figure:nth-child(n+4) a { background: var(--alternate); }
+header a:last-child, footer a:last-child { text-align: right; }
+#detail { touch-action: pan-y pinch-zoom; }
+#quote {
+  margin-top: 60px;
+  border-top: 1px solid #d8d8ce;
+  padding-top: 42px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px 8%;
+}
+#quote h2 { margin-top: 10px; }
+.fuel-form {
+  display: grid;
+  gap: 14px;
+  padding: clamp(16px, 3vw, 30px);
+  border-radius: 14px;
+  background: var(--tint);
+}
+.fuel-form label { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-weight: 560; }
+.fuel-form input {
+  width: 47%;
+  min-width: 0;
+  font: inherit;
+  border: 1px solid #a5b6c7;
+  border-radius: 8px;
+  background: white;
+  padding: 10px;
+}
+.fuel-form output {
+  padding-top: 16px;
+  border-top: 1px solid #a5b6c7;
+  font-size: clamp(20px, 2vw, 26px);
+  font-weight: 660;
+  letter-spacing: -0.03em;
+}
+.fuel-form button { padding: 6px 0; justify-self: start; }
+@media (max-width: 870px) {
+  #quote { grid-template-columns: minmax(0, 1fr); }
+  .intro { gap: 24px; }
+}
+@media (max-width: 390px) {
+  header { font-size: 13px; }
+  .actions { gap: 0 16px; font-size: 14px; }
+  .viewer { min-width: 95vw; padding: 0 12px; }
+}

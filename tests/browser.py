@@ -54,7 +54,7 @@ with sync_playwright() as pw:
    p.emulate_media(reduced_motion='no-preference')
   assert p.locator('article').count()==14
   assert p.locator('article:visible h3').all_text_contents()==['Mahenyeni','FarmLink','QueueLens','LabWorks']
-  for group,count in [('web',7),('mobile',3),('support',4),('network',1),('analysis',7),('labs',2),('all',14),('featured',4)]:
+  for group,count in [('web',7),('mobile',4),('support',4),('network',1),('analysis',7),('labs',2),('all',14),('featured',4)]:
    p.click('[data-kind='+group+']')
    assert p.locator('article:visible').count()==count
    assert p.get_attribute('[data-kind='+group+']','aria-pressed')=='true'
@@ -68,6 +68,27 @@ with sync_playwright() as pw:
    p.click('.actions a[download]')
   assert cv.value.path().read_bytes().startswith(b'%PDF')
   p.screenshot(path=f'home{width}.png')
+  go('?projects=mobile#work')
+  galleries = {'FarmLink':9, 'FuelSure':6, 'FinLink':3, 'HustleFix':6}
+  assert set(p.locator('article:visible h3').all_text_contents()) == set(galleries)
+  paths = {name:p.locator(f'[data-id="{name}"]').get_by_text('View screens',exact=True).get_attribute('href')
+           for name in galleries}
+  for name,path in paths.items():
+   go(path)
+   assert p.inner_text('h1') == name
+   assert p.locator('figure').count() == galleries[name]
+   p.wait_for_function("document.querySelector('.intro img').naturalWidth > 0")
+   p.locator('figure a').first.click()
+   p.keyboard.press('ArrowLeft')
+   assert p.inner_text('#count') == f'{galleries[name]} / {galleries[name]}'
+   p.click('#next')
+   assert p.inner_text('#count') == f'1 / {galleries[name]}'
+   p.wait_for_function("document.querySelector('#detail').naturalWidth > 0")
+   p.keyboard.press('Escape')
+   if name == 'FuelSure':
+    assert '420.00' in p.inner_text('#quote output')
+    p.locator('#quote input').last.fill('451')
+    assert 'exceeds' in p.inner_text('#quote output')
   go('LabWorks/')
   p.click('#p')
   p.click('.action')

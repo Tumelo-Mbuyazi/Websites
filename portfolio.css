@@ -166,28 +166,22 @@ h1{letter-spacing:-.05em}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 .card{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);overflow:hidden;border-radius:var(--curve);transition:border-color .3s;animation:arrive .38s ease-out both;animation-delay:calc(var(--n) * .038s)}
 .card:hover{border-color:color-mix(in srgb,var(--accent) 54%,var(--line))}
-.cover,.casepic,.phones{display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden}
+.cover,.casepic{display:flex;align-items:center;justify-content:center;width:100%;overflow:hidden}
 .cover{aspect-ratio:1.86;position:relative;background:#d6e9ed}
 .cover:focus-visible{outline-offset:-4px}
 .cover img{width:86%;height:auto;transform:translateY(12%);border-radius:9px 9px 0 0;box-shadow:0 15px 38px #0d20342e;transition:transform .45s cubic-bezier(.25,.8,.32,1)}
 .cover:hover img{transform:translateY(9%) scale(1.025)}
 .Mahenyeni{background:linear-gradient(110deg,#76b69f,#dcecd6)}
-.FarmLink,.FinLink{background:#c0d8bb}
-.FarmLink.cover img{width:100%;border-radius:0;transform:none}
-.FarmLink.cover:hover img{transform:scale(1.04)}
+.cover:is(.FarmLink,.FinLink,.HustleFix,.FuelSure){aspect-ratio:1782/1080}
+.cover:is(.FarmLink,.FinLink,.HustleFix,.FuelSure) img{width:100%;border-radius:0;transform:none}
+.cover:is(.FarmLink,.FinLink,.HustleFix,.FuelSure):hover img{transform:scale(1.025)}
 .QueueLens{background:linear-gradient(130deg,#99aae6,#c3d7ff)}
 .LabWorks{background:linear-gradient(130deg,#8ed3d6,#416b8b)}
 .HustleFix,.FuelSure,.StockRun{background:linear-gradient(130deg,#f3b068,#fce3ad)}
 .AccessDesk,.LifeLink,.Helping-Paws{background:linear-gradient(130deg,#bba3ec,#a8c0df)}
 .CloudPlan,.WaterDiary{background:linear-gradient(130deg,#749ec5,#b3e1ee)}
 .FinLink{background:#bbefee}
-.phones{gap:3%;align-self:stretch;padding-top:6%;align-items:flex-start}
-.phones img,.cover .phones img{width:26%;border:3px solid #213f43;transform:translateY(8%);border-radius:1.3vw}
-.phones img:nth-child(2){transform:none}
-.cover:hover .phones img{transform:translateY(-3%)}
-.casepic img{height:auto}
-.casepic .phones{padding:4% 0}
-.casepic .phones img{transform:none;border-radius:12px}
+.casepic img{width:100%;height:auto}
 .cardbody{display:flex;flex-direction:column;position:relative;flex-grow:1;padding:clamp(18px,2vw,30px)}
 small{font-size:13px;font-weight:600;color:var(--accent);letter-spacing:.012em}
 h3{font-size:23px;line-height:1.23;font-weight:650;letter-spacing:-.03em}
@@ -310,7 +304,6 @@ dialog .links{margin-top:22px}
  .split{flex-wrap:wrap;gap:13px}
  .split .textlink{font-size:14px}
  .filters{margin:21px 0}
- .photos img,.cover .phones img{border-radius:14px}
  .links .src{margin-left:auto}
  .bio>div:first-child p,.contactPanel p{font-size:16px}
  .skillGrid{gap:0}

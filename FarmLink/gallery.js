@@ -31,6 +31,23 @@ if (typeof dialog.showModal === "function") {
     if (event.key === "ArrowLeft") showScreen(index - 1);
     if (event.key === "ArrowRight") showScreen(index + 1);
   });
+  // Follow a single horizontal swipe while leaving pinch zoom and taps alone.
+  let start;
+  detail.addEventListener("touchstart", (event) => {
+    start = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  detail.addEventListener("touchcancel", () => { start = null; });
+  detail.addEventListener("touchend", (event) => {
+    if (!start) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - start.clientX;
+    const dy = end.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > 1.5 * Math.abs(dy)) {
+      if (event.cancelable) event.preventDefault();
+      showScreen(index + (dx < 0 ? 1 : -1));
+    }
+  }, { passive: false });
   dialog.addEventListener("click", (event) => {
     if (event.target === dialog) dialog.close();
   });

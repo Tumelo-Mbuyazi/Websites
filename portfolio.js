@@ -101,9 +101,9 @@ addEventListener('scroll',()=>{if(!ticking){requestAnimationFrame(()=>{active();
 $("#filters").innerHTML=Object.entries(filters).map(([key,label])=>`<button data-kind="${key}" aria-pressed="false">${label}</button>`).join("");
 const detail=$("#detail");
 function picture(project){
- const {id,name,id:slug}=project;
- if(id==="FinLink")return `<div class="phones"><img loading="lazy" src="FinLink/insights.png" alt=""><img loading="lazy" src="FinLink/home.png" alt="FinLink home"><img loading="lazy" src="FinLink/goals.png" alt=""></div>`;
- return `<img width="1366" height="850" loading="lazy" src="${project.image||'docs/screenshots/1366-'+slug+'.jpg'}" alt="${name||id} preview">`;
+ const {id,name,image}=project;
+ const size=image?'width="1782" height="1080"':'width="1366" height="850"';
+ return `<img ${size} loading="lazy" src="${image||'docs/screenshots/1366-'+id+'.jpg'}" alt="${name||id} preview">`;
 }
 function destinations(project){
  const {id,folder=id,code=rootCode+folder,extra,additional,action}=project;
@@ -138,7 +138,7 @@ function choose(kind){
 $("#work").addEventListener('click',e=>{
  const b=e.target.closest("[data-kind]");if(b){choose(b.dataset.kind)}
 });
-choose(history.state?.projects||"featured");
+choose(history.state?.projects||new URLSearchParams(location.search).get("projects")||"featured");
 $("#posts").innerHTML=articles.map((a,i)=>`<button data-view="note/${i}"><small>${a.category}</small><strong>${a.title}</strong>${icon('up')}</button>`).join("");
 function openDetail(title,kicker,content,setup){
  detail.innerHTML=`<form class="close" method="dialog"><button class="dismiss">Close</button></form><small>${kicker}</small><h2 id="detail-title">${title}</h2>${content}`;
@@ -162,13 +162,7 @@ function showItem(key){
    <label>Price per litre (R)<input type="number" min="0.01" max="1000" step="0.01" required value="22.50"></label>
    <label>Discount (R)<input type="number" min="0" max="1000000" step="0.01" required value="30"></label>
    <output aria-live="polite"></output><button type="reset">Reset example</button></form>`,()=>{
-     const form=$(".fuel-form");
-     const update=()=>{
-       const [l,r,d]=Array.from(form.querySelectorAll("input"),i=>i.valueAsNumber);
-       const total=Math.round(Math.round(l*100)*Math.round(r*100)/100)-Math.round(d*100);
-       form.querySelector("output").textContent=!form.checkValidity()?"Check the quantities and prices.":total<0?"Discount exceeds the subtotal.":"Total  R"+(total/100).toFixed(2);
-     };
-     form.oninput=update;form.onreset=()=>setTimeout(update,0);form.onsubmit=e=>e.preventDefault();update();
+     setupFuelQuote(detail.querySelector(".fuel-form"));
    });
  }else{
    const farm=type==="order";

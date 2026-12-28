@@ -16,4 +16,6 @@ The browser previews of FarmLink and the fuel calculator illustrate selected int
 
 ## Type and images
 
-The site serves DM Sans, Instrument Serif, Manrope, Plus Jakarta Sans and IBM Plex Sans locally. The corresponding licence files are in [assets/fonts](../assets/fonts/). The project gallery uses browser captures of the public demos. The phone and till slip on the homepage illustrate the two native applications.
+The site serves DM Sans, Instrument Serif, Manrope, Plus Jakarta Sans and IBM Plex Sans locally. The corresponding licence files are in [assets/fonts](../assets/fonts/). The project gallery includes browser captures, original FinLink Flutter screenshots and mobile design concepts for FarmLink, FuelSure and HustleFix. FuelSure adapts a JavaFX project and HustleFix illustrates the job board. The car and the gardener on the HustleFix home screen are AI-generated. The new mockups use [Lucide icons](../assets/lucide-LICENSE.txt).
+
+The galleries share [FarmLink’s viewer](../FarmLink/gallery.js) and [base layout](../FarmLink/gallery.css). The [gallery styles](../shared/css/screens.css) add project colours. The portfolio dialog and FuelSure page share a [quote calculator](../FuelSure/quote.js).
