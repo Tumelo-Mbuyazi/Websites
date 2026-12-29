@@ -52,9 +52,9 @@ with sync_playwright() as pw:
    p.reload()
    check_portrait_motion(p)
    p.emulate_media(reduced_motion='no-preference')
-  assert p.locator('article').count()==14
-  assert p.locator('article:visible h3').all_text_contents()==['Mahenyeni','FarmLink','QueueLens','LabWorks']
-  for group,count in [('web',7),('mobile',4),('support',4),('network',1),('analysis',7),('labs',2),('all',14),('featured',4)]:
+  assert p.locator('article').count()==15
+  assert p.locator('article:visible h3').all_text_contents()==['CyberShield','Mahenyeni','FarmLink','QueueLens','LabWorks']
+  for group,count in [('web',8),('mobile',4),('support',4),('network',2),('analysis',7),('labs',3),('all',15),('featured',5)]:
    p.click('[data-kind='+group+']')
    assert p.locator('article:visible').count()==count
    assert p.get_attribute('[data-kind='+group+']','aria-pressed')=='true'
@@ -171,6 +171,27 @@ with sync_playwright() as pw:
   assert 'Grilled' in p.inner_text('dialog')
   go('HustleFix/post-job.html')
   p.wait_for_selector('form')
+  go("CyberShield/")
+  p.wait_for_selector('.alerts .title',timeout=15000)
+  assert p.inner_text('.metric:nth-child(2) strong')=='16'
+  p.locator('.alerts .title').first.click()
+  assert p.locator('.evidence>div').count()==6
+  p.select_option('dialog select','Resolved')
+  p.fill('dialog textarea','Confirmed lab activity with owner')
+  p.click('dialog form .primary')
+  p.wait_for_selector('dialog',state='detached')
+  p.reload()
+  assert p.inner_text('.metric:nth-child(2) strong')=='15'
+  p.locator('.alerts .title').first.click()
+  assert 'Confirmed lab activity' in p.inner_text('dialog')
+  with p.expect_download(timeout=15000) as report:
+   p.click('dialog .wide')
+  assert report.value.path().read_bytes().startswith(b'%PDF')
+  p.keyboard.press('Escape')
+  p.click('[aria-label="Reset exercise"]')
+  p.click('dialog .primary')
+  p.wait_for_selector('dialog',state='detached')
+  assert p.inner_text('.metric:nth-child(2) strong')=='16'
   go("QueueLens/")
   p.wait_for_selector("#output table",timeout=20000)
   assert "360" in p.inner_text("#output")

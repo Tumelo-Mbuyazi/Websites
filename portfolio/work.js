@@ -5,6 +5,12 @@ const filters = {
  featured:"Featured", all:"All projects", web:"Web", mobile:"Mobile & Java", support:"IT support & data", network:"Networking", labs:"Cloud & security", analysis:"Business analysis"
 };
 const projects = [
+ { id:"CyberShield",groups:"labs network web",status:"Security operations · Interactive lab",tags:"React / Python / FastAPI / SQL",
+ image:"CyberShield/docs/cover.svg",action:"Investigate alerts",
+ summary:"Investigate suspicious sign-ins across two simulated campuses. Trace the events, record a decision and export a case report.",
+ problem:"Five failed sign-ins followed by a success could mean a forgotten password or an account takeover. An analyst needs to see the sequence and explain what to check next.",
+ built:"I built a React dashboard and a Python detection engine for the Mbombela and Siyabuswa lab. The local FastAPI app supports authenticator codes, three access roles and an audit trail. The public exercise uses fictional events and saves decisions in your browser.",
+ detail:"Open CS-4956. Compare the account, source and times across six events. Save an investigation note, then reopen the alert and download its PDF." },
  { id:"Mahenyeni",groups:"web analysis",status:"Client work · In development",tags:"JavaScript / PostgreSQL / Supabase",
  summary:"An online store for a South African start-up, with stock tracking and delivery quotes.",
  action:"Browse catalogue",

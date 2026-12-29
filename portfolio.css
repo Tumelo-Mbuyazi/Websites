@@ -335,3 +335,13 @@ dialog .links{margin-top:22px}
   .orbit, .orbit.alt { animation: none; }
 }
 
+
+.cover.CyberShield{background:#0b141e;aspect-ratio:1.65}
+.cover.CyberShield img{width:100%;border-radius:0;transform:none;box-shadow:none}
+.cover.CyberShield:hover img{transform:scale(1.02)}
+@media (min-width:711px){
+ .card[data-id="CyberShield"]{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+ .cover.CyberShield{height:100%;aspect-ratio:auto}
+ .card[data-id="CyberShield"] .cardbody{justify-content:center}
+ .card[data-id="CyberShield"] .tags{margin-top:0}
+}

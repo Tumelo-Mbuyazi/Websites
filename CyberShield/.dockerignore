@@ -1,0 +1,10 @@
+**
+!Dockerfile
+!requirements.txt
+!server/
+!server/*.py
+!assets/
+!assets/*
+!mark.svg
+!index.html
+**/__pycache__/

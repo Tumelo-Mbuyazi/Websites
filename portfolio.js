@@ -124,7 +124,7 @@ function choose(kind){
  let count=0;
  $("#filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(kind===b.dataset.kind)));
  collection.forEach((card,i)=>{
-  const show=kind==="all"||kind==="featured"&&i<4||card.dataset.groups.split(" ").includes(kind);
+  const show=kind==="all"||kind==="featured"&&i<5||card.dataset.groups.split(" ").includes(kind);
   card.hidden=!show;
   if(show){card.style.setProperty('--n',Math.min(count,3));count++}
  });

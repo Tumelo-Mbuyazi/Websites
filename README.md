@@ -4,7 +4,7 @@
 
 I build Android apps with Java and Firebase, develop web applications with JavaScript and design PostgreSQL databases. I also use SQL to analyse support tickets and build network simulations to test routing and access rules.
 
-My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 14 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). Each featured case study explains the problem, my contribution and what you can try. [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
+My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 15 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). Each featured case study explains the problem, my contribution and what you can try. [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
 
 ## Mobile screens
 
@@ -20,6 +20,7 @@ Select a picture to open its gallery.
 
 | Project | How to explore it |
 | --- | --- |
+| [CyberShield](https://tumelo-mbuyazi.github.io/Websites/CyberShield/) | Investigate a suspicious sign-in, save your decision and export an incident PDF. The [full local lab](CyberShield/) includes the FastAPI service, five detectors and automated tests. |
 | [LabWorks](https://tumelo-mbuyazi.github.io/Websites/LabWorks/) | Test a [two-campus model](LabWorks/). Switch the primary link off, compare staff and guest rules and export your five challenge results. No network packets are sent. |
 | [CloudPlan](https://tumelo-mbuyazi.github.io/Websites/CloudPlan/) | Compare two [capacity plans](CloudPlan/) over 30 days. Change the peak demand to see how much capacity is idle. Inputs are fictional rates, with no cloud deployment. |
 | [AccessDesk](https://tumelo-mbuyazi.github.io/Websites/AccessDesk/) | Review five [fictional access records](AccessDesk/) against the supplied policy. Check your decisions and export a CSV. No system accounts are connected. |

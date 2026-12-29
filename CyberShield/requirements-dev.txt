@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest==8.4.1
+playwright>=1.51,<2
+
+pgserver==0.1.4; sys_platform == "linux" and platform_machine == "x86_64"
