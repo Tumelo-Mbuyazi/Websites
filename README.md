@@ -4,13 +4,14 @@
 
 I build Android apps with Java and Firebase, develop web applications with JavaScript and design PostgreSQL databases. I also use SQL to analyse support tickets and build network simulations to test routing and access rules.
 
-My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 15 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). Each featured case study explains the problem, my contribution and what you can try. [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
+My [portfolio](https://tumelo-mbuyazi.github.io/Websites/) includes 16 projects, interactive examples and [technical notes](https://tumelo-mbuyazi.github.io/Websites/#notes). Each featured case study explains the problem, my contribution and what you can try. [Download my CV](portfolio/Tumelo_Mbuyazi_CV.pdf).
 
 ## Mobile screens
 
 Select a picture to open its gallery.
 
-| [FuelSure](https://tumelo-mbuyazi.github.io/Websites/FuelSure/) · JavaFX project, mobile concept | [FarmLink](https://tumelo-mbuyazi.github.io/Websites/FarmLink/) · Android design preview |
+| [FuelSure](https://tumelo-mbuyazi.github.io/Websites/FuelSure/) · JavaFX project, mobile concept | [CANVAS ZA](https://tumelo-mbuyazi.github.io/Websites/CanvasZA/) | Try the interactive streetwear concept, campaign film and PAXI order preview. Stock, customer records and invoicing stay in a separate private app. | [Demo source](CanvasZA/) |
+| [FarmLink](https://tumelo-mbuyazi.github.io/Websites/FarmLink/) · Android design preview |
 | --- | --- |
 | [![FuelSure mobile concepts showing litre selection, a blue Polo and a quote for R420](FuelSure/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/FuelSure/) | [![FarmLink farmer dashboard, sign-in and crop market](FarmLink/screens/cover.webp)](https://tumelo-mbuyazi.github.io/Websites/FarmLink/) |
 | **[FinLink](https://tumelo-mbuyazi.github.io/Websites/FinLink/preview/) · Flutter screenshots** | **[HustleFix](https://tumelo-mbuyazi.github.io/Websites/HustleFix/preview/) · Mobile concept for the job board** |

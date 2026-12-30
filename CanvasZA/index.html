@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <script src="theme.js?v=10"></script>
+    <title>CANVAS ZA · Store concept by Tumelo Mbuyazi</title>
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'"
+    />
+    <meta
+      name="description"
+      content="Explore CANVAS streetwear from Soweto. Shop graphic tees, hoodies and five-panel caps, with delivery across South Africa."
+    />
+    <link rel="icon" href="assets/spark.svg" />
+    <link rel="preload" href="assets/display.woff" as="font" type="font/woff" crossorigin />
+    <link rel="preload" href="assets/marker.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" as="image" href="assets/varsity-studio.webp" />
+    <script type="application/json" id="catalogue" data-fee="5995">
+      [
+        {
+          "id": 0,
+          "name": "Varsity Tee",
+          "color": "Black",
+          "hex": "#171719",
+          "price": 39999,
+          "group": "Tees",
+          "photo": "13",
+          "extra": "16",
+          "post": "https://www.instagram.com/canvas_za/p/DgIas5hxJPY/",
+          "description": "The December drop. Bold red varsity lettering across the back, framed by “Your Style, Your Canvas” and the year it all started.",
+          "state": "Available",
+          "sizes": ["XS", "S", "M", "L", "XL", "XXL", "Ask Canvas"],
+          "image": "",
+          "unavailable": []
+        },
+        {
+          "id": 1,
+          "name": "Varsity Tee",
+          "color": "White",
+          "hex": "#ffffff",
+          "price": 39999,
+          "group": "Tees",
+          "photo": "12",
+          "extra": "16",
+          "post": "https://www.instagram.com/canvas_za/p/DgIcAlLxqwb/",
+          "description": "The December drop. Bold red varsity lettering across the back, framed by “Your Style, Your Canvas” and the year it all started.",
+          "state": "Available",
+          "sizes": ["XS", "S", "M", "L", "XL", "XXL", "Ask Canvas"],
+          "image": "",
+          "unavailable": []
+        },
+        {
+          "id": 2,
+          "name": "Raw Instinct Tee",
+          "color": "Red",
+          "hex": "#ea2725",
+          "price": 34999,
+          "group": "Tees",
+          "photo": "47",
+          "extra": "3",
+          "post": "https://www.instagram.com/canvas_za/p/DZXabMYFwk0/",
+          "description": "A heavyweight 300 GSM tee with curved lettering that runs from sleeve to sleeve and a script signature across the back.",
+          "state": "Available",
+          "sizes": ["XS", "S", "M", "L", "XL", "XXL", "Ask Canvas"],
+          "image": "",
+          "unavailable": []
+        },
+        {
+          "id": 3,
+          "name": "5-Panel Cap",
+          "color": "Pinstripe",
+          "hex": "repeating-linear-gradient(45deg,#333 0 1px,#eee 1px 2px)",
+          "price": 10000,
+          "group": "Caps",
+          "photo": "33",
+          "extra": "3",
+          "post": "https://www.instagram.com/canvas_za/reel/DdCTIQbR5_B/",
+          "description": "Fine pinstripes, a flat brim and the Canvas wordmark across the front. Ask about the latest stripe colours on WhatsApp.",
+          "state": "Available",
+          "sizes": ["One size"],
+          "image": "",
+          "unavailable": []
+        },
+        {
+          "id": 4,
+          "name": "Raw Instinct Tee",
+          "color": "White",
+          "hex": "#ffffff",
+          "price": 34999,
+          "group": "Tees",
+          "photo": "46",
+          "extra": "49",
+          "post": "https://www.instagram.com/canvas_za/p/DZXazlcFxPk/",
+          "description": "A heavyweight 300 GSM tee with curved lettering that runs from sleeve to sleeve and a script signature across the back.",
+          "state": "Available",
+          "sizes": ["XS", "S", "M", "L", "XL", "XXL", "Ask Canvas"],
+          "image": "",
+          "unavailable": []
+        },
+        {
+          "id": 5,
+          "name": "Raw Instinct Tee",
+          "color": "Hot pink",
+          "hex": "#fc0863",
+          "price": 34999,
+          "group": "Tees",
+          "photo": "48",
+          "extra": "pink",
+          "post": "https://www.instagram.com/canvas_za/p/DZXaJ20F-ZF/",
+          "description": "A heavyweight 300 GSM tee with curved lettering that runs from sleeve to sleeve and a script signature across the back.",
+          "state": "Available",
+          "sizes": ["XS", "S", "M", "L", "XL", "XXL", "Ask Canvas"],
+          "image": "",
+          "unavailable": []
+        },
+        {
+          "id": 6,
+          "name": "Canvas Hoodie",
+          "color": "Black",
+          "hex": "#191919",
+          "price": 29000,
+          "group": "Hoodies",
+          "photo": "hood",
+          "extra": "56",
+          "post": "https://www.instagram.com/canvas_za/p/DYhtsAYl9dX/",
+          "description": "A black pullover with a small white Canvas chest print and a front pouch pocket.",
+          "state": "Available",
+          "sizes": ["XS", "S", "M", "L", "XL", "XXL", "Ask Canvas"],
+          "image": "",
+          "unavailable": []
+        },
+        {
+          "id": 7,
+          "name": "No Warning Tee",
+          "color": "White",
+          "hex": "#ffffff",
+          "price": 34999,
+          "group": "Tees",
+          "photo": "40",
+          "extra": "21",
+          "post": "https://www.instagram.com/canvas_za/p/Da3QOaIOHMv/",
+          "description": "A 300 GSM white tee with a high-contrast Doberman graphic and the Canvas signature at the hem.",
+          "state": "Available",
+          "sizes": ["XS", "S", "M", "L", "XL", "XXL", "Ask Canvas"],
+          "image": "",
+          "unavailable": []
+        }
+      ]
+    </script>
+    <script type="application/json" id="gallery">
+      [
+        {
+          "id": "fit-35",
+          "image": "assets/35.webp",
+          "caption": "Hot pink with washed denim and white sneakers",
+          "category": "Colour",
+          "product": 5,
+          "handle": "canvas_za",
+          "post": "https://www.instagram.com/canvas_za/p/DcrMERDlwAw/",
+          "visible": true
+        },
+        {
+          "id": "studio",
+          "image": "assets/red.webp",
+          "caption": "Raw Instinct • studio concept",
+          "category": "Colour",
+          "product": 2,
+          "handle": "canvas_za",
+          "post": "https://www.instagram.com/canvas_za/p/DZXabMYFwk0/",
+          "visible": true
+        },
+        {
+          "id": "fit-21",
+          "image": "assets/21.webp",
+          "caption": "Two No Warning tees styled with light trousers",
+          "category": "White tees",
+          "product": 7,
+          "handle": "canvas_za",
+          "post": "https://www.instagram.com/canvas_za/p/DfAgzYnlzFa/",
+          "visible": true
+        },
+        {
+          "id": "fit-56",
+          "image": "assets/56.webp",
+          "caption": "Black hoodie worn with wide black trousers",
+          "category": "Layers",
+          "product": 6,
+          "handle": "canvas_za",
+          "post": "https://www.instagram.com/canvas_za/p/DYhtsAYl9dX/",
+          "visible": true
+        }
+      ]
+    </script>
+    <link rel="stylesheet" href="shop.css?v=10" />
+    <script src="shop.js?v=10" defer></script>
+  </head>
+  <body id="top">
+    <a class="demoBar" href="../#work">Portfolio demo &nbsp; / &nbsp; No live orders &nbsp; ↗</a>
+    <a href="#shop" class="skip">Skip to shop</a>
+    <header>
+      <button class="mobile tool" data-open="menu" aria-label="Menu"><i data-i="menu"></i></button>
+      <a class="logo" aria-label="Canvas home" href="#top"
+        ><img src="assets/canvas-brush.png" alt="CANVAS ZA" /><img
+          src="assets/canvas-brush.png"
+          alt=""
+          aria-hidden="true"
+      /></a>
+      <nav aria-label="Main">
+        <button class="shopNav" aria-expanded="false" aria-controls="shopMenu">
+          Shop <i data-i="down"></i>
+        </button>
+        <a href="#lookbook">Collectors</a>
+        <a href="#about">Our story</a>
+        <a href="#delivery">Delivery</a>
+        <div id="shopMenu" hidden>
+          <button data-filter="All">Shop all</button><button data-filter="Tees">Tees</button
+          ><button data-filter="Hoodies">Hoodies</button><button data-filter="Caps">Caps</button>
+        </div>
+      </nav>
+      <div class="tools">
+        <button class="tool search" data-open="search" aria-label="Search">
+          <i data-i="search"></i>
+        </button>
+        <button class="tool theme" id="useDark" aria-label="Dark mode" title="Dark mode">
+          <svg class="ico moon" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M20.9 13A9.1 9.1 0 0 1 11 3.1 9.05 9.05 0 1 0 20.9 13Z" /></svg
+          ><span>Dark mode</span>
+        </button>
+        <button class="tool theme" id="useLight" aria-label="Light mode" title="Light mode" hidden>
+          <svg class="ico sun" aria-hidden="true" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4.3" />
+            <path
+              d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8M4.6 19.4l1.8-1.8M17.6 6.4l1.8-1.8"
+            /></svg
+          ><span>Light mode</span>
+        </button>
+        <button class="tool fave" data-open="saved" aria-label="Wishlist">
+          <i data-i="heart"></i><span hidden></span>
+        </button>
+        <button class="tool bag" data-open="bag" aria-label="Shopping bag">
+          <i data-i="bag"></i><span id="count">0</span>
+        </button>
+        <a class="whatsapp btn" href="../#work">Portfolio <i data-i="arrow"></i></a>
+      </div>
+    </header>
+    <main>
+      <section id="hero" aria-label="Studio campaigns" aria-roledescription="carousel">
+        <div class="scenes">
+          <img
+            src="assets/varsity-studio.webp"
+            alt="Two models in white Canvas tees in the studio"
+            fetchpriority="high"
+            class="current"
+          /><img
+            src="assets/red.webp?v=4"
+            alt="A woman with two buns shows the sleeve-to-sleeve white Canvas lettering on the red Raw Instinct tee"
+            decoding="async"
+            aria-hidden="true"
+          /><img
+            src="assets/cap.webp"
+            alt="Pinstripe Canvas five-panel cap and black hoodie"
+            decoding="async"
+            aria-hidden="true"
+          />
+        </div>
+        <div class="heroInner">
+          <div id="copy">
+            <div class="current">
+              <div class="eyebrow">The home of quality apparel</div>
+              <h1>Your style.<br /><em>Your canvas.</em></h1>
+              <p class="summary">
+                Streetwear from Soweto. Graphic tees, hoodies and caps for everyday wear.
+              </p>
+            </div>
+            <div aria-hidden="true">
+              <div class="eyebrow">Raw Instinct / 300 GSM</div>
+              <h1>Big print.<br /><em>Heavy tee.</em></h1>
+              <p class="summary">
+                The CANVAS print runs from sleeve to sleeve. Choose red, hot pink or white.
+              </p>
+            </div>
+            <div aria-hidden="true">
+              <div class="eyebrow">Canvas headwear</div>
+              <h1>Fine lines.<br /><em>Five panels.</em></h1>
+              <p class="summary">A flat brim, narrow pinstripes and the Canvas signature up front.</p>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="heroShop" data-filter="All">
+              <i data-i="bag"></i> Shop All<i data-i="arrow"></i>
+            </button>
+            <button class="btn watch" data-film>
+              <span class="playDisc"><i data-i="play"></i></span
+              ><span>Watch Film<small>00:21</small></span>
+            </button>
+          </div>
+        </div>
+        <div class="heroFoot">
+          <a class="country" href="#delivery"
+            ><i data-i="truck"></i> Nationwide delivery <span>across South Africa</span
+            ><svg aria-hidden="true" viewBox="0 0 90 60" role="img">
+              <path fill="#ee3524" d="M0 0h90v30H0z" />
+              <path fill="#162a83" d="M0 30h90v30H0z" />
+              <path fill="#fff" d="M0 0h27l25 18h38v24H52L27 60H0z" />
+              <path fill="#008451" d="M0 0h18l30 22h42v16H48L18 60H0z" />
+              <path fill="#ffbb00" d="M0 5 37 30 0 55z" />
+              <path d="M0 11 28 30 0 49z" /></svg
+          ></a>
+          <div class="steps" role="group" aria-label="Choose campaign">
+            <button aria-label="Studio collection" aria-pressed="true"></button
+            ><button aria-label="Raw Instinct tee" aria-pressed="false"></button
+            ><button aria-label="Five-panel cap" aria-pressed="false"></button>
+          </div>
+        </div>
+      </section>
+      <nav class="departments" aria-label="Explore">
+        <button data-filter="Tees"><i data-i="tee"></i>Tees</button>
+        <button data-filter="Hoodies"><i data-i="hood"></i>Hoodies</button>
+        <button data-filter="Caps"><i data-i="cap"></i>Caps</button>
+        <a href="#lookbook"><i data-i="people"></i>Collectors</a>
+        <a href="#delivery"><i data-i="box"></i>Delivery</a>
+      </nav>
+      <section class="padded" id="shop">
+        <div class="sectionHead">
+          <div>
+            <div class="eyebrow">Featured collection</div>
+            <h2>Shop the drop<em>.</em></h2>
+          </div>
+          <div class="filters" role="group" aria-label="Shop by category">
+            <button data-filter="All" aria-pressed="true">All pieces</button
+            ><button data-filter="Tees" aria-pressed="false">Tees</button
+            ><button data-filter="Hoodies" aria-pressed="false">Hoodies</button
+            ><button data-filter="Caps" aria-pressed="false">Caps</button
+            ><button class="sort" data-open="sort"><i data-i="sliders"></i> Sort</button>
+          </div>
+        </div>
+        <div class="grid" id="products"></div>
+      </section>
+      <section id="lookbook" class="padded reveal">
+        <div class="sectionHead wallTitle">
+          <div>
+            <div class="eyebrow">The Canvas community</div>
+            <h2>Collectors<em>.</em></h2>
+          </div>
+          <a
+            class="social"
+            href="https://www.instagram.com/stories/highlights/18167252038446398/"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><i data-i="ig"></i>Watch highlights<i data-i="arrow"></i
+          ></a>
+        </div>
+        <div class="wallBar">
+          <div class="wallFilters" role="group" aria-label="Filter collector photos"></div>
+          <span id="wallCount" aria-live="polite"></span>
+        </div>
+        <div class="looks" id="looks"></div>
+        <div class="wallEnd">
+          <button id="moreLooks"></button
+          ><a
+            class="wallTag"
+            href="https://www.instagram.com/canvas_za/"
+            target="_blank"
+            rel="noopener noreferrer"
+            >Tag @canvas_za to share your look <i data-i="arrow"></i
+          ></a>
+        </div>
+        <div class="reelLinks">
+          <button data-film><i data-i="play"></i>Watch the studio film</button>
+          <h3>Instagram reels</h3>
+          <a target="_blank" rel="noopener" href="https://www.instagram.com/canvas_za/reel/Df41tQBiEbf/"
+            ><i data-i="play"></i>The December drop</a
+          ><a target="_blank" rel="noopener" href="https://www.instagram.com/canvas_za/reel/DhP5sKrxuzK/"
+            ><i data-i="play"></i>300 GSM tees &amp; caps</a
+          ><a target="_blank" rel="noopener" href="https://www.instagram.com/canvas_za/reel/De1yJNpRpa7/"
+            ><i data-i="play"></i>At the Soweto stand</a
+          >
+        </div>
+      </section>
+      <section id="about" class="reveal">
+        <img
+          loading="lazy"
+          src="assets/16.webp"
+          alt="Black and white Canvas tees on the rail in Dlamini, Soweto"
+        />
+        <div>
+          <div class="eyebrow">Est. 2026</div>
+          <h2>Born in Soweto<em>.</em></h2>
+          <p>
+            On Nyati Street in Dlamini, you’ll find our tees hanging on a rail in the sun. Look at the
+            backs first. That’s where we put our biggest prints, from the shoulder-to-shoulder lettering
+            on Raw Instinct to the red varsity mark on our December drop.
+          </p>
+          <p>
+            We call the people who wear Canvas our collectors. Have a look at how they put their fits
+            together, or come see the pieces in Soweto.
+          </p>
+          <a
+            class="btn light"
+            href="https://www.instagram.com/canvas_za/"
+            rel="noopener noreferrer"
+            target="_blank"
+            >See the brand on Instagram</a
+          >
+        </div>
+      </section>
+      <section class="padded help reveal" id="delivery">
+        <h2>Orders &amp; delivery<em>.</em></h2>
+        <div>
+          <details open>
+            <summary>Can I place an order?</summary>
+            <p>
+              This is a design concept by Tumelo Mbuyazi. You can browse, try the bag and preview a
+              sample order. Checkout is disabled and no payment or personal details are collected.
+            </p>
+          </details>
+          <details>
+            <summary>How would nationwide delivery work?</summary>
+            <p>
+              The full store accepts an address in any South African province or a preferred PAXI pickup
+              point. The example total includes R59.95 for a standard bag.
+            </p>
+          </details>
+          <details>
+            <summary>What’s in the full project?</summary>
+            <p>
+              The private dashboard manages stock by size, customer requests, delivery details, invoices
+              and tracking. <a href="../#work">Back to Tumelo’s portfolio</a>
+            </p>
+          </details>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <div>
+        <a href="#top" aria-label="Canvas home"><img src="assets/canvas-brush.png" alt="Canvas" /></a>
+        <p>Your style, your canvas.</p>
+      </div>
+      <div>
+        <h3>Explore</h3>
+        <a href="#shop">Shop all</a><a href="#lookbook">Collectors</a><a href="#about">Our story</a>
+      </div>
+      <div>
+        <h3>Help</h3>
+        <a href="#delivery">Orders &amp; delivery</a><button data-open="saved">Wishlist</button
+        ><button data-open="bag">Shopping bag</button>
+      </div>
+      <div>
+        <h3>Project</h3>
+        <a href="../#work">Tumelo Mbuyazi</a
+        ><a href="https://github.com/Tumelo-Mbuyazi/Websites/tree/main/CanvasZA">GitHub</a
+        ><a href="https://www.instagram.com/canvas_za/" target="_blank" rel="noopener"
+          >Instagram @canvas_za</a
+        >
+      </div>
+      <div class="bottom">
+        <span>CANVAS ZA · Portfolio concept</span><span>South Africa &nbsp; / &nbsp; ZAR</span>
+      </div>
+    </footer>
+    <dialog id="panel" aria-labelledby="panelTitle"></dialog>
+    <div id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>

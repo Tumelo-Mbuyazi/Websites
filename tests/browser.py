@@ -52,9 +52,9 @@ with sync_playwright() as pw:
    p.reload()
    check_portrait_motion(p)
    p.emulate_media(reduced_motion='no-preference')
-  assert p.locator('article').count()==15
-  assert p.locator('article:visible h3').all_text_contents()==['CyberShield','Mahenyeni','FarmLink','QueueLens','LabWorks']
-  for group,count in [('web',8),('mobile',4),('support',4),('network',2),('analysis',7),('labs',3),('all',15),('featured',5)]:
+  assert p.locator('article').count()==16
+  assert p.locator('article:visible h3').all_text_contents()==['CyberShield','Mahenyeni','CANVAS ZA','FarmLink','QueueLens','LabWorks']
+  for group,count in [('web',9),('mobile',4),('support',4),('network',2),('analysis',7),('labs',3),('all',16),('featured',6)]:
    p.click('[data-kind='+group+']')
    assert p.locator('article:visible').count()==count
    assert p.get_attribute('[data-kind='+group+']','aria-pressed')=='true'
